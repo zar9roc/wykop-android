@@ -14,3 +14,11 @@ internal enum class LinkImagePosition {
     Top,
     Bottom,
 }
+
+/** Jasnosc tekstu w motywie AMOLED (procent bieli glownego tekstu). */
+internal enum class AmoledTextBrightness {
+    Full,
+    Normal,
+    Dimmed,
+    Dim,
+}

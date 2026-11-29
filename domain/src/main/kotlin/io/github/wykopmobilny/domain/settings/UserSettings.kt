@@ -15,6 +15,17 @@ internal object UserSettings {
             ),
         )
     val useAmoledTheme = booleanMapping(preferencesKey = "settings.appearance.amoled_theme")
+    val amoledTextBrightness =
+        enumMapping(
+            preferencesKey = "settings.appearance.amoled_text_brightness",
+            enumMapping =
+                mapOf(
+                    AmoledTextBrightness.Full to "100",
+                    AmoledTextBrightness.Normal to "85",
+                    AmoledTextBrightness.Dimmed to "75",
+                    AmoledTextBrightness.Dim to "65",
+                ),
+        )
     val defaultScreen =
         enumMapping(
             preferencesKey = "settings.appearance.default_screen",

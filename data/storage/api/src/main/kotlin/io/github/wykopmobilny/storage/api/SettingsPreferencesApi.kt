@@ -18,6 +18,9 @@ interface SettingsPreferencesApi {
     val hideContentWithoutTags: Boolean
     val cutImageProportion: Int?
     val fontSize: String?
+
+    /** Jasnosc tekstu AMOLED: "100" / "85" (domyslnie) / "75" / "65". */
+    val amoledTextBrightness: String
     val hideBlacklistedViews: Boolean
     val enableYoutubePlayer: Boolean
     val enableEmbedPlayer: Boolean

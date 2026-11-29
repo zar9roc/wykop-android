@@ -46,6 +46,7 @@ internal fun <T> PreferenceFragmentCompat.bindList(
     pref.value = mapping[setting.currentValue]
     pref.summary = mapping[setting.currentValue]
     pref.isEnabled = setting.isEnabled
+    pref.isVisible = setting.isVisible
     pref.setOnPreferenceChangeListener { _, newValue ->
         setting.onSelected(mapping.entries.first { (_, value) -> newValue.toString() == value }.key)
         true

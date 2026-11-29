@@ -3,6 +3,7 @@ package io.github.wykopmobilny.domain.settings.prefs
 import io.github.wykopmobilny.data.storage.api.AppStorage
 import io.github.wykopmobilny.domain.navigation.NavigationMode
 import io.github.wykopmobilny.domain.navigation.SystemSettingsDetector
+import io.github.wykopmobilny.domain.settings.AmoledTextBrightness
 import io.github.wykopmobilny.domain.settings.FontSize
 import io.github.wykopmobilny.domain.settings.UserSettings
 import io.github.wykopmobilny.domain.settings.get
@@ -25,14 +26,19 @@ internal class GetAppearanceSectionPreferences
         operator fun invoke(): SharedFlow<AppearanceSection> =
             combine(
                 appStorage.get(UserSettings.appTheme).map { it ?: AppThemePreference.Auto },
-                appStorage.get(UserSettings.useAmoledTheme).map { it ?: false },
+                combine(
+                    appStorage.get(UserSettings.useAmoledTheme).map { it ?: false },
+                    appStorage.get(UserSettings.amoledTextBrightness).map { it ?: AmoledTextBrightness.Normal },
+                    ::Pair,
+                ),
                 appStorage.get(UserSettings.font).map { it ?: FontSize.Normal },
                 appStorage.get(UserSettings.defaultScreen).map { it ?: MainScreen.Promoted },
                 appStorage.get(UserSettings.disableEdgeSlide).map { it ?: findDefaultEdgeSlide() },
-            ) { appTheme, useAmoledTheme, fontSize, defaultScreen, disableEdgeSlide ->
+            ) { appTheme, (useAmoledTheme, amoledTextBrightness), fontSize, defaultScreen, disableEdgeSlide ->
                 AppearanceSection(
                     appThemePreference = appTheme,
                     isAmoledTheme = useAmoledTheme,
+                    amoledTextBrightness = amoledTextBrightness,
                     defaultScreen = defaultScreen,
                     defaultFont = fontSize,
                     disableEdgeSlide = disableEdgeSlide,
@@ -58,6 +64,7 @@ internal class GetAppearanceSectionPreferences
 internal data class AppearanceSection(
     val appThemePreference: AppThemePreference,
     val isAmoledTheme: Boolean,
+    val amoledTextBrightness: AmoledTextBrightness,
     val defaultScreen: MainScreen,
     val defaultFont: FontSize,
     val disableEdgeSlide: Boolean,

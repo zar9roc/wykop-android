@@ -14,6 +14,7 @@ data class AppearancePreferencesUi(
     data class AppearanceSectionUi(
         val userThemeSetting: ListSetting<AppThemeUi>,
         val useAmoledTheme: Setting,
+        val amoledTextBrightness: ListSetting<AmoledTextBrightnessUi>,
         val startScreen: ListSetting<MainScreenUi>,
         val fontSize: ListSetting<FontSizeUi>,
         val disableEdgeSlide: Setting,
@@ -58,6 +59,13 @@ enum class MainScreenUi {
     Mikroblog,
     MyWykop,
     Hits,
+}
+
+enum class AmoledTextBrightnessUi {
+    Full,
+    Normal,
+    Dimmed,
+    Dim,
 }
 
 enum class FontSizeUi {

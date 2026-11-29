@@ -3,6 +3,7 @@ package io.github.wykopmobilny.base
 import android.content.res.Resources
 import io.github.wykopmobilny.R
 import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
+import io.github.wykopmobilny.styles.ApplicableStyleUi
 
 /**
  * Migawka ustawien wygladu, ktore sa "zapiekane" przy tworzeniu ekranu: rozmiar
@@ -16,6 +17,7 @@ import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
  */
 internal data class AppearanceSnapshot(
     val fontSize: String?,
+    val amoledTextBrightness: String,
     val linkImagePosition: String,
     val linkShowImage: Boolean,
     val linkSimpleList: Boolean,
@@ -40,6 +42,7 @@ internal data class AppearanceSnapshot(
 internal fun SettingsPreferencesApi.appearanceSnapshot() =
     AppearanceSnapshot(
         fontSize = fontSize,
+        amoledTextBrightness = amoledTextBrightness,
         linkImagePosition = linkImagePosition,
         linkShowImage = linkShowImage,
         linkSimpleList = linkSimpleList,
@@ -60,6 +63,22 @@ internal fun SettingsPreferencesApi.appearanceSnapshot() =
         autoplayGifs = autoplayGifs,
         hideLinkCommentsByDefault = hideLinkCommentsByDefault,
     )
+
+/** Nakladka z jasnoscia tekstu - tylko dla motywu AMOLED; "85" (domyslne) bez nakladki. */
+internal fun Resources.Theme.applyAmoledTextBrightness(
+    style: ApplicableStyleUi,
+    brightness: String,
+) {
+    if (style != ApplicableStyleUi.DarkAmoled) return
+    val overlay =
+        when (brightness) {
+            "100" -> R.style.AmoledTextBrightness100
+            "75" -> R.style.AmoledTextBrightness75
+            "65" -> R.style.AmoledTextBrightness65
+            else -> return
+        }
+    applyStyle(overlay, true)
+}
 
 /** Nakladka z rozmiarem czcionki - wspolna dla obu baz Activity (stary i nowy stack). */
 internal fun Resources.Theme.applyFontSize(fontSize: String?) {

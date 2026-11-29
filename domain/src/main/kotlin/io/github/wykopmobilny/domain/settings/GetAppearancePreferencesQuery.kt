@@ -14,6 +14,7 @@ import io.github.wykopmobilny.domain.settings.prefs.MikroblogScreen
 import io.github.wykopmobilny.domain.styles.AppThemePreference
 import io.github.wykopmobilny.domain.utils.safe
 import io.github.wykopmobilny.kotlin.AppScopes
+import io.github.wykopmobilny.ui.settings.AmoledTextBrightnessUi
 import io.github.wykopmobilny.ui.settings.AppThemeUi
 import io.github.wykopmobilny.ui.settings.AppearancePreferencesUi
 import io.github.wykopmobilny.ui.settings.AppearancePreferencesUi.AppearanceSectionUi
@@ -83,6 +84,16 @@ class GetAppearancePreferencesQuery
                                     AppThemePreference.Light -> false
                                 },
                             onClicked = { updateUserSetting(UserSettings.useAmoledTheme, !appearance.isAmoledTheme) },
+                        ),
+                    // Tylko gdy AMOLED faktycznie moze dzialac (wlaczony i motyw nie jest jasny).
+                    amoledTextBrightness =
+                        ListSetting(
+                            values = AmoledTextBrightnessUi.entries.toList(),
+                            currentValue = appearance.amoledTextBrightness.toUi(),
+                            isVisible =
+                                appearance.isAmoledTheme &&
+                                    appearance.appThemePreference != AppThemePreference.Light,
+                            onSelected = { updateUserSetting(UserSettings.amoledTextBrightness, it.toDomain()) },
                         ),
                     fontSize =
                         ListSetting(
@@ -268,6 +279,22 @@ private fun MikroblogScreen.toUi() =
         MikroblogScreen.SixHours -> MikroblogScreenUi.SixHours
         MikroblogScreen.TwelveHours -> MikroblogScreenUi.TwelveHours
         MikroblogScreen.TwentyFourHours -> MikroblogScreenUi.TwentyFourHours
+    }
+
+private fun AmoledTextBrightnessUi.toDomain() =
+    when (this) {
+        AmoledTextBrightnessUi.Full -> AmoledTextBrightness.Full
+        AmoledTextBrightnessUi.Normal -> AmoledTextBrightness.Normal
+        AmoledTextBrightnessUi.Dimmed -> AmoledTextBrightness.Dimmed
+        AmoledTextBrightnessUi.Dim -> AmoledTextBrightness.Dim
+    }
+
+private fun AmoledTextBrightness.toUi() =
+    when (this) {
+        AmoledTextBrightness.Full -> AmoledTextBrightnessUi.Full
+        AmoledTextBrightness.Normal -> AmoledTextBrightnessUi.Normal
+        AmoledTextBrightness.Dimmed -> AmoledTextBrightnessUi.Dimmed
+        AmoledTextBrightness.Dim -> AmoledTextBrightnessUi.Dim
     }
 
 private fun FontSizeUi.toDomain() =

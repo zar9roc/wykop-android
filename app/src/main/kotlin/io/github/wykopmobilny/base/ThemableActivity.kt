@@ -84,6 +84,7 @@ internal abstract class ThemableActivity : AppCompatActivity() {
         val appearance = settingsPreferences.appearanceSnapshot()
         // getTheme() - parametr `theme` przyslania tu wlasciwosc Activity.
         getTheme().applyFontSize(appearance.fontSize)
+        getTheme().applyAmoledTextBrightness(theme, appearance.amoledTextBrightness)
         appliedAppearance = appearance
     }
 }

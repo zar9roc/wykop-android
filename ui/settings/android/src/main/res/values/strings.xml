@@ -90,6 +90,13 @@
     <string name="fontsize_huge">Bardzo duża</string>
     <string name="pref_fontsize">Wielkość czcionki</string>
 
+    <string name="pref_amoled_category">Tryb AMOLED</string>
+    <string name="pref_amoled_text_brightness">Jasność tekstu</string>
+    <string name="amoled_text_brightness_full">Najjaśniejszy (100%)</string>
+    <string name="amoled_text_brightness_normal">Standardowy (85%)</string>
+    <string name="amoled_text_brightness_dimmed">Przyciemniony (75%)</string>
+    <string name="amoled_text_brightness_dim">Ciemny (65%)</string>
+
     <string name="link_image_position_left">Mała po lewej stronie</string>
     <string name="link_image_position_right">Mała po prawej stronie</string>
     <string name="link_image_position_top">Duża nad tekstem</string>

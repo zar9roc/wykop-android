@@ -117,6 +117,7 @@ abstract class BaseActivity :
         }
 
         theme.applyFontSize(themeSettingsPreferences.fontSize)
+        theme.applyAmoledTextBrightness(style, themeSettingsPreferences.amoledTextBrightness)
     }
 
     private fun updateTheme(newTheme: ApplicableStyleUi) {

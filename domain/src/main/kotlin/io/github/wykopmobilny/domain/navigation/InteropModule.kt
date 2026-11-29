@@ -3,6 +3,7 @@ package io.github.wykopmobilny.domain.navigation
 import dagger.Binds
 import dagger.Module
 import io.github.wykopmobilny.data.storage.api.AppStorage
+import io.github.wykopmobilny.domain.settings.AmoledTextBrightness
 import io.github.wykopmobilny.domain.settings.FontSize
 import io.github.wykopmobilny.domain.settings.LinkImagePosition
 import io.github.wykopmobilny.domain.settings.UserSetting
@@ -100,6 +101,14 @@ internal class InteropSettingPreferencesApi
                     FontSize.Large -> "large"
                     FontSize.VeryLarge -> "huge"
                     null -> "normal"
+                }
+        override val amoledTextBrightness: String
+            get() =
+                when (interop(UserSettings.amoledTextBrightness)) {
+                    AmoledTextBrightness.Full -> "100"
+                    AmoledTextBrightness.Dimmed -> "75"
+                    AmoledTextBrightness.Dim -> "65"
+                    AmoledTextBrightness.Normal, null -> "85"
                 }
         override val hideLinkCommentsByDefault: Boolean
             get() = interop(UserSettings.hideLinkComments) ?: false

@@ -2,6 +2,7 @@ package io.github.wykopmobilny.ui.settings.android
 
 import io.github.wykopmobilny.screenshots.BaseScreenshotTest
 import io.github.wykopmobilny.screenshots.unboundedHeight
+import io.github.wykopmobilny.ui.settings.AmoledTextBrightnessUi
 import io.github.wykopmobilny.ui.settings.AppThemeUi
 import io.github.wykopmobilny.ui.settings.AppearancePreferencesUi
 import io.github.wykopmobilny.ui.settings.FontSizeUi
@@ -22,6 +23,7 @@ internal class GeneralPreferencesFragmentTest : BaseScreenshotTest() {
                         AppearancePreferencesUi.AppearanceSectionUi(
                             userThemeSetting = stubListSetting(value = AppThemeUi.Light),
                             useAmoledTheme = stubSetting(value = true),
+                            amoledTextBrightness = stubListSetting(value = AmoledTextBrightnessUi.Normal),
                             startScreen = stubListSetting(value = MainScreenUi.Mikroblog),
                             fontSize = stubListSetting(value = FontSizeUi.Large),
                             disableEdgeSlide = stubSetting(value = true),

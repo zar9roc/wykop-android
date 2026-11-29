@@ -587,6 +587,33 @@
         <item name="textSizeHuge">@dimen/text_small_size_huge</item>m>
     </style>
 
+    <!-- Jasnosc tekstu w motywie AMOLED (ustawienie "Tryb AMOLED > Jasnosc tekstu").
+         Domyslne 85% = kolory z WykopAppTheme.Amoled, bez nakladki. Szary i jasny
+         tekst skalowane proporcjonalnie do glownego. -->
+    <style name="AmoledTextBrightness100">
+        <item name="android:textColor">#ffffffff</item>
+        <item name="android:textColorPrimary">#ffffffff</item>
+        <item name="android:editTextColor">#ffffffff</item>
+        <item name="textColorGrey">#bdffffff</item>
+        <item name="textColorLight">#aeffffff</item>
+    </style>
+
+    <style name="AmoledTextBrightness75">
+        <item name="android:textColor">#bfffffff</item>
+        <item name="android:textColorPrimary">#bfffffff</item>
+        <item name="android:editTextColor">#bfffffff</item>
+        <item name="textColorGrey">#8effffff</item>
+        <item name="textColorLight">#82ffffff</item>
+    </style>
+
+    <style name="AmoledTextBrightness65">
+        <item name="android:textColor">#a6ffffff</item>
+        <item name="android:textColorPrimary">#a6ffffff</item>
+        <item name="android:editTextColor">#a6ffffff</item>
+        <item name="textColorGrey">#7bffffff</item>
+        <item name="textColorLight">#71ffffff</item>
+    </style>
+
     <style name="TextSizeNormal">
         <item name="textSizeTiny">@dimen/text_normal_size_tiny</item>
         <item name="textSizeSmall">@dimen/text_normal_size_small</item>

@@ -5,7 +5,9 @@ import android.os.Bundle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
+import io.github.wykopmobilny.ui.settings.AmoledTextBrightnessUi
 import io.github.wykopmobilny.ui.settings.AppThemeUi
 import io.github.wykopmobilny.ui.settings.FontSizeUi
 import io.github.wykopmobilny.ui.settings.GetAppearancePreferences
@@ -35,6 +37,10 @@ internal class AppearancePreferencesFragment : PreferenceFragmentCompat() {
                 getAppearancePreferences().collect {
                     bindList("appTheme", it.appearance.userThemeSetting, themeSettingMapping)
                     bindCheckbox("useAmoledTheme", it.appearance.useAmoledTheme)
+                    // Cala sekcja AMOLED widoczna tylko przy wlaczonym trybie AMOLED.
+                    bindList("amoledTextBrightness", it.appearance.amoledTextBrightness, amoledTextBrightnessMapping)
+                    findPreference<PreferenceCategory>("amoledCategory")?.isVisible =
+                        it.appearance.amoledTextBrightness.isVisible
                     bindList("defaultScreen", it.appearance.startScreen, defaultScreenMapping)
                     bindList("fontSize", it.appearance.fontSize, fontMapping)
                     bindCheckbox("disableEdgeSlide", it.appearance.disableEdgeSlide)
@@ -74,6 +80,17 @@ internal class AppearancePreferencesFragment : PreferenceFragmentCompat() {
                 MainScreenUi.Mikroblog -> R.string.mikroblog
                 MainScreenUi.MyWykop -> R.string.mywykop
                 MainScreenUi.Hits -> R.string.hits
+            }.let(resources::getString)
+        }
+    }
+
+    private val amoledTextBrightnessMapping by lazy {
+        AmoledTextBrightnessUi.entries.associateWith { brightness ->
+            when (brightness) {
+                AmoledTextBrightnessUi.Full -> R.string.amoled_text_brightness_full
+                AmoledTextBrightnessUi.Normal -> R.string.amoled_text_brightness_normal
+                AmoledTextBrightnessUi.Dimmed -> R.string.amoled_text_brightness_dimmed
+                AmoledTextBrightnessUi.Dim -> R.string.amoled_text_brightness_dim
             }.let(resources::getString)
         }
     }
