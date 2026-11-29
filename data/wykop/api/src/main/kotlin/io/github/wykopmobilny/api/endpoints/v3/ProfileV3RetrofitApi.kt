@@ -133,7 +133,7 @@ interface ProfileV3RetrofitApi {
     @POST("v3/observed/users/{username}")
     suspend fun observeUser(
         @Path("username") username: String,
-    ): WykopApiResponseV3<Unit>
+    ): WykopApiResponseV3<Unit>?
 
     @DELETE("v3/observed/users/{username}")
     suspend fun unobserveUser(

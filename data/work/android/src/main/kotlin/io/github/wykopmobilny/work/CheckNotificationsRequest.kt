@@ -3,7 +3,6 @@ package io.github.wykopmobilny.work
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import io.github.aakira.napier.Napier
 
 internal class CheckNotificationsRequest(
     context: Context,
@@ -13,8 +12,7 @@ internal class CheckNotificationsRequest(
     override suspend fun doWork() =
         notificationRequestRefresh()
             .onWorkRequested()
-            .onSuccess { Napier.i("notification refresh succeeded") }
-            .onFailure { Napier.w("notification refresh failed", it) }
+            // Sukces i porazka sa juz logowane w onWorkRequested (GetNotificationsRefreshWorkDetailsQuery).
             .fold(
                 onSuccess = { Result.success() },
                 onFailure = { Result.failure() },

@@ -248,7 +248,10 @@ class ProfileRepository
             }
 
         override fun observe(tag: String) =
-            rxSingle { profileApiV3.observeUser(tag) }
+            rxSingle {
+                profileApiV3.observeUser(tag)
+                Unit
+            }
                 .retryWhen(userTokenRefresher)
                 .map { ObserveStateResponse(isObserved = true, isBlocked = false) }
 

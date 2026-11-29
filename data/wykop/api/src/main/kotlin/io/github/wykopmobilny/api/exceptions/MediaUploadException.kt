@@ -1,6 +1,8 @@
 package io.github.wykopmobilny.api.exceptions
 
+import com.squareup.moshi.Moshi
 import io.github.wykopmobilny.api.responses.v3.common.WykopApiResponseV3
+import io.github.wykopmobilny.api.responses.v3.common.WykopErrorResponseV3
 import io.github.wykopmobilny.api.responses.v3.media.PhotoResponseV3
 import retrofit2.HttpException
 import java.io.IOException
@@ -72,13 +74,14 @@ suspend fun <T : Any> handleMediaUpload(block: suspend () -> WykopApiResponseV3<
 
             else -> {
                 MediaUploadException.Unknown(
-                    message = "Błąd podczas uploadu pliku: ${e.message()}",
+                    message = "Błąd podczas uploadu pliku: ${e.serverMessage() ?: "HTTP ${e.code()}"}",
                     httpCode = e.code(),
                     cause = e,
                 )
             }
         }
     } catch (e: IOException) {
+        // CancellationException nie jest IOException - przechodzi dalej nietknieta.
         throw MediaUploadException.Unknown(
             message = "Błąd sieciowy podczas uploadu pliku",
             httpCode = null,
@@ -86,3 +89,14 @@ suspend fun <T : Any> handleMediaUpload(block: suspend () -> WykopApiResponseV3<
         )
     }
 }
+
+private val errorAdapter by lazy { Moshi.Builder().build().adapter(WykopErrorResponseV3::class.java) }
+
+/**
+ * Tresc bledu z body odpowiedzi API v3. `HttpException.message()` to fraza HTTP,
+ * ktora po HTTP/2 jest pusta - uzytkownik widzial "Błąd podczas uploadu pliku: ".
+ */
+private fun HttpException.serverMessage(): String? =
+    runCatching {
+        response()?.errorBody()?.string()?.let(errorAdapter::fromJson)?.error?.message
+    }.getOrNull()?.takeIf { it.isNotBlank() }

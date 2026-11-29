@@ -1,6 +1,7 @@
 package io.github.wykopmobilny.api
 
 import io.github.aakira.napier.Napier
+import kotlinx.coroutines.CancellationException
 import io.github.wykopmobilny.api.endpoints.v3.MediaV3RetrofitApi
 import io.github.wykopmobilny.api.exceptions.handleMediaUpload
 import io.github.wykopmobilny.api.requests.v3.common.WykopApiRequestV3
@@ -67,7 +68,11 @@ private suspend fun MediaV3RetrofitApi.resolveSingleUrl(
         val embedKey =
             runCatching {
                 handleMediaUpload { createEmbed(WykopApiRequestV3(CreateEmbedRequestV3(url = mediaUrl))) }.key
-            }.onFailure { Napier.i("media/embed odrzucil $mediaUrl, probuje jako zdjecie", it) }
+            }.onFailure {
+                // Anulowanie (np. zamkniecie ekranu) to nie odrzucenie adresu - nie probujemy jako zdjecie.
+                if (it is CancellationException) throw it
+                Napier.i("media/embed odrzucil $mediaUrl, probuje jako zdjecie", it)
+            }
                 .getOrNull()
         if (embedKey != null) return RemoteMediaKeys(embedKey = embedKey)
     }

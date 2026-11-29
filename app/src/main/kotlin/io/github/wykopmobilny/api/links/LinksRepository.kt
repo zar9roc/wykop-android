@@ -251,6 +251,7 @@ class LinksRepository
                     ),
                 ),
             )
+            Unit
         }.retryWhen(userTokenRefresher)
             .map { }
 
@@ -361,6 +362,7 @@ class LinksRepository
                     CreateUpdateCommentRequestV3(content = body),
                 ),
             )
+            Unit
         }.retryWhen(userTokenRefresher)
             .map { }
 

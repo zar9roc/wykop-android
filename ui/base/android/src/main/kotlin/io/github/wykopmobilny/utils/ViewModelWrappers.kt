@@ -26,9 +26,15 @@ inline fun <TKey : Any, reified TDependency : Any> viewModelWrapperKeyed(
 ) = object : InjectableViewModel<TDependency>(application) {
     override val dependency = getApplication<Application>().requireKeyedDependency<TDependency>(key = key)
 
+    init {
+        ScopeOwners.acquire(TDependency::class to key)
+    }
+
     override fun onCleared() {
         super.onCleared()
-        getApplication<Application>().destroyKeyedDependency<TDependency>(key = key)
+        if (ScopeOwners.release(TDependency::class to key)) {
+            getApplication<Application>().destroyKeyedDependency<TDependency>(key = key)
+        }
     }
 }
 
@@ -36,9 +42,15 @@ inline fun <reified TDependency : Any> viewModelWrapper(application: Application
     object : InjectableViewModel<TDependency>(application) {
         override val dependency = getApplication<Application>().requireDependency<TDependency>()
 
+        init {
+            ScopeOwners.acquire(TDependency::class)
+        }
+
         override fun onCleared() {
             super.onCleared()
-            getApplication<Application>().destroyDependency<TDependency>()
+            if (ScopeOwners.release(TDependency::class)) {
+                getApplication<Application>().destroyDependency<TDependency>()
+            }
         }
     }
 
@@ -49,5 +61,31 @@ abstract class InjectableViewModel<TDependency : Any>(
 
     public override fun onCleared() {
         super.onCleared()
+    }
+}
+
+/**
+ * Licznik ViewModeli korzystajacych z tego samego scope'u. Scope'y sa wspoldzielone
+ * per klucz (getOrPut), wiec dwa ekrany z tym samym kluczem (np. ponownie otwarty
+ * feed Gorace albo ten sam wpis otwarty drugi raz) dostaja ten sam scope. Bez licznika
+ * onCleared() starszego ekranu niszczyl scope nowszego - kolejne akcje (doladowanie
+ * strony, odswiezenie, sortowanie) gubily sie z "launchScoped didn't find scope".
+ * Scope niszczymy dopiero, gdy zwolni go ostatni wlasciciel.
+ */
+@PublishedApi
+internal object ScopeOwners {
+    private val counts = mutableMapOf<Any, Int>()
+
+    @Synchronized
+    fun acquire(key: Any) {
+        counts[key] = (counts[key] ?: 0) + 1
+    }
+
+    /** @return true, gdy byl to ostatni wlasciciel i scope mozna zniszczyc. */
+    @Synchronized
+    fun release(key: Any): Boolean {
+        val remaining = (counts[key] ?: 1) - 1
+        if (remaining <= 0) counts.remove(key) else counts[key] = remaining
+        return remaining <= 0
     }
 }

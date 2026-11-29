@@ -136,7 +136,7 @@ interface LinksV3RetrofitApi {
         @Path("linkId") linkId: Long,
         @Path("commentId") commentId: Long,
         @Body request: WykopApiRequestV3<CreateUpdateCommentRequestV3>,
-    ): WykopApiResponseV3<Unit>
+    ): WykopApiResponseV3<Unit>?
 
     @DELETE("v3/links/{linkId}/comments/{commentId}")
     suspend fun deleteLinkComment(
@@ -187,7 +187,7 @@ interface LinksV3RetrofitApi {
     suspend fun addRelated(
         @Path("linkId") linkId: Long,
         @Body request: WykopApiRequestV3<AddRelatedRequestV3>,
-    ): WykopApiResponseV3<Unit>
+    ): WykopApiResponseV3<Unit>?
 
     @DELETE("v3/links/{linkId}/related/{relatedId}")
     suspend fun deleteRelated(
@@ -215,7 +215,7 @@ interface LinksV3RetrofitApi {
     @POST("v3/links/{linkId}/observed-discussions")
     suspend fun observeDiscussions(
         @Path("linkId") linkId: Long,
-    ): WykopApiResponseV3<Unit>
+    ): WykopApiResponseV3<Unit>?
 
     @DELETE("v3/links/{linkId}/observed-discussions")
     suspend fun unobserveDiscussions(
