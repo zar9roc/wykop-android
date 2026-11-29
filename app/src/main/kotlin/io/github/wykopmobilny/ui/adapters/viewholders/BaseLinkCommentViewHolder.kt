@@ -382,7 +382,7 @@ abstract class BaseLinkCommentViewHolder(
             }
 
             commentMenuEdit.setOnClickListener {
-                navigator.openEditLinkCommentActivity(comment.linkId, comment.body.orEmpty(), comment.id)
+                navigator.openEditLinkCommentActivity(commentId = comment.id, body = comment.body.orEmpty(), linkId = comment.linkId)
                 dialog.dismiss()
             }
 

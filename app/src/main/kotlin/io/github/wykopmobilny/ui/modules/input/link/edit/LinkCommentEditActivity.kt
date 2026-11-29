@@ -41,8 +41,8 @@ class LinkCommentEditActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         presenter.subscribe(this)
-        presenter.linkCommentId = intent.getLongExtra(EXTRA_LINKID, 0)
-        presenter.linkId = intent.getLongExtra(EXTRA_COMMENTID, 0)
+        presenter.linkCommentId = intent.getLongExtra(EXTRA_COMMENTID, 0)
+        presenter.linkId = intent.getLongExtra(EXTRA_LINKID, 0)
         setupSuggestions()
         supportActionBar?.setTitle(R.string.edit_comment)
     }
