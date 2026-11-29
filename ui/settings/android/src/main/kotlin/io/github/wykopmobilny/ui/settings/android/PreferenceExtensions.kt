@@ -44,7 +44,9 @@ internal fun <T> PreferenceFragmentCompat.bindList(
     pref.entries = setting.values.mapNotNull { mapping[it] }.toTypedArray()
     pref.entryValues = pref.entries
     pref.value = mapping[setting.currentValue]
-    pref.summary = mapping[setting.currentValue]
+    // ListPreference.getSummary() przepuszcza summary przez String.format(summary, entry) -
+    // "%" w etykiecie (np. "Standardowy (85%)") wywalal ekran UnknownFormatConversionException.
+    pref.summary = mapping[setting.currentValue]?.replace("%", "%%")
     pref.isEnabled = setting.isEnabled
     pref.isVisible = setting.isVisible
     pref.setOnPreferenceChangeListener { _, newValue ->
