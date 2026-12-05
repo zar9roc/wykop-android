@@ -112,12 +112,21 @@ fun AppCompatActivity.applyStatusBarInsetsToFragmentToolbars() {
  * Miedzy skrajnymi pozycjami stan sie nie zmienia (histereza) - brak migotania przy
  * drobnych ruchach palca. Systemowy swipe od gory pokazuje pasek tymczasowo.
  *
- * Dziala tylko gdy toolbar jest bezposrednim dzieckiem AppBarLayout z flaga SCROLL;
- * ekrany z przypietym toolbarem (lub przewijanym naglowkiem, jak profil) sa pomijane.
+ * Dziala, gdy toolbar lezy w dziecku AppBarLayout z flaga SCROLL (sam toolbar na listach
+ * albo caly naglowek z toolbarem na profilu); ekrany z przypietym toolbarem sa pomijane.
  */
 fun Toolbar.syncStatusBarWithScrollingToolbar() {
-    val appBar = parent as? AppBarLayout ?: return
-    val scrollFlags = (layoutParams as? AppBarLayout.LayoutParams)?.scrollFlags ?: return
+    // Toolbar bezposrednio w AppBarLayout (listy) albo wewnatrz przewijanego naglowka
+    // (profil: AppBarLayout > ConstraintLayout[scroll] > toolbar) - liczy sie flaga SCROLL
+    // na tym dziecku AppBarLayout, w ktorym siedzi toolbar.
+    var scrollingChild: View = this
+    var ancestor = parent
+    while (ancestor is View && ancestor !is AppBarLayout) {
+        scrollingChild = ancestor
+        ancestor = ancestor.parent
+    }
+    val appBar = ancestor as? AppBarLayout ?: return
+    val scrollFlags = (scrollingChild.layoutParams as? AppBarLayout.LayoutParams)?.scrollFlags ?: return
     if (scrollFlags and AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL == 0) return
     if (appBar.getTag(R.id.status_bar_scroll_sync) != null) return
     val activity = context.findActivity() ?: return
