@@ -20,23 +20,23 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Plugin com.starter.versioning wylicza wersje z tagow.
           fetch-depth: 0
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       # Testy jednostkowe wszystkich modulow + build debug (bez sekretow -
       # klucze API sa wtedy puste, do kompilacji niepotrzebne).
       - run: ./gradlew test :app:assembleDebug --continue
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: test-reports

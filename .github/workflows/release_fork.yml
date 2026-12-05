@@ -20,18 +20,20 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Plugin com.starter.versioning wylicza versionName z tagow git -
           # bez pelnej historii wyszloby 0.1.0-SNAPSHOT zamiast numeru z tagu.
           fetch-depth: 0
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: gradle/actions/setup-gradle@v4
+      # v5, nie v6: v6 wydziela cache do zamknietego komponentu i wymaga akceptacji
+      # Terms of Use Gradle (blog.gradle.org/github-actions-for-gradle-v6). v5 = Node 24.
+      - uses: gradle/actions/setup-gradle@v5
 
       # Keystore trzymamy w sekrecie zakodowany base64 - repozytorium forka
       # nie zawiera release-local.keystore i zawierac nie powinno.
@@ -87,13 +89,13 @@ jobs:
             *) echo "Wersja APK nie zgadza sie z tagiem $GITHUB_REF_NAME (oczekiwano $TAG_VERSION)."; exit 1 ;;
           esac
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: apk-release
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: app/build/outputs/apk/release/*.apk
           generate_release_notes: true
