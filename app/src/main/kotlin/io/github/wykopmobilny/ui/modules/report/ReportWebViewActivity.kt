@@ -101,13 +101,14 @@ internal class ReportWebViewActivity : ThemableActivity() {
                 }.data?.url
             }.onFailure { failure ->
                 Napier.w("Nie udalo sie utworzyc zgloszenia", failure)
-                showExceptionDialog(failure)
-            }.getOrNull()
+            }
 
-        if (url == null) {
-            finish()
-        } else {
-            webView.loadUrl(url)
+        val formUrl = url.getOrNull()
+        when {
+            formUrl != null -> webView.loadUrl(formUrl)
+            // Zamykamy ekran dopiero po zamknieciu dialogu - inaczej blad znikal razem z Activity.
+            url.isFailure -> showExceptionDialog(url.exceptionOrNull()!!) { finish() }
+            else -> showExceptionDialog(IllegalStateException(getString(R.string.report_form_unavailable))) { finish() }
         }
     }
 

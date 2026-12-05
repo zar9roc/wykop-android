@@ -30,7 +30,9 @@ fun colorNameToGroupId(name: String?): Int =
         "purple" -> 3
         "red" -> 4
         "black" -> 5
-        else -> 0
+        // Brak/nieznany kolor = zwykla ranga (pomaranczowa), NIE "nowy uzytkownik" (zielony) -
+        // inaczej "Ukrywaj tresci nowych uzytkownikow" (group == 0) chowalo takich autorow.
+        else -> 1
     }
 
 // Kolory rang 0..5 pochodzą z /v3/config (NickColorPalette, z fallbackiem); pozostałe

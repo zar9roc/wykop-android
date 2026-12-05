@@ -68,6 +68,7 @@ import io.github.wykopmobilny.utils.usermanager.UserManagerApi
 import io.github.wykopmobilny.utils.usermanager.isUserAuthorized
 import io.github.wykopmobilny.utils.viewBinding
 import io.github.aakira.napier.Napier
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -302,6 +303,14 @@ class MainNavigationActivity :
         binding.toolbar.toolbar.tag = binding.toolbar.toolbar.overflowIcon // We want to save original overflow icon drawable into memory.
         navHeader.showDrawerHeader(userManagerApi.isUserAuthorized(), userManagerApi.getUserCredentials())
         showUsersMenu(userManagerApi.isUserAuthorized())
+        // Awatar/tlo zmienione na stronie po zalogowaniu: naglowek szuflady sledzi zapisane dane,
+        // a raz na proces sprawdzamy /v3/profile (zapis tylko przy roznicy).
+        lifecycleScope.launch {
+            userManagerApi.credentialsChanges.drop(1).collect { credentials ->
+                navHeader.showDrawerHeader(credentials != null, credentials)
+            }
+        }
+        userManagerApi.refreshOwnProfileOnce()
 
         if (savedInstanceState == null) {
             if (intent.hasExtra(TARGET_FRAGMENT_KEY)) {

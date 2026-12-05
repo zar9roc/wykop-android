@@ -130,15 +130,18 @@ interface ProfileV3RetrofitApi {
         @Query("page") page: Int,
     ): WykopApiResponseV3<List<UserShortResponseV3>>
 
+    // Obserwowanie odpowiada pustym body (201/204) - WykopApiResponseV3<Unit>? konczyl
+    // sie bledem mimo udanej operacji (dialog bledu + nieodswiezony stan na profilu).
+    // Response<Unit> + jawne sprawdzenie kodu, jak przy blockUser.
     @POST("v3/observed/users/{username}")
     suspend fun observeUser(
         @Path("username") username: String,
-    ): WykopApiResponseV3<Unit>?
+    ): Response<Unit>
 
     @DELETE("v3/observed/users/{username}")
     suspend fun unobserveUser(
         @Path("username") username: String,
-    ): WykopApiResponseV3<Unit>?
+    ): Response<Unit>
 
     // Blokada uzytkownika: sciezka /users/{username} zwraca 405 (spec klamie) -
     // dziala kolekcja POST /users z body {data:{username}}. Puste body 201/204 →

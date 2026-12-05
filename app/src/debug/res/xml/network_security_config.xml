@@ -3,6 +3,15 @@
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">localhost</domain>
     </domain-config>
+    <!-- Jak w src/main (ten plik nadpisuje go w debug): dodatkowe kotwice Certum dla wykop.pl. -->
+    <domain-config>
+        <domain includeSubdomains="true">wykop.pl</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/certum_trusted_root_ca" />
+            <certificates src="@raw/certum_dv_tls_g2_r39_ca" />
+        </trust-anchors>
+    </domain-config>
     <debug-overrides>
         <trust-anchors>
             <certificates src="user" />

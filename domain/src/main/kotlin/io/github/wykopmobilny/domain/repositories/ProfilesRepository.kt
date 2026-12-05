@@ -5,6 +5,8 @@ import io.github.wykopmobilny.api.requests.v3.blacklist.BlacklistUserRequestV3
 import io.github.wykopmobilny.api.requests.v3.common.WykopApiRequestV3
 import io.github.wykopmobilny.data.cache.api.AppCache
 import io.github.wykopmobilny.data.storage.api.AppStorage
+import retrofit2.HttpException
+import retrofit2.Response
 import javax.inject.Inject
 
 internal class ProfilesRepository
@@ -28,12 +30,17 @@ internal class ProfilesRepository
         }
 
         suspend fun observeUser(profileId: String) {
-            profilesApiV3.observeUser(profileId)
+            profilesApiV3.observeUser(profileId).throwUnlessSuccessOrConflict()
             appCache.profileStateQueries.observeProfile(profileId)
         }
 
         suspend fun unobserveUser(profileId: String) {
-            profilesApiV3.unobserveUser(profileId)
+            profilesApiV3.unobserveUser(profileId).throwUnlessSuccessOrConflict()
             appCache.profileStateQueries.unobserveProfile(profileId)
         }
     }
+
+// 409 = stan docelowy juz osiagniety (np. juz obserwowany) - traktujemy jak sukces.
+private fun Response<Unit>.throwUnlessSuccessOrConflict() {
+    if (!isSuccessful && code() != 409) throw HttpException(this)
+}

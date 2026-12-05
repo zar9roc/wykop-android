@@ -10,6 +10,7 @@ import io.github.wykopmobilny.styles.ApplicableStyleUi
 import io.github.wykopmobilny.styles.StylesDependencies
 import io.github.wykopmobilny.utils.applyImeInsetsToContent
 import io.github.wykopmobilny.utils.applyStatusBarInsets
+import io.github.wykopmobilny.utils.syncStatusBarWithScrollingToolbar
 import io.github.wykopmobilny.utils.applyStatusBarInsetsToFragmentToolbars
 import io.github.wykopmobilny.utils.requireDependency
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -59,7 +60,10 @@ internal abstract class ThemableActivity : AppCompatActivity() {
     // ktory ustawia content view dopiero po zakonczeniu onCreate().
     override fun onContentChanged() {
         super.onContentChanged()
-        findViewById<Toolbar>(io.github.wykopmobilny.R.id.toolbar)?.applyStatusBarInsets()
+        findViewById<Toolbar>(io.github.wykopmobilny.R.id.toolbar)?.let { toolbar ->
+            toolbar.applyStatusBarInsets()
+            toolbar.syncStatusBarWithScrollingToolbar()
+        }
         applyImeInsetsToContent()
     }
 

@@ -149,6 +149,8 @@
     <string name="note_delete">Usuń notatkę</string>
     <string name="delete">Usuń</string>
     <string name="report">Zgłoś</string>
+    <string name="report_form_unavailable">Serwer nie zwrócił formularza zgłoszenia. Spróbuj ponownie później.</string>
+    <string name="error_ssl_handshake">Nie udało się bezpiecznie połączyć z wykop.pl (błąd certyfikatu serwera). Zwykle to chwilowy problem po stronie serwera albo sieci (np. publiczne Wi-Fi z logowaniem) - spróbuj ponownie za chwilę.</string>
     <string name="pm_message_read_indicator">%1$s · Przeczytana</string>
     <string name="jump_to_newest">Przejdź do najnowszych</string>
     <string name="jump_to_newest_loading">Ładowanie strony %1$d…</string>
@@ -253,6 +255,8 @@
     <string name="observations_tags_private">Lista obserwowanych tagów tego użytkownika jest prywatna</string>
     <string name="observe_user">Obserwuj</string>
     <string name="unobserve_user">Nie obserwuj</string>
+    <string name="user_observed">Obserwujesz @%1$s</string>
+    <string name="user_unobserved">Nie obserwujesz już @%1$s</string>
     <string name="block_user">Zablokuj</string>
     <string name="unblock_user">Odblokuj</string>
 

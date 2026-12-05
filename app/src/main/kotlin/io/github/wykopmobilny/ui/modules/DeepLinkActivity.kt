@@ -10,7 +10,7 @@ import io.github.wykopmobilny.utils.linkhandler.WykopLinkHandler
 class DeepLinkActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val url = intent.dataString ?: return finish()
+        val url = intent.dataString ?: return finishAndRemoveTask()
         val activityToOpen = WykopLinkHandler.getLinkIntent(url, this)
         if (activityToOpen != null) {
             // Syntetyczny back-stack: pod celem ląduje główny ekran (dla wpisu -
@@ -26,7 +26,9 @@ class DeepLinkActivity : AppCompatActivity() {
             startActivity(MainNavigationActivity.getIntent(this))
         }
         overridePendingTransition(0, 0)
-        finish()
+        // Usuwa task trampoliny, jesli to on jest rootem (start z NEW_TASK); gdy
+        // aktywnosc wpadla do taska innej aplikacji, dziala jak zwykle finish().
+        finishAndRemoveTask()
     }
 
     // Mapowanie typu zasobu na zakładkę głównego ekranu (klucze jak w

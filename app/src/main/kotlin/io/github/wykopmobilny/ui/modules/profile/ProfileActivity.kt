@@ -5,10 +5,10 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import io.github.aakira.napier.Napier
 import io.github.wykopmobilny.BuildConfig
 import io.github.wykopmobilny.R
 import io.github.wykopmobilny.api.notes.NoteOverrideCache
@@ -103,6 +103,8 @@ class ProfileActivity :
 
     override fun showProfile(profileResponse: UserFullResponseV3) {
         dataFragment.data = profileResponse
+        // Wlasny profil: awatar/tlo z tej odpowiedzi porownujemy z zapisanymi przy logowaniu.
+        userManagerApi.syncOwnProfile(profileResponse.username, profileResponse.avatar, profileResponse.background)
         binding.pager.offscreenPageLimit = 2
         binding.pager.adapter = pagerAdapter
         patronsApi.getBadgeFor(profileResponse.username)?.drawBadge(binding.patronBadgeTextView)
@@ -211,8 +213,14 @@ class ProfileActivity :
     }
 
     override fun showButtons(observeState: ObserveStateResponse) {
+        val wasObserved = observeStateResponse?.isObserved
         observeStateResponse = observeState
         invalidateOptionsMenu()
+        // Ikona na pasku zmienia sie po cichu - krotkie potwierdzenie, co sie stalo.
+        if (wasObserved != null && wasObserved != observeState.isObserved) {
+            val message = if (observeState.isObserved) R.string.user_observed else R.string.user_unobserved
+            Toast.makeText(this, getString(message, username), Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun showNoteDialog() {
@@ -243,7 +251,8 @@ class ProfileActivity :
             R.id.unobserve_profile -> presenter.markUnobserved()
             R.id.badges -> showBadgesDialog()
             R.id.note -> showNoteDialog()
-            R.id.report -> Napier.w("Report functionality not available in API v3")
+            // Zgloszenie profilu: POST /v3/reports/reports/profiles -> formularz w WebView.
+            R.id.report -> navigator.openProfileReportScreen(presenter.userName)
             android.R.id.home -> finish()
             else -> return super.onOptionsItemSelected(item)
         }

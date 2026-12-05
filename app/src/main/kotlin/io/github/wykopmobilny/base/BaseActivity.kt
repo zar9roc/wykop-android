@@ -16,6 +16,7 @@ import io.github.wykopmobilny.styles.ApplicableStyleUi
 import io.github.wykopmobilny.styles.StylesDependencies
 import io.github.wykopmobilny.ui.dialogs.showExceptionDialog
 import io.github.wykopmobilny.utils.applyStatusBarInsets
+import io.github.wykopmobilny.utils.syncStatusBarWithScrollingToolbar
 import io.github.wykopmobilny.utils.applyImeInsetsToContent
 import io.github.wykopmobilny.utils.applyStatusBarInsetsToFragmentToolbars
 import io.github.wykopmobilny.utils.requireDependency
@@ -76,7 +77,10 @@ abstract class BaseActivity :
     // ktory ustawia content view dopiero po zakonczeniu onCreate() (findViewById w onCreate zwracalby null).
     override fun onContentChanged() {
         super.onContentChanged()
-        findViewById<Toolbar>(R.id.toolbar)?.applyStatusBarInsets()
+        findViewById<Toolbar>(R.id.toolbar)?.let { toolbar ->
+            toolbar.applyStatusBarInsets()
+            toolbar.syncStatusBarWithScrollingToolbar()
+        }
         if (applyWindowInsetsToContent) {
             applyImeInsetsToContent()
         }

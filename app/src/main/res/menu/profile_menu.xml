@@ -12,18 +12,25 @@
         app:showAsAction="always"
         />
 
+    <!-- Obserwowanie jako ikona na pasku (zamiast w menu "..."): ikona pokazuje AKCJE -
+         oko = nie obserwujesz (tap = obserwuj), przekreslone oko = obserwujesz
+         (tap = przestan). Tytul = akcja (dlugie przytrzymanie / czytnik ekranu). -->
     <item
         android:visible="false"
         android:id="@+id/observe_profile"
+        android:icon="@drawable/ic_observe"
         android:title="@string/observe_user"
-        app:showAsAction="never"
+        app:iconTint="@color/icon_on_colored_surface"
+        app:showAsAction="always"
         />
 
     <item
         android:visible="false"
         android:id="@+id/unobserve_profile"
+        android:icon="@drawable/ic_unobserve"
         android:title="@string/unobserve_user"
-        app:showAsAction="never"
+        app:iconTint="@color/icon_on_colored_surface"
+        app:showAsAction="always"
         />
 
     <item

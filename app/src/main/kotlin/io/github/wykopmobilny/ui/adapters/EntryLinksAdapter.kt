@@ -151,6 +151,18 @@ class EntryLinksAdapter
                     )
                 }
 
+                // Tryb "prosta lista znalezisk" - bez tej galezi typ 77 wpadal do `else`
+                // (EntryViewHolder) i znalezisko renderowalo sie jako pusty wiersz.
+                SimpleLinkViewHolder.TYPE_SIMPLE_LINK -> {
+                    SimpleLinkViewHolder.inflateView(
+                        parent = parent,
+                        userManagerApi = userManagerApi,
+                        navigator = navigator,
+                        linkActionListener = linkActionListener,
+                        appStorage = appStorage,
+                    )
+                }
+
                 TopLinkCommentViewHolder.TYPE_TOP_EMBED, TopLinkCommentViewHolder.TYPE_TOP_NORMAL -> {
                     TopLinkCommentViewHolder.inflateView(
                         parent = parent,
@@ -184,7 +196,8 @@ class EntryLinksAdapter
                     )
                 }
 
-                EntryViewHolder.TYPE_BLOCKED, LinkViewHolder.TYPE_BLOCKED, EntryCommentViewHolder.TYPE_BLOCKED,
+                EntryViewHolder.TYPE_BLOCKED, LinkViewHolder.TYPE_BLOCKED, SimpleLinkViewHolder.TYPE_BLOCKED,
+                EntryCommentViewHolder.TYPE_BLOCKED,
                 LinkCommentViewHolder.TYPE_BLOCKED, TopLinkCommentViewHolder.TYPE_TOP_BLOCKED,
                 -> {
                     BlockedViewHolder.inflateView(parent, ::notifyItemChanged)

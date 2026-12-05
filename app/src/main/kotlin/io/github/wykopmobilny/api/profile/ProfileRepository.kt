@@ -9,7 +9,6 @@ import io.github.wykopmobilny.api.endpoints.v3.ProfileV3RetrofitApi
 import io.github.wykopmobilny.api.errorhandler.ErrorHandlerTransformerV3
 import io.github.wykopmobilny.api.filters.OWMContentFilter
 import io.github.wykopmobilny.api.responses.ObserveStateResponse
-import io.github.wykopmobilny.api.responses.v3.common.WykopApiResponseV3
 import io.github.wykopmobilny.api.responses.v3.entries.EntryResponseV3
 import io.github.wykopmobilny.api.responses.v3.links.LinkCommentResponseV3
 import io.github.wykopmobilny.api.responses.v3.observed.ObservedItemV3
@@ -249,14 +248,18 @@ class ProfileRepository
 
         override fun observe(tag: String) =
             rxSingle {
-                profileApiV3.observeUser(tag)
-                Unit
+                val response = profileApiV3.observeUser(tag)
+                // 409 = juz obserwowany - stan docelowy osiagniety.
+                if (!response.isSuccessful && response.code() != 409) throw HttpException(response)
             }
                 .retryWhen(userTokenRefresher)
                 .map { ObserveStateResponse(isObserved = true, isBlocked = false) }
 
         override fun unobserve(tag: String) =
-            rxSingle { profileApiV3.unobserveUser(tag) ?: WykopApiResponseV3(data = Unit, pagination = null) }
+            rxSingle {
+                val response = profileApiV3.unobserveUser(tag)
+                if (!response.isSuccessful && response.code() != 409) throw HttpException(response)
+            }
                 .retryWhen(userTokenRefresher)
                 .map { ObserveStateResponse(isObserved = false, isBlocked = false) }
 

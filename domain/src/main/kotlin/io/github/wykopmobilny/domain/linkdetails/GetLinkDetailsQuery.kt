@@ -228,7 +228,7 @@ internal class GetLinkDetailsQuery
                                                 OptionPickerUi(
                                                     title = Strings.Link.MORE_TITLE_LINK,
                                                     reasons =
-                                                        listOf(
+                                                        listOfNotNull(
                                                             // "Zakop" jako pierwsza pozycja - jak w widoku listy znalezisk:
                                                             // otwiera picker z powodami i wola v3 LinksRepository.voteDown(reason).
                                                             // Juz zakopane -> "Cofnij zakopanie" (removeVote), jak strzalka w naglowku.
@@ -321,6 +321,21 @@ internal class GetLinkDetailsQuery
                                                                         )
                                                                     },
                                                             ),
+                                                            // Zgloszenie - formularz webowy (POST /v3/reports/reports zwraca jego adres).
+                                                            OptionPickerUi
+                                                                .Option(
+                                                                    label = Strings.Link.MORE_OPTION_REPORT,
+                                                                    icon = Drawable.Report,
+                                                                    clickAction =
+                                                                        safeCallback {
+                                                                            interopRequests.request(
+                                                                                InteropRequest.Report(
+                                                                                    type = "link",
+                                                                                    id = link.id.toString(),
+                                                                                ),
+                                                                            )
+                                                                        },
+                                                                ).takeIf { loggedUser != null },
                                                             OptionPickerUi.Option(
                                                                 label = Strings.Link.MORE_OPTION_OPEN_IN_BROWSER,
                                                                 icon = Drawable.Browser,
@@ -560,12 +575,21 @@ internal class GetLinkDetailsQuery
                     }
                 link ?: return@combine emptyMap<ParentCommentUi, List<LinkCommentUi>>() to null
 
+                // `key` w ponizszej lambdzie to komentarz glowny - id docelowego bierzemy wczesniej.
+                val initialCommentId = key.initialCommentId
                 val commentsUi =
                     comments
                         .orEmpty()
                         .toSortedMap(comparator.thenComparing(compareBy { it.id }))
                         .map { (key, value) ->
-                            val isCollapsed = viewState.collapsedIds.contains(key.id)
+                            // "Zwijaj wszystkie komentarze": domyslnie zwiniete watki, a collapsedIds
+                            // trzyma watki PRZELACZONE wzgledem domyslu. Watek wskazany przez
+                            // initialCommentId (powiadomienie/link do komentarza) zostaje rozwiniety.
+                            val isTargetThread =
+                                key.id == initialCommentId || value.any { it.id == initialCommentId }
+                            val collapsedByDefault = commentPreferences.collapseByDefault && !isTargetThread
+                            val isToggled = viewState.collapsedIds.contains(key.id)
+                            val isCollapsed = isToggled != collapsedByDefault
 
                             val replies =
                                 value
@@ -579,7 +603,7 @@ internal class GetLinkDetailsQuery
                                         if (replies.isNotEmpty()) {
                                             safeCallback {
                                                 viewStateStorage.update {
-                                                    val updated = if (isCollapsed) it.collapsedIds - key.id else it.collapsedIds + key.id
+                                                    val updated = if (isToggled) it.collapsedIds - key.id else it.collapsedIds + key.id
                                                     it.copy(collapsedIds = updated)
                                                 }
                                             }
@@ -592,11 +616,16 @@ internal class GetLinkDetailsQuery
                             parent to replies.takeUnless { isCollapsed }.orEmpty()
                         }.toMap()
                 val allComments = comments.orEmpty().flatMap { it.value.map { it.id } + it.key.id }.toSet()
+                // "Zwin/rozwin wszystkie": stan docelowy wyrazamy przez collapsedIds jako przelaczenia
+                // wzgledem domyslu (pusty zbior = domysl dla wszystkich watkow).
+                val collapseByDefault = commentPreferences.collapseByDefault
+                val allCollapsed =
+                    if (collapseByDefault) viewState.collapsedIds.isEmpty() else viewState.collapsedIds.size == allComments.size
                 val commentsAction =
-                    if (viewState.collapsedIds.size == allComments.size) {
-                        safeCallback { viewStateStorage.update { it.copy(collapsedIds = emptySet()) } }
-                    } else {
+                    if (allCollapsed == collapseByDefault) {
                         safeCallback { viewStateStorage.update { it.copy(collapsedIds = allComments) } }
+                    } else {
+                        safeCallback { viewStateStorage.update { it.copy(collapsedIds = emptySet()) } }
                     }
                 commentsUi to commentsAction
             }
@@ -615,6 +644,7 @@ internal class GetLinkDetailsQuery
                     hideBlacklistedContent = filtering.hideBlacklistedContent,
                     hidePlus18Content = filtering.hidePlus18Content,
                     sort = links.commentsSort,
+                    collapseByDefault = links.hideLinkComments,
                     openSpoilersInDialog = mikroblog.openSpoilersInDialog,
                     cutLongComments = mikroblog.cutLongEntries,
                     showMinifiedImages = image.showMinifiedImages,
@@ -900,6 +930,21 @@ internal class GetLinkDetailsQuery
                                                                     }
                                                                 },
                                                         ).takeIf { deletedReason == null && deletable == true },
+                                                    OptionPickerUi
+                                                        .Option(
+                                                            label = Strings.Link.MORE_OPTION_REPORT,
+                                                            icon = Drawable.Report,
+                                                            clickAction =
+                                                                safeCallback {
+                                                                    interopRequests.request(
+                                                                        InteropRequest.Report(
+                                                                            type = "link_comment",
+                                                                            id = id.toString(),
+                                                                            parentId = link.id,
+                                                                        ),
+                                                                    )
+                                                                },
+                                                        ).takeIf { loggedUser != null && deletedReason == null },
                                                     OptionPickerUi.Option(
                                                         label = Strings.Link.MORE_OPTION_OPEN_IN_BROWSER,
                                                         icon = Drawable.Browser,
@@ -1031,6 +1076,7 @@ private data class CommentPreferences(
     val hideNewUserContent: Boolean,
     val hideNsfwContent: Boolean,
     val sort: CommentsDefaultSort,
+    val collapseByDefault: Boolean,
     val hideBlacklistedContent: Boolean,
     val hidePlus18Content: Boolean,
     val openSpoilersInDialog: Boolean,

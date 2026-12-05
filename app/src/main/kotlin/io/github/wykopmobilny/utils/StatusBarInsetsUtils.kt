@@ -1,13 +1,18 @@
 package io.github.wykopmobilny.utils
 
+import android.app.Activity
+import android.content.ContextWrapper
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import com.google.android.material.appbar.AppBarLayout
 import io.github.wykopmobilny.R
 import io.github.wykopmobilny.debug.DiagnosticCheckpoint
 
@@ -84,9 +89,84 @@ fun AppCompatActivity.applyStatusBarInsetsToFragmentToolbars() {
                 v: View,
                 savedInstanceState: Bundle?,
             ) {
-                v.findViewById<Toolbar>(R.id.toolbar)?.applyStatusBarInsets()
+                v.findViewById<Toolbar>(R.id.toolbar)?.let { toolbar ->
+                    toolbar.applyStatusBarInsets()
+                    toolbar.syncStatusBarWithScrollingToolbar()
+                }
             }
         },
         true,
     )
+}
+
+/**
+ * Chowa ikony status bara razem z przewijanym toolbarem, zeby tresc zajmowala caly ekran.
+ *
+ * - przewijanie w dol: toolbar (scroll|enterAlways) zjezdza z ekranu; gdy zniknie CALY,
+ *   chowamy status bar,
+ * - przewijanie w gore: najpierw wraca toolbar, a status bar pokazujemy dopiero gdy
+ *   toolbar jest w pelni rozwiniety - pojawia sie w miejscu, ktore toolbar mu robi
+ *   (gorny padding toolbara = inset status bara liczony IgnoringVisibility, wiec nic
+ *   nie skacze przy chowaniu/pokazywaniu).
+ *
+ * Miedzy skrajnymi pozycjami stan sie nie zmienia (histereza) - brak migotania przy
+ * drobnych ruchach palca. Systemowy swipe od gory pokazuje pasek tymczasowo.
+ *
+ * Dziala tylko gdy toolbar jest bezposrednim dzieckiem AppBarLayout z flaga SCROLL;
+ * ekrany z przypietym toolbarem (lub przewijanym naglowkiem, jak profil) sa pomijane.
+ */
+fun Toolbar.syncStatusBarWithScrollingToolbar() {
+    val appBar = parent as? AppBarLayout ?: return
+    val scrollFlags = (layoutParams as? AppBarLayout.LayoutParams)?.scrollFlags ?: return
+    if (scrollFlags and AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL == 0) return
+    if (appBar.getTag(R.id.status_bar_scroll_sync) != null) return
+    val activity = context.findActivity() ?: return
+    val controller = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+    controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+
+    var statusBarHidden = false
+    fun setStatusBarHidden(hidden: Boolean) {
+        if (statusBarHidden == hidden) return
+        statusBarHidden = hidden
+        if (hidden) {
+            controller.hide(WindowInsetsCompat.Type.statusBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.statusBars())
+        }
+        DiagnosticCheckpoint.log(
+            "StatusBarScroll",
+            "${activity.javaClass.simpleName} statusBar ${if (hidden) "hidden" else "shown"}",
+        )
+    }
+
+    val listener =
+        AppBarLayout.OnOffsetChangedListener { layout, verticalOffset ->
+            val range = layout.totalScrollRange
+            when {
+                range <= 0 || verticalOffset == 0 -> setStatusBarHidden(false)
+                -verticalOffset >= range -> setStatusBarHidden(true)
+            }
+        }
+    appBar.addOnOffsetChangedListener(listener)
+    appBar.setTag(R.id.status_bar_scroll_sync, listener)
+    // Widok znika (zamkniety fragment, zmiana zakladki z innym toolbarem) - nie zostawiamy
+    // schowanego status bara ekranowi, ktory nie umie go przywrocic.
+    appBar.addOnAttachStateChangeListener(
+        object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = Unit
+
+            override fun onViewDetachedFromWindow(v: View) {
+                setStatusBarHidden(false)
+            }
+        },
+    )
+}
+
+private fun android.content.Context.findActivity(): Activity? {
+    var current: android.content.Context? = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return null
 }

@@ -49,6 +49,12 @@ internal class MicroblogFeedAdapter(
     private val hideNsfw by lazy { settingsPreferencesApi.hideNsfw }
     private val showTopComments by lazy { settingsPreferencesApi.showTopComments }
 
+    // "Ukrywaj zablokowane tresci": jak w EntriesAdapter - zablokowany wpis znika z listy
+    // zamiast wiersza "Pokaz ukryty wpis od @...". Bez tego feed V2 ignorowal ustawienie.
+    private val hideBlacklistedViews by lazy { settingsPreferencesApi.hideBlacklistedViews }
+
+    private fun List<Entry>.visible() = filterNot { hideBlacklistedViews && it.isBlocked }
+
     // Lista wierszy: wpis, a pod nim (gdy wlaczone) jego komentarze jako osobne
     // wiersze - renderowane szablonem odpowiedzi, jak na ekranie wpisu.
     private val rows = mutableListOf<EntryListRow>()
@@ -68,14 +74,14 @@ internal class MicroblogFeedAdapter(
         footerLoading: Boolean,
     ) {
         rows.clear()
-        rows.addAll(newEntries.flatMap { it.toRows(includeComments = showTopComments) })
+        rows.addAll(newEntries.visible().flatMap { it.toRows(includeComments = showTopComments) })
         showFooterLoading = footerLoading
         notifyDataSetChanged()
     }
 
     fun append(newEntries: List<Entry>) {
-        if (newEntries.isEmpty()) return
-        val newRows = newEntries.flatMap { it.toRows(includeComments = showTopComments) }
+        val newRows = newEntries.visible().flatMap { it.toRows(includeComments = showTopComments) }
+        if (newRows.isEmpty()) return
         val insertAt = rows.size
         rows.addAll(newRows)
         notifyItemRangeInserted(insertAt, newRows.size)

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Znacznik na AppBarLayout: podpieto juz synchronizacje status bara z toolbarem. -->
+    <item name="status_bar_scroll_sync" type="id" />
+</resources>

@@ -1,5 +1,6 @@
 package io.github.wykopmobilny.ui.dialogs
 
+import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
 import io.github.aakira.napier.Napier
@@ -11,6 +12,7 @@ import io.github.wykopmobilny.ui.modules.twofactor.TwoFactorAuthorizationActivit
 import okio.IOException
 import retrofit2.HttpException
 import javax.net.ssl.SSLException
+import javax.net.ssl.SSLHandshakeException
 
 fun Context.showExceptionDialog(throwable: Throwable) {
     if (this is BaseActivity && isRunning) {
@@ -31,6 +33,26 @@ fun Context.showExceptionDialog(throwable: Throwable) {
     }
 }
 
+/**
+ * Wariant dla ekranow, ktore po bledzie maja sie zamknac (np. zgloszenie): dialog
+ * pokazujemy na kazdej zywej Activity (nie tylko BaseActivity), a [onDismiss]
+ * wolamy dopiero po jego zamknieciu - wczesniej `finish()` zaraz po show() zabijal
+ * dialog i uzytkownik widzial, ze "nic sie nie dzieje".
+ */
+fun Activity.showExceptionDialog(
+    throwable: Throwable,
+    onDismiss: () -> Unit,
+) {
+    Napier.w("Error with dismiss callback", throwable)
+    if (isFinishing || isDestroyed) {
+        onDismiss()
+        return
+    }
+    exceptionDialog(throwable = throwable)
+        .apply { setOnDismissListener { onDismiss() } }
+        .show()
+}
+
 private fun Context.exceptionDialog(
     throwable: Throwable,
     onPositive: Pair<Int, () -> Unit> = android.R.string.ok to { },
@@ -39,6 +61,8 @@ private fun Context.exceptionDialog(
         when {
             throwable is WykopExceptionParser.WykopApiException -> "${throwable.message} (${throwable.code})"
             throwable is HttpException -> parseHttpExceptionMessage(throwable)
+            // Zamiast surowego "CertPathValidatorException: Trust anchor..." - zrozumialy komunikat.
+            throwable is SSLHandshakeException -> getString(R.string.error_ssl_handshake)
             throwable.message.isNullOrEmpty() -> throwable.toString()
             else -> throwable.message
         }

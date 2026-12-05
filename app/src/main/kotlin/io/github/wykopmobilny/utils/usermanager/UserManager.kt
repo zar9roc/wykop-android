@@ -3,7 +3,10 @@ package io.github.wykopmobilny.utils.usermanager
 import android.content.Context
 import android.webkit.CookieManager
 import android.webkit.WebStorage
+import io.github.aakira.napier.Napier
+import io.github.wykopmobilny.api.endpoints.v3.ProfileV3RetrofitApi
 import io.github.wykopmobilny.api.responses.LoginResponse
+import io.github.wykopmobilny.debug.DiagnosticCheckpoint
 import io.github.wykopmobilny.storage.api.JwtToken
 import io.github.wykopmobilny.storage.api.JwtTokenStorage
 import io.github.wykopmobilny.storage.api.LoggedUserInfo
@@ -13,13 +16,17 @@ import io.github.wykopmobilny.kotlin.AppScopes
 import io.github.wykopmobilny.ui.dialogs.userNotLoggedInDialog
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
@@ -55,6 +62,23 @@ interface UserManagerApi : SimpleUserManagerApi {
         context: Context,
         callback: () -> Unit,
     )
+
+    /** Dane zalogowanego uzytkownika na zywo - np. naglowek szuflady po zmianie awatara. */
+    val credentialsChanges: Flow<UserCredentials?>
+
+    /**
+     * Awatar/tlo zapisujemy tylko przy logowaniu, a uzytkownik moze je potem zmienic na
+     * stronie. Porownujemy z tym, co wlasnie przyszlo z serwera, i nadpisujemy przy roznicy.
+     * Darmowe - wolane z odpowiedzi, ktora i tak pobralismy (np. wlasny profil).
+     */
+    fun syncOwnProfile(
+        username: String,
+        avatarUrl: String?,
+        backgroundUrl: String?,
+    )
+
+    /** Raz na proces: GET /v3/profile i [syncOwnProfile]. Bledy polykane (to tylko odswiezenie). */
+    fun refreshOwnProfileOnce()
 }
 
 fun UserManagerApi.isUserAuthorized() = getUserCredentials() != null
@@ -67,7 +91,10 @@ class UserManager
         private val jwtTokenStorage: JwtTokenStorage,
         private val appScopes: AppScopes,
         private val guestSessionRefresher: GuestSessionRefresher,
+        private val profileApiV3: ProfileV3RetrofitApi,
     ) : UserManagerApi {
+        private val ownProfileRefreshed = AtomicBoolean(false)
+
         private val userInfo =
             userInfoStorage.loggedUser
                 .stateIn(appScopes.applicationScope, SharingStarted.Eagerly, null)
@@ -112,15 +139,51 @@ class UserManager
 
         override suspend fun isJwtAuthorized(): Boolean = jwtTokenStorage.jwtToken.first() != null
 
-        override fun getUserCredentials(): UserCredentials? =
-            userInfo.value?.let {
-                UserCredentials(
-                    login = it.id,
-                    avatarUrl = it.avatarUrl,
-                    backgroundUrl = it.backgroundUrl,
-                    userKey = it.userToken,
+        override fun getUserCredentials(): UserCredentials? = userInfo.value?.toCredentials()
+
+        private fun LoggedUserInfo.toCredentials() =
+            UserCredentials(
+                login = id,
+                avatarUrl = avatarUrl,
+                backgroundUrl = backgroundUrl,
+                userKey = userToken,
+            )
+
+        override val credentialsChanges: Flow<UserCredentials?> =
+            userInfo.map { it?.toCredentials() }.distinctUntilChanged()
+
+        override fun syncOwnProfile(
+            username: String,
+            avatarUrl: String?,
+            backgroundUrl: String?,
+        ) {
+            appScopes.applicationScope.launch {
+                val current = userInfoStorage.loggedUser.first() ?: return@launch
+                // Tylko wlasny profil (login bez rozrozniania wielkosci liter).
+                if (!current.id.equals(username, ignoreCase = true)) return@launch
+                val newAvatar = avatarUrl.orEmpty()
+                if (current.avatarUrl == newAvatar && current.backgroundUrl == backgroundUrl) return@launch
+                userInfoStorage.updateLoggedUser(current.copy(avatarUrl = newAvatar, backgroundUrl = backgroundUrl))
+                DiagnosticCheckpoint.log(
+                    "OwnProfileSync",
+                    "avatar changed=${current.avatarUrl != newAvatar}, background changed=${current.backgroundUrl != backgroundUrl}",
                 )
             }
+        }
+
+        override fun refreshOwnProfileOnce() {
+            if (!ownProfileRefreshed.compareAndSet(false, true)) return
+            appScopes.applicationScope.launch {
+                if (userInfoStorage.loggedUser.first() == null) return@launch
+                runCatching { profileApiV3.getProfile().data }
+                    .onSuccess { profile -> profile?.let { syncOwnProfile(it.username, it.avatar, it.background) } }
+                    .onFailure {
+                        // Nastepna proba przy kolejnym starcie procesu.
+                        Napier.w("Own profile refresh failed", it)
+                        ownProfileRefreshed.set(false)
+                    }
+            }
+        }
 
         override fun runIfLoggedIn(
             context: Context,

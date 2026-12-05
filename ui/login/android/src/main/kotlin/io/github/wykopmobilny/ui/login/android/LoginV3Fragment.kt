@@ -57,6 +57,8 @@ internal class LoginV3Fragment : Fragment(R.layout.fragment_login_v3) {
     ) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Strzalka w toolbarze zamyka ekran logowania (tak samo jak systemowe "wstecz").
+        binding.toolbar.setNavigationOnClickListener { requireActivity().finish() }
         setupWebView()
         observeState()
     }
