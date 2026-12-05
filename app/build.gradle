@@ -48,6 +48,12 @@ android {
     buildFeatures {
         buildConfig = true
     }
+
+    // Aplikacja jest tylko po polsku - z bibliotek (AndroidX/Material) bierzemy wylacznie
+    // tlumaczenia "pl" (+ domyslne). Bez tego APK wozil napisy bibliotek w ~88 jezykach.
+    androidResources {
+        localeFilters += ["pl"]
+    }
     defaultConfig {
         applicationId "io.github.wykopmobilny"
         targetSdk 36
