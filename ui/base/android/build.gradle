@@ -14,7 +14,6 @@ dependencies {
     api(libs.appcompat.core)
     api(libs.androidx.core)
     api(libs.coroutines.android)
-    api(libs.lifecycle.livedata)
     api(libs.lifecycle.common)
     api(libs.lifecycle.viewmodel)
     api(libs.activity.core)

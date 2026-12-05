@@ -38,7 +38,6 @@ mavencentral-coroutines = "1.11.0"
 mavencentral-okhttp = "4.12.0"
 mavencentral-dagger = "2.61"
 mavencentral-glide = "5.0.7"
-mavencentral-shimmer = "0.5.0"
 mavencentral-datetime = "0.6.1"
 mavencentral-store = "5.1.0-alpha08"
 mavencentral-retrofit = "3.0.0"
@@ -51,8 +50,6 @@ mavencentral-napier = "2.7.1"
 mavencentral-checker = "3.21.2"
 mavencentral-kotlin = "2.2.20"
 mavencentral-nanohttpd = "2.3.1"
-mavencentral-flipper = "0.264.0"
-mavencentral-soloader = "0.12.1"
 jitpack-photoview = "2.3.0"
 jitpack-subsampling-scale-image-view = "3.10.0"
 
@@ -69,7 +66,6 @@ okhttp-core = { module = "com.squareup.okhttp3:okhttp", version.ref = "mavencent
 okhttp-logging = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "mavencentral-okhttp" }
 okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "mavencentral-okhttp" }
 browser-core = { module = "androidx.browser:browser", version.ref = "google-browser" }
-shimmer-core = { module = "com.facebook.shimmer:shimmer", version.ref = "mavencentral-shimmer" }
 viewpager2-core = { module = "androidx.viewpager2:viewpager2", version.ref = "google-viewpager2" }
 androidx-core = { module = "androidx.core:core-ktx", version.ref = "google-androidxcore" }
 activity-core = { module = "androidx.activity:activity-ktx", version.ref = "google-activity" }
@@ -89,16 +85,11 @@ napier-core = { module = "io.github.aakira:napier", version.ref = "mavencentral.
 
 nanohttpd-core = { module = "org.nanohttpd:nanohttpd", version.ref = "mavencentral-nanohttpd" }
 
-flipper-core = { module = "com.facebook.flipper:flipper", version.ref = "mavencentral-flipper" }
-flipper-network = { module = "com.facebook.flipper:flipper-network-plugin", version.ref = "mavencentral-flipper" }
-flipper-leakcanary = { module = "com.facebook.flipper:flipper-leakcanary2-plugin", version.ref = "mavencentral-flipper" }
-soloader-core = { module = "com.facebook.soloader:soloader", version.ref = "mavencentral-soloader" }
 
 media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "google-media3" }
 media3-datasource-okhttp = { module = "androidx.media3:media3-datasource-okhttp", version.ref = "google-media3" }
 media3-ui = { module = "androidx.media3:media3-ui", version.ref = "google-media3" }
 
-lifecycle-livedata = { module = "androidx.lifecycle:lifecycle-livedata-ktx", version.ref = "google-lifecycle" }
 lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "google-lifecycle" }
 lifecycle-common = { module = "androidx.lifecycle:lifecycle-common-java8", version.ref = "google-lifecycle" }
 

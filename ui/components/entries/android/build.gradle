@@ -14,5 +14,4 @@ dependencies {
     implementation(libs.glide.core)
     implementation(libs.paging.runtime)
     implementation(libs.recyclerview.core)
-    implementation(libs.shimmer.core)
 }

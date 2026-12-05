@@ -218,10 +218,6 @@ dependencies {
     implementation(libs.jetbrains.markdown)
     debugImplementation(libs.okhttp.logging)
     debugImplementation(libs.leakcanary.core)
-    debugImplementation(libs.flipper.core)
-    debugImplementation(libs.flipper.network)
-    debugImplementation(libs.flipper.leakcanary)
-    debugImplementation(libs.soloader.core)
     // Moshi w glownym source set (ErrorHandlerTransformerV3 lapie JsonDataException)
     // oraz w debug (MoshiResponseLoggingInterceptor).
     implementation(libs.moshi.core)
