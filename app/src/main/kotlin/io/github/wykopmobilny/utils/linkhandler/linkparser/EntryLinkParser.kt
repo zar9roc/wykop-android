@@ -1,21 +1,15 @@
 package io.github.wykopmobilny.utils.linkhandler.linkparser
 
 object EntryLinkParser {
-    fun getEntryId(url: String): Long? {
-        if (url.contains("/wpis/")) {
-            return url.substringAfter("/wpis/").substringBefore("/").toLongOrNull()
-        }
-        return null
-    }
+    private val entryId = Regex("/wpis/(\\d+)")
+    private val anchorCommentId = Regex("#comment-(\\d+)")
+    private val pathCommentId = Regex("/komentarz/(\\d+)")
+
+    fun getEntryId(url: String): Long? = entryId.find(url)?.groupValues?.get(1)?.toLongOrNull()
 
     fun getEntryCommentId(url: String): Long? {
-        if (url.contains("/#comment-")) {
-            return url.substringAfter("/#comment-").substringBefore("/").toLongOrNull()
-        }
-        // Format sciezkowy ze strony: /wpis/{id}/{slug}/komentarz/{commentId}/
-        if (url.contains("/komentarz/")) {
-            return url.substringAfter("/komentarz/").substringBefore("/").toLongOrNull()
-        }
+        // Kotwica #comment-{id} albo format sciezkowy ze strony: /wpis/{id}/{slug}/komentarz/{commentId}/
+        (anchorCommentId.find(url) ?: pathCommentId.find(url))?.let { return it.groupValues[1].toLongOrNull() }
         // Format z powiadomien: goly fragment #<commentId>
         // (np. /wpis/57976055/slug/strona/448#297797701)
         if (url.contains("#")) {
