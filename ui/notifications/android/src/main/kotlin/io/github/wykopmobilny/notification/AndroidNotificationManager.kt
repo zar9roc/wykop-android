@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Build
+import android.os.Bundle
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -76,7 +77,8 @@ internal class AndroidNotificationManager
                 return
             }
 
-            notifications.forEach { notification ->
+            val activeTags = activeEvents(groupKey).map { it.tag }.toSet()
+            notifications.filter { it.id !in activeTags }.forEach { notification ->
                 manager.notify(notification.id, EVENT_NOTIFICATION_ID, buildEventNotification(channel, notification))
             }
             manager.notify(groupKey, SUMMARY_NOTIFICATION_ID, buildSummaryNotification(channel, notifications))
@@ -94,6 +96,7 @@ internal class AndroidNotificationManager
             .setCategory(channel.category)
             .setGroup(groupKey(channel))
             .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
             .apply {
                 notification.timestampMs?.let {
                     setWhen(it)
@@ -132,11 +135,16 @@ internal class AndroidNotificationManager
                 return
             }
 
+            val activeSignatures =
+                activeEvents(groupKey).associate { it.tag to it.notification.extras?.getString(EXTRA_MESSAGES_SIGNATURE) }
             conversations.forEach { (user, messages) ->
+                val tag = conversationTag(user)
+                val signature = messages.map { it.id }.sorted().joinToString(",")
+                if (activeSignatures[tag] == signature) return@forEach
                 manager.notify(
-                    conversationTag(user),
+                    tag,
                     EVENT_NOTIFICATION_ID,
-                    buildConversationNotification(user, messages.sortedBy { it.timestampMs ?: 0L }),
+                    buildConversationNotification(user, messages.sortedBy { it.timestampMs ?: 0L }, signature),
                 )
             }
             if (conversations.size > 1) {
@@ -153,6 +161,7 @@ internal class AndroidNotificationManager
         private suspend fun buildConversationNotification(
             user: String,
             messages: List<AppNotification>,
+            signature: String,
         ): Notification {
             val channel = AppNotification.Channel.PRIVATE_MESSAGES
             val tag = conversationTag(user)
@@ -188,6 +197,7 @@ internal class AndroidNotificationManager
                 .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                 .setGroup(groupKey(channel))
                 .setAutoCancel(true)
+                .addExtras(Bundle().apply { putString(EXTRA_MESSAGES_SIGNATURE, signature) })
                 .apply {
                     avatar?.let(::setLargeIcon)
                     messages.last().timestampMs?.let {
@@ -252,11 +262,14 @@ internal class AndroidNotificationManager
             groupKey: String,
             currentTags: Set<String>,
         ) {
-            manager.activeNotifications
-                .filter { it.notification.group == groupKey }
-                .filter { it.id == EVENT_NOTIFICATION_ID && it.tag !in currentTags }
+            activeEvents(groupKey)
+                .filter { it.tag !in currentTags }
                 .forEach { manager.cancel(it.tag, EVENT_NOTIFICATION_ID) }
         }
+
+        private fun activeEvents(groupKey: String) =
+            manager.activeNotifications
+                .filter { it.notification.group == groupKey && it.id == EVENT_NOTIFICATION_ID }
 
         private fun contentIntent(
             requestCode: Int,
@@ -491,6 +504,7 @@ internal class AndroidNotificationManager
             private const val AVATAR_SIZE_PX = 128
             private const val REQUEST_OFFSET_MARK_READ = 1_000_000
             private const val REQUEST_OFFSET_REPLY = 2_000_000
+            private const val EXTRA_MESSAGES_SIGNATURE = "io.github.wykopmobilny.notification.MESSAGES_SIGNATURE"
 
             internal fun groupKey(channel: AppNotification.Channel) = "group:${channel.name.lowercase()}"
         }
