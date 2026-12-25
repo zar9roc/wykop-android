@@ -14,7 +14,7 @@ import io.github.wykopmobilny.utils.toPrettyDate
 class NotificationViewHolder(
     private val binding: NotificationsListItemBinding,
     private val linkHandler: WykopLinkHandler,
-    private val updateHeader: (String) -> Unit,
+    private val onClick: (Notification) -> Unit,
 ) : androidx.recyclerview.widget.RecyclerView.ViewHolder(binding.root) {
     fun bindNotification(notification: Notification) {
         binding.apply {
@@ -58,10 +58,7 @@ class NotificationViewHolder(
             } else {
                 notificationItem.isClickable = true
                 notificationItem.setOnClickListener {
-                    if (notification.new) {
-                        updateHeader(notification.tag)
-                    }
-                    notification.new = false
+                    onClick(notification)
                     unreadLine.isVisible = false
                     unreadMark.isVisible = false
                     unreadDotMark.isVisible = false

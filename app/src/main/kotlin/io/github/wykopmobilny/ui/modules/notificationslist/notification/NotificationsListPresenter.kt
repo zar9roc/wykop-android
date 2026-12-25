@@ -139,6 +139,22 @@ class NotificationsListPresenter(
         }
     }
 
+    fun markRead(notifications: List<Notification>) {
+        notifications.forEach { notification ->
+            notificationsApi
+                .markRead(notification.id)
+                .subscribeOn(schedulers.backgroundThread())
+                .observeOn(schedulers.mainThread())
+                .subscribe(
+                    {},
+                    {
+                        notification.new = true
+                        view?.refreshReadState()
+                    },
+                )
+        }
+    }
+
     fun readNotifications() {
         notificationsApi
             .readNotifications()

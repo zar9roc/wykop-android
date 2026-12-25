@@ -87,6 +87,8 @@ class NotificationsListFragment : BaseNotificationsListFragment() {
 
     override fun markAsRead() = presenter.readNotifications()
 
+    override fun markRead(notifications: List<Notification>) = presenter.markRead(notifications)
+
     override fun onPause() {
         super.onPause()
         if (isRemoving) supportFragmentManager.removeDataFragment(entryFragmentData)

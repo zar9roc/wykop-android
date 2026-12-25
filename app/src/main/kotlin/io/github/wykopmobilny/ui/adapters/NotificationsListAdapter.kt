@@ -39,6 +39,8 @@ class NotificationsListAdapter
 
         var itemClickListener: (Int) -> Unit = {}
 
+        var markReadListener: (List<Notification>) -> Unit = {}
+
         // Klikniecie stopki. Lista nie doladowuje sie sama przy scrollu - to jedyna
         // droga do kolejnej strony.
         var loadMoreListener: () -> Unit = {}
@@ -79,22 +81,37 @@ class NotificationsListAdapter
         private val groupKeys: Set<String>
             get() = dataset.filterIsInstance<NotificationGroup>().map { it.tag }.toSet()
 
-        private val updateHeader: (String) -> Unit = { tag ->
-            val row = dataset.find { it != null && (it is NotificationHeader || it is NotificationGroup) && it.tag == tag }
-            when (row) {
-                is NotificationHeader -> {
-                    row.notificationsCount -= 1
-                    notifyItemChanged(items.indexOf(row))
+        private val onNotificationClicked: (Notification) -> Unit = { clicked ->
+            val unread =
+                if (clicked is NotificationGroup) {
+                    membersOf(clicked.tag).filter { it.new }
+                } else {
+                    listOf(clicked).filter { it.new }
                 }
-
-                is NotificationGroup -> {
-                    if (row.unreadCount > 0) row.unreadCount -= 1
-                    row.new = row.unreadCount > 0
-                    notifyItemChanged(items.indexOf(row))
-                }
-
-                else -> Unit
+            if (unread.isNotEmpty()) {
+                unread.forEach { it.new = false }
+                refreshReadState()
+                markReadListener(unread)
             }
+        }
+
+        private fun membersOf(tag: String) =
+            dataset.filterNotNull().filter { it !is NotificationHeader && it !is NotificationGroup && it.tag == tag }
+
+        fun refreshReadState() {
+            dataset.forEach { row ->
+                when (row) {
+                    is NotificationHeader -> row.notificationsCount = membersOf(row.tag).count { it.new }
+
+                    is NotificationGroup -> {
+                        row.unreadCount = membersOf(row.tag).count { it.new }
+                        row.new = row.unreadCount > 0
+                    }
+
+                    else -> Unit
+                }
+            }
+            notifyDataSetChanged()
         }
 
         private val collapseListener: (Boolean, String) -> Unit = { visibility, tagStr ->
@@ -236,6 +253,7 @@ class NotificationsListAdapter
                     NotificationsListItemBinding.inflate(parent.layoutInflater, parent, false),
                     linkHandler,
                     groupCollapseListener,
+                    onNotificationClicked,
                 )
             }
 
@@ -250,7 +268,7 @@ class NotificationsListAdapter
                 NotificationViewHolder(
                     NotificationsListItemBinding.inflate(parent.layoutInflater, parent, false),
                     linkHandler,
-                    updateHeader,
+                    onNotificationClicked,
                 )
             }
 

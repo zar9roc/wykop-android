@@ -14,10 +14,13 @@ import io.github.wykopmobilny.models.dataclass.Notification
 import io.github.wykopmobilny.models.dataclass.NotificationTargetKind
 import io.github.wykopmobilny.models.mapper.apiv3.AuthorMapperV3
 import io.github.wykopmobilny.utils.textview.removeHtml
+import kotlinx.coroutines.rx2.rxCompletable
 import kotlinx.coroutines.rx2.rxSingle
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
+import retrofit2.HttpException
+import retrofit2.Response
 import javax.inject.Inject
 
 private val apiTimeZone = TimeZone.of("Europe/Warsaw")
@@ -233,6 +236,10 @@ private fun NotificationResponseV3.buildBody(): String =
 
 private const val EXCERPT_LENGTH = 120
 
+private fun Response<Unit>.requireSuccess() {
+    if (!isSuccessful) throw HttpException(this)
+}
+
 class NotificationsRepository
     @Inject
     constructor(
@@ -268,6 +275,14 @@ class NotificationsRepository
                 notificationsApiV3.markAllTagNotificationsAsRead()
                 emptyList<Notification>()
             }.retryWhen(userTokenRefresher)
+
+        override fun markRead(id: String) =
+            rxCompletable { notificationsApiV3.markEntryNotificationAsRead(id).requireSuccess() }
+                .retryWhen(userTokenRefresher)
+
+        override fun markTagRead(id: String) =
+            rxCompletable { notificationsApiV3.markTagNotificationAsRead(id).requireSuccess() }
+                .retryWhen(userTokenRefresher)
 
         override fun getHashTagNotifications(page: Int) =
             rxSingle { notificationsApiV3.getTagNotifications(page) }

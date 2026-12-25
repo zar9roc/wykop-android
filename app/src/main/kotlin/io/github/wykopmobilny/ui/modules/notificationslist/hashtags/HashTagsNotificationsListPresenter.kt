@@ -48,6 +48,22 @@ class HashTagsNotificationsListPresenter(
             ).intoComposite(compositeObservable)
     }
 
+    fun markRead(notifications: List<Notification>) {
+        notifications.forEach { notification ->
+            notificationsApi
+                .markTagRead(notification.id)
+                .subscribeOn(schedulers.backgroundThread())
+                .observeOn(schedulers.mainThread())
+                .subscribe(
+                    {},
+                    {
+                        notification.new = true
+                        view?.refreshReadState()
+                    },
+                )
+        }
+    }
+
     fun readNotifications() {
         notificationsApi
             .readHashTagNotifications()

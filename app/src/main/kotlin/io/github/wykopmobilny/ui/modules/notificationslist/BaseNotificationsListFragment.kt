@@ -28,6 +28,8 @@ abstract class BaseNotificationsListFragment :
 
     abstract fun loadMore()
 
+    abstract fun markRead(notifications: List<Notification>)
+
     // Ekran powiadomien to ViewPager, ktory tworzy OBA fragmenty od razu. Zapytanie
     // startuje dopiero, gdy zakladka naprawde staje sie widoczna - wejscie na ekran
     // kosztuje jedno zapytanie (widoczna zakladka), a nie po jednym na kazda z dwoch.
@@ -79,6 +81,7 @@ abstract class BaseNotificationsListFragment :
         }
 
         notificationAdapter.itemClickListener = { onNotificationClicked(it) }
+        notificationAdapter.markReadListener = { markRead(it) }
         binding.recyclerView.apply {
             prepare()
             adapter = notificationAdapter
@@ -113,4 +116,6 @@ abstract class BaseNotificationsListFragment :
     }
 
     override fun disableLoading() = notificationAdapter.disableLoading()
+
+    override fun refreshReadState() = notificationAdapter.refreshReadState()
 }

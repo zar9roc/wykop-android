@@ -26,6 +26,7 @@ class NotificationGroupViewHolder(
     private val linkHandler: WykopLinkHandler,
     // (rozwiniete, klucz grupy)
     private val collapseListener: (Boolean, String) -> Unit,
+    private val onClick: (NotificationGroup) -> Unit,
 ) : RecyclerView.ViewHolder(binding.root) {
     private val collapseDrawable: Drawable? by lazy {
         itemView.context.obtainStyledAttributes(intArrayOf(R.attr.collapseDrawable)).use { it.getDrawable(0) }
@@ -76,12 +77,8 @@ class NotificationGroupViewHolder(
             } else {
                 notificationItem.isClickable = true
                 notificationItem.setOnClickListener {
-                    if (group.unreadCount > 0) {
-                        group.unreadCount -= 1
-                        group.navigationTarget.new = false
-                        group.new = group.unreadCount > 0
-                        applyUnreadState(group)
-                    }
+                    onClick(group)
+                    applyUnreadState(group)
                     DiagnosticCheckpoint.log("NotificationGroupClick", "key=${group.tag} url=$target")
                     linkHandler.handleUrl(target)
                 }

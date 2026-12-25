@@ -137,6 +137,8 @@ class HashTagsNotificationsListFragment : BaseNotificationsListFragment() {
 
     override fun markAsRead() = presenter.readNotifications()
 
+    override fun markRead(notifications: List<Notification>) = presenter.markRead(notifications)
+
     override fun onPause() {
         if (isRemoving) supportFragmentManager.removeDataFragment(entryFragmentData)
         super.onPause()

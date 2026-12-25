@@ -2,6 +2,7 @@ package io.github.wykopmobilny.api.notifications
 
 import io.github.wykopmobilny.api.responses.NotificationsCountResponse
 import io.github.wykopmobilny.models.dataclass.Notification
+import io.reactivex.Completable
 import io.reactivex.Single
 
 interface NotificationsApi {
@@ -19,4 +20,8 @@ interface NotificationsApi {
     fun readNotifications(): Single<List<Notification>>
 
     fun readHashTagNotifications(): Single<List<Notification>>
+
+    fun markRead(id: String): Completable
+
+    fun markTagRead(id: String): Completable
 }
