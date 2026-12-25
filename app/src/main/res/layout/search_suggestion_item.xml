@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/itemBackgroundColor"
+    android:foreground="?selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/padding_dp_large"
+    android:paddingVertical="@dimen/padding_dp_small"
+    >
+
+    <FrameLayout
+        android:layout_width="22dp"
+        android:layout_height="wrap_content"
+        >
+
+        <io.github.wykopmobilny.ui.widgets.AvatarView
+            android:id="@+id/avatarView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            />
+
+        <ImageView
+            android:id="@+id/iconView"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:importantForAccessibility="no"
+            app:tint="?attr/textColorGrey"
+            tools:src="@drawable/ic_tag"
+            />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingLeft="@dimen/padding_dp_large"
+        android:paddingRight="@dimen/padding_dp_large"
+        android:textSize="?attr/textSizeNormal"
+        tools:text="Kroguc"
+        />
+</LinearLayout>

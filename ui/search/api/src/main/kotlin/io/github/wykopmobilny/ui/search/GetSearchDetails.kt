@@ -9,6 +9,7 @@ data class SearchDetailsUi(
     val searchResults: List<Suggestion>,
     val onQueryChanged: (String) -> Unit,
     val onQuerySubmitted: (() -> Unit)?,
+    val onAddToHistory: (String) -> Unit,
 ) {
     data class Suggestion(
         val text: String,

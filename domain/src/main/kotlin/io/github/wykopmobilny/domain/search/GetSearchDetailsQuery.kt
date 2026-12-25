@@ -41,6 +41,11 @@ internal class GetSearchDetailsQuery
                                 }
                             }
                         },
+                    onAddToHistory = { value ->
+                        appScopes.applicationScope.launch {
+                            appStorage.suggestionsQueries.insertOrReplace(value)
+                        }
+                    },
                 )
             }
 
