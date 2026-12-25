@@ -149,7 +149,8 @@ private fun bindVotersPreview(
         if (author.avatarUrl.isBlank()) {
             avatar.setImageResource(BaseR.drawable.avatar)
         } else {
-            avatar.loadImage(author.avatarUrl, renderParams = "q80")
+            val isGif = author.avatarUrl.substringBefore('?').endsWith(".gif", ignoreCase = true)
+            avatar.loadImage(author.avatarUrl, renderParams = "q80".takeUnless { isGif })
         }
         avatar.setOnClickListener {
             dialog.dismiss()

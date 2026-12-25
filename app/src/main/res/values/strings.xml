@@ -160,6 +160,7 @@
     <string name="entryRemoved">[Wpis usunięty]</string>
     <string name="commentRemoved">[Komentarz usunięty]</string>
     <string name="comment_deleted_by_host">Komentarz usunięty przez autora wpisu</string>
+    <string name="link_comment_deleted_by_host">Komentarz usunięty przez autora znaleziska</string>
     <string name="comment_deleted_by_moderator">Komentarz usunięty przez moderację</string>
     <string name="comment_deleted_by_author">Komentarz usunięty przez autora</string>
     <string name="comment_deleted_generic">Komentarz usunięty</string>

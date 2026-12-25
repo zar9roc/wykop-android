@@ -21,7 +21,8 @@ class AvatarView(
             if (avatarUrl.isBlank()) {
                 binding.avatarImageView.setImageResource(BaseR.drawable.avatar)
             } else {
-                binding.avatarImageView.loadImage(avatarUrl, renderParams = "q80")
+                val isGif = avatarUrl.substringBefore('?').endsWith(".gif", ignoreCase = true)
+                binding.avatarImageView.loadImage(avatarUrl, renderParams = "q80".takeUnless { isGif })
             }
             binding.genderStripImageView.setBackgroundResource(getGenderStripResource(sex))
         }

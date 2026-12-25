@@ -118,7 +118,7 @@ class EntryCommentViewHolder(
             showAdultContent = showAdultContent,
             hideNsfw = hideNsfw,
         )
-        isAuthorComment = entryAuthor?.nick == comment.author.nick
+        isAuthorComment = (entryAuthor?.nick ?: comment.entryAuthorNick) == comment.author.nick
         setStyleForComment(comment, highlightCommentId)
     }
 
@@ -421,7 +421,7 @@ class EntryCommentViewHolder(
 
     private fun handleClick(comment: EntryComment) {
         if (enableClickListener) {
-            navigator.openEntryDetailsActivity(comment.entryId, isEmbedViewResized)
+            navigator.openEntryDetailsActivity(comment.entryId, comment.id)
         }
     }
 

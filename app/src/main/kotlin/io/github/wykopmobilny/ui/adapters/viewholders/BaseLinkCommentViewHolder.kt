@@ -184,9 +184,13 @@ abstract class BaseLinkCommentViewHolder(
         val context = itemView.context
         val deletedText =
             when (comment.deletedReason) {
-                "host" -> context.getString(R.string.comment_deleted_by_host)
+                "host" -> context.getString(R.string.link_comment_deleted_by_host)
                 "moderator" -> context.getString(R.string.comment_deleted_by_moderator)
-                "author" -> context.getString(R.string.comment_deleted_by_author)
+                "author" ->
+                    comment.author.nick
+                        .takeIf { it.isNotBlank() }
+                        ?.let { context.getString(R.string.comment_deleted_by_own_author_nick, it) }
+                        ?: context.getString(R.string.comment_deleted_by_author)
                 else -> context.getString(R.string.comment_deleted_generic)
             }
 
