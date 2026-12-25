@@ -32,6 +32,8 @@ class UpcomingFragment :
     @Inject
     lateinit var appStorage: AppStorage
 
+    override val refreshWhenStale = true
+
     override var loadDataListener: (Boolean) -> Unit = { presenter.getUpcomingLinks(it) }
 
     private val navigation by lazy { activity as MainNavigationInterface }

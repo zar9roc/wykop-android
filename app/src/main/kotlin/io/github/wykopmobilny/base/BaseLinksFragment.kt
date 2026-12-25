@@ -37,6 +37,10 @@ open class BaseLinksFragment :
 
     open var loadDataListener: (Boolean) -> Unit = {}
 
+    protected open val refreshWhenStale = false
+
+    private var loadedAtMillis = 0L
+
     private val subjectDisposable = CompositeDisposable()
 
     override fun onViewCreated(
@@ -72,7 +76,17 @@ open class BaseLinksFragment :
         )
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (refreshWhenStale && loadedAtMillis != 0L && System.currentTimeMillis() - loadedAtMillis >= STALE_AFTER_MILLIS) {
+            loadedAtMillis = System.currentTimeMillis()
+            binding.swipeRefresh.isRefreshing = true
+            loadDataListener(true)
+        }
+    }
+
     override fun onDestroyView() {
+        loadedAtMillis = 0L
         subjectDisposable.clear()
         super.onDestroyView()
     }
@@ -142,6 +156,7 @@ open class BaseLinksFragment :
 
         // Scroll to top if refreshing list
         if (shouldRefresh) {
+            loadedAtMillis = System.currentTimeMillis()
             (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(0, 0)
         }
     }
@@ -149,4 +164,8 @@ open class BaseLinksFragment :
     override fun updateLink(link: Link) = linksAdapter.updateLink(link)
 
     override fun onRefresh() = loadDataListener(true)
+
+    private companion object {
+        const val STALE_AFTER_MILLIS = 30 * 60 * 1000L
+    }
 }

@@ -33,6 +33,8 @@ class PromotedFragment :
     private val navigation by lazy { activity as MainNavigationInterface }
     private val fab by lazy { navigation.floatingButton }
 
+    override val refreshWhenStale = true
+
     override var loadDataListener: (Boolean) -> Unit = { presenter.getPromotedLinks(it) }
 
     override fun onCreateView(

@@ -21,6 +21,7 @@ import android.os.Looper
 import android.view.MenuItem
 import android.view.View
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -30,6 +31,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.os.postDelayed
 import androidx.core.view.GravityCompat
 import androidx.core.view.isVisible
+import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -129,6 +131,7 @@ class MainNavigationActivity :
 
     override val activityToolbar: Toolbar get() = binding.toolbar.toolbar
     var tapDoubleClickedMillis = 0L
+    private var backCallback: OnBackPressedCallback? = null
 
     private val navHeader by lazy { binding.navigationView.getHeaderView(0) as DrawerHeaderWidget }
     private val navHeaderBinding by lazy { DrawerHeaderViewLayoutBinding.bind(navHeader) }
@@ -333,7 +336,8 @@ class MainNavigationActivity :
             }
         }
         setupNavigation()
-        onBackPressedDispatcher.addCallback(this) { handleBackPressed() }
+        backCallback = onBackPressedDispatcher.addCallback(this) { handleBackPressed() }
+        updateBackCallback()
         shortcutsDispatcher.dispatchIntent(
             intent = intent,
             startFragment = ::openFragment,
@@ -346,6 +350,7 @@ class MainNavigationActivity :
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        updateBackCallback()
         handleDebugTargetTab(intent)
     }
 
@@ -396,6 +401,7 @@ class MainNavigationActivity :
 
     override fun onResume() {
         super.onResume()
+        updateBackCallback()
         if (!presenter.isSubscribed) {
             presenter.subscribe(this)
 
@@ -418,6 +424,13 @@ class MainNavigationActivity :
 
     private fun setupNavigation() {
         binding.drawerLayout.addDrawerListener(actionBarToggle)
+        binding.drawerLayout.addDrawerListener(
+            object : DrawerLayout.SimpleDrawerListener() {
+                override fun onDrawerOpened(drawerView: View) = updateBackCallback()
+
+                override fun onDrawerClosed(drawerView: View) = updateBackCallback()
+            },
+        )
         binding.navigationView.setNavigationItemSelectedListener(this)
     }
 
@@ -498,13 +511,25 @@ class MainNavigationActivity :
     // Obsluga "wstecz" musi isc przez OnBackPressedDispatcher - przy targetSdk 35+
     // system domyslnie wlacza OnBackInvokedCallback i NIE wola juz przestarzalego
     // onBackPressed(), wiec potwierdzenie wyjscia bylo martwym kodem (aplikacja
-    // wychodzila od razu). Callback zawsze aktywny, sam decyduje kiedy zamknac.
+    // wychodzila od razu). Callback aktywny tylko gdy musi przechwycic "wstecz";
+    // w pozostalych przypadkach system sam przenosi zadanie w tlo.
+    private fun updateBackCallback() {
+        val isLauncherRoot =
+            isTaskRoot && intent?.action == Intent.ACTION_MAIN && intent?.hasCategory(Intent.CATEGORY_LAUNCHER) == true
+        backCallback?.isEnabled =
+            binding.drawerLayout.isDrawerOpen(GravityCompat.START) ||
+            !settingsApi.disableExitConfirmation ||
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            !isLauncherRoot
+    }
+
     private fun handleBackPressed() {
         if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
             closeDrawer()
         } else {
             if (settingsApi.disableExitConfirmation || tapDoubleClickedMillis + 2000L > System.currentTimeMillis()) {
-                finish()
+                tapDoubleClickedMillis = 0L
+                if (!moveTaskToBack(true)) finish()
             } else {
                 Toast.makeText(this, R.string.doubleback_to_exit, Toast.LENGTH_SHORT).show()
                 tapDoubleClickedMillis = System.currentTimeMillis()

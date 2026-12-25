@@ -58,6 +58,7 @@ class EntryFeedPager
                     hasMore = data.isNotEmpty() && info.hasMore,
                     isLoadingMore = false,
                     loaded = true,
+                    loadedAtMillis = System.currentTimeMillis(),
                 )
             }
         }

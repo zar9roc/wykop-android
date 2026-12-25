@@ -31,5 +31,6 @@ internal data class MicroblogFeedState(
     val hasMore: Boolean = false,
     val isLoadingMore: Boolean = false,
     val loaded: Boolean = false,
+    val loadedAtMillis: Long = 0L,
     val generalResource: Resource = Resource.idle(),
 )

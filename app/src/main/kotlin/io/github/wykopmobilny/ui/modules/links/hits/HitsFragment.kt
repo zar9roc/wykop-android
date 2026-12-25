@@ -29,6 +29,8 @@ class HitsFragment :
     @Inject
     lateinit var presenter: HitsPresenter
 
+    override val refreshWhenStale = true
+
     override var loadDataListener: (Boolean) -> Unit = { isRefresh ->
         if (isRefresh) {
             presenter.loadData()

@@ -172,6 +172,7 @@ class HotFragmentV2 :
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val shared = getMicroblogFeed().stateIn(this)
+                shared.value.refreshIfStaleAction()
                 launch { shared.collect { render(it) } }
                 launch { shared.map { it.errorDialog }.collectErrorDialog(view.context) }
                 launch { shared.map { it.swipeRefresh }.collectSwipeRefresh(binding.swipeRefresh) }
