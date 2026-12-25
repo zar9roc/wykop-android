@@ -46,6 +46,7 @@ import io.github.wykopmobilny.kotlin.AppDispatchers
 import io.github.wykopmobilny.kotlin.AppScopes
 import io.github.wykopmobilny.ui.blacklist.BlacklistDependencies
 import io.github.wykopmobilny.ui.login.LoginDependencies
+import io.github.wykopmobilny.ui.modules.DeepLinkActivity
 import io.github.wykopmobilny.ui.modules.NewNavigator
 import io.github.wykopmobilny.ui.modules.blacklist.BlacklistActivity
 import io.github.wykopmobilny.ui.modules.embedview.EmbedViewActivity
@@ -293,6 +294,7 @@ open class WykopApp :
                     }
                 listOfNotNull(main, target)
             },
+            contentIntentHandler = { interopUrl -> DeepLinkActivity.notificationIntent(this, interopUrl) },
             dependencies =
                 object : NotificationDependencies {
                     val lazyDependencies by lazy { requireDependency<NotificationDependencies>() }

@@ -18,6 +18,7 @@ interface NotificationsComponent : NotificationsApi {
             // glowny (dno taska), ostatni = cel. Dzieki temu "wstecz" z ekranu otwartego
             // z powiadomienia wraca do ekranu glownego zamiast zamykac aplikacje.
             @BindsInstance interopIntentHandler: @JvmSuppressWildcards (String?) -> List<Intent>,
+            @BindsInstance contentIntentHandler: @JvmSuppressWildcards (String?) -> Intent,
         ): NotificationsComponent
     }
 }

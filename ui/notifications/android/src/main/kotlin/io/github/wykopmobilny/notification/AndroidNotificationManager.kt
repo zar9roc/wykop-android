@@ -38,6 +38,7 @@ internal class AndroidNotificationManager
     constructor(
         private val context: Context,
         private val interopIntentHandler: @JvmSuppressWildcards (String?) -> List<Intent>,
+        private val contentIntentHandler: @JvmSuppressWildcards (String?) -> Intent,
     ) : NotificationsManager {
         private val manager = context.getSystemService<NotificationManager>().let(::checkNotNull)
 
@@ -261,10 +262,10 @@ internal class AndroidNotificationManager
             requestCode: Int,
             interopUrl: String?,
         ): PendingIntent =
-            PendingIntent.getActivities(
+            PendingIntent.getActivity(
                 context,
                 requestCode,
-                backStack(interopUrl),
+                contentIntentHandler(interopUrl),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
 
