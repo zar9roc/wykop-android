@@ -47,6 +47,12 @@
             android:title="@string/search"
             />
 
+        <item
+            android:id="@+id/history"
+            android:icon="@drawable/ic_navi_history"
+            android:title="@string/history"
+            />
+
     </group>
 
     <group

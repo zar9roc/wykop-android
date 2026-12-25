@@ -59,6 +59,7 @@ import io.github.wykopmobilny.ui.modules.notificationslist.NotificationsListActi
 import io.github.wykopmobilny.ui.modules.notificationslist.notification.NotificationsListFragment
 import io.github.wykopmobilny.ui.modules.pm.conversationslist.ConversationsListFragment
 import io.github.wykopmobilny.ui.modules.profile.ProfileActivity
+import io.github.wykopmobilny.ui.modules.history.HistoryFragment
 import io.github.wykopmobilny.ui.modules.search.SearchFragment
 import io.github.wykopmobilny.ui.widgets.BadgeDrawerDrawable
 import io.github.wykopmobilny.ui.widgets.drawerheaderview.DrawerHeaderWidget
@@ -200,6 +201,10 @@ class MainNavigationActivity :
 
             R.id.search -> {
                 openFragment(SearchFragment.newInstance())
+            }
+
+            R.id.history -> {
+                openFragment(HistoryFragment.newInstance())
             }
 
             R.id.favourite -> {

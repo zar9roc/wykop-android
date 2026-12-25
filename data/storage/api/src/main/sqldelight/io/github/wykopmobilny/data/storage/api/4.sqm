@@ -1,0 +1,14 @@
+CREATE TABLE historyEntity (
+  type TEXT NOT NULL,
+  id INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  authorNick TEXT,
+  authorColor TEXT,
+  avatarUrl TEXT,
+  thumbnailUrl TEXT,
+  domain TEXT,
+  visitedAt INTEGER NOT NULL,
+  PRIMARY KEY (type, id)
+);
+
+CREATE INDEX historyEntity_visitedAt ON historyEntity (visitedAt);

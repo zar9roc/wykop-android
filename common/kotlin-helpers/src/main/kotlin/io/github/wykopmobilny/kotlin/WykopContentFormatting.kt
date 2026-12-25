@@ -190,3 +190,21 @@ private fun linkifyPlainText(text: String): String =
             "$prefix<a href=\"$prefix$name\">$name</a>"
         }
     }
+
+private val previewHtmlTag = Regex("<[^>]*>")
+private val previewMarkdownImageOrLink = Regex("""!?\[([^\]]*)]\([^)]*\)""")
+private val previewEmphasis = Regex("""(\*\*|__|~~|`)""")
+private val previewLinePrefix = Regex("""(?m)^\s*(>|!|#{1,6}\s)\s*""")
+private val previewWhitespace = Regex("""\s+""")
+
+fun String.toPlainPreview(maxLength: Int = 120): String {
+    val plain =
+        replace(previewHtmlTag, " ")
+            .replace(previewMarkdownImageOrLink, "$1")
+            .replace(previewLinePrefix, "")
+            .replace(previewEmphasis, "")
+            .decodeHtmlEntities()
+            .replace(previewWhitespace, " ")
+            .trim()
+    return if (plain.length <= maxLength) plain else plain.take(maxLength).trimEnd() + "…"
+}

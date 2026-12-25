@@ -40,6 +40,17 @@
     <string name="pm_search_hint">Szukaj rozmów po nicku</string>
 
     <string name="search">Wyszukiwarka</string>
+    <string name="history">Ostatnio odwiedzone</string>
+    <string name="history_empty">Brak odwiedzonych wpisów i znalezisk</string>
+    <string name="history_clear">Wyczyść historię</string>
+    <string name="history_clear_question">Wyczyścić historię?</string>
+    <string name="history_clear_confirm">Wyczyść</string>
+    <string name="history_removed">Usunięto z historii</string>
+    <string name="history_remove">Usuń z historii</string>
+    <string name="history_copy_link">Kopiuj link</string>
+    <string name="history_today">Dzisiaj</string>
+    <string name="history_yesterday">Wczoraj</string>
+    <string name="history_this_week">Ten tydzień</string>
     <string name="your_profile">Twój profil</string>
     <string name="favourite">Ulubione</string>
     <string name="messages">Wiadomości</string>

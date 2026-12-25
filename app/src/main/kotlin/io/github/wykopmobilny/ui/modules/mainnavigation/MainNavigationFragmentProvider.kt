@@ -21,6 +21,7 @@ import io.github.wykopmobilny.ui.modules.notificationslist.notification.Notifica
 import io.github.wykopmobilny.ui.modules.notificationslist.notification.NotificationsListFragmentModule
 import io.github.wykopmobilny.ui.modules.pm.conversationslist.ConversationsListFragment
 import io.github.wykopmobilny.ui.modules.pm.conversationslist.ConversationsListFragmentModule
+import io.github.wykopmobilny.ui.modules.history.HistoryFragment
 import io.github.wykopmobilny.ui.modules.search.SearchFragment
 import io.github.wykopmobilny.ui.modules.search.SearchFragmentProvider
 
@@ -54,6 +55,9 @@ abstract class MainNavigationFragmentProvider {
 
     @ContributesAndroidInjector(modules = [SearchFragmentProvider::class])
     abstract fun provideSearchFragment(): SearchFragment
+
+    @ContributesAndroidInjector
+    abstract fun provideHistoryFragment(): HistoryFragment
 
     @ContributesAndroidInjector(modules = [HitsModule::class])
     abstract fun provideHitsFragment(): HitsFragment

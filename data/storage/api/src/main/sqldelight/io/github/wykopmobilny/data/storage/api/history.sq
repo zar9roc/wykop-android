@@ -1,0 +1,42 @@
+CREATE TABLE historyEntity (
+  type TEXT NOT NULL,
+  id INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  authorNick TEXT,
+  authorColor TEXT,
+  avatarUrl TEXT,
+  thumbnailUrl TEXT,
+  domain TEXT,
+  visitedAt INTEGER NOT NULL,
+  PRIMARY KEY (type, id)
+);
+
+CREATE INDEX historyEntity_visitedAt ON historyEntity (visitedAt);
+
+upsert:
+INSERT OR REPLACE INTO historyEntity (type, id, title, authorNick, authorColor, avatarUrl, thumbnailUrl, domain, visitedAt)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectAll:
+SELECT * FROM historyEntity
+ORDER BY visitedAt DESC;
+
+selectPaged:
+SELECT * FROM historyEntity
+ORDER BY visitedAt DESC
+LIMIT :limit OFFSET :offset;
+
+deleteOne:
+DELETE FROM historyEntity
+WHERE type = :type AND id = :id;
+
+deleteAll:
+DELETE FROM historyEntity;
+
+trim:
+DELETE FROM historyEntity
+WHERE visitedAt <= (
+  SELECT visitedAt FROM historyEntity
+  ORDER BY visitedAt DESC
+  LIMIT 1 OFFSET :keep
+);

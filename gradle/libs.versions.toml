@@ -52,6 +52,7 @@ mavencentral-kotlin = "2.2.20"
 mavencentral-nanohttpd = "2.3.1"
 jitpack-photoview = "2.3.0"
 jitpack-subsampling-scale-image-view = "3.10.0"
+mavencentral-fastscroll = "1.3.0"
 
 [libraries]
 appcompat-core = { module = "androidx.appcompat:appcompat", version.ref = "google-appcompat" }
@@ -79,6 +80,7 @@ store-core = { module = "org.mobilenativefoundation.store:store5", version.ref =
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "google-datastore" }
 chrisbanes-photoview = { module = "com.github.chrisbanes:PhotoView", version.ref = "jitpack-photoview" }
 davemorrissey-subsamplingimageview = { module = "com.davemorrissey.labs:subsampling-scale-image-view-androidx", version.ref = "jitpack-subsampling-scale-image-view" }
+zhanghai-fastscroll = { module = "me.zhanghai.android.fastscroll:library", version.ref = "mavencentral-fastscroll" }
 leakcanary-core = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "mavencentral.leakcanary" }
 jetbrains-markdown = { module = "org.jetbrains:markdown", version.ref = "mavencentral.markdown" }
 napier-core = { module = "io.github.aakira:napier", version.ref = "mavencentral.napier" }

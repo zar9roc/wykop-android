@@ -4,6 +4,7 @@ import org.mobilenativefoundation.store.store5.Store
 import org.mobilenativefoundation.store.store5.impl.extensions.fresh
 import io.github.wykopmobilny.domain.di.ScopeInitializer
 import io.github.wykopmobilny.domain.errorhandling.KnownError
+import io.github.wykopmobilny.domain.history.VisitHistoryRecorder
 import io.github.wykopmobilny.domain.linkdetails.di.LinkDetailsScope
 import io.github.wykopmobilny.domain.profile.LinkInfo
 import io.github.wykopmobilny.domain.utils.safeKeyed
@@ -25,6 +26,7 @@ internal class InitializeLinkDetails
         private val commentsStore: Store<Long, Map<LinkComment, List<LinkComment>>>,
         private val viewStateStorage: LinkDetailsViewStateStorage,
         private val appScopes: AppScopes,
+        private val visitHistoryRecorder: VisitHistoryRecorder,
     ) : ScopeInitializer {
         override suspend fun initialize() {
             // Ekran "Powiazane" (osobny scope, source="related") reuzywa danych zapisanych
@@ -53,6 +55,8 @@ internal class InitializeLinkDetails
                     update = { resource -> viewStateStorage.update { it.copy(generalResource = resource) } },
                     launch = { callback -> appScopes.safeKeyed<LinkDetailsScope>(key, block = callback) },
                 )
+
+            link.getOrNull()?.let { visitHistoryRecorder.recordLink(it) }
 
             if (link.isSuccess) {
                 withResource(
