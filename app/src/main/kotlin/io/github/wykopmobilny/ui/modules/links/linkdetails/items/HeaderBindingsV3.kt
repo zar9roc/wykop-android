@@ -53,6 +53,7 @@ internal fun LinkDetailsHeaderLayoutBinding.bindHeaderV3(
         avatarView.bindAvatarV3(header.author.avatar)
         avatarView.setOnClick(header.author.avatar.onClicked)
         userTextView.text = header.author.name
+        userTextView.setOnClick(header.author.avatar.onClicked)
         val authorColor =
             header.author.color?.toColorInt(userTextView.context)
                 ?: userTextView.context.readColorAttr(AppcompatR.attr.colorControlNormal)
