@@ -36,6 +36,14 @@
             app:iconSpaceReserved="false"
             />
 
+        <androidx.preference.CheckBoxPreference
+            android:key="fullscreenMode"
+            android:persistent="false"
+            android:summary="@string/pref_fullscreen_mode_summary"
+            android:title="@string/pref_fullscreen_mode"
+            app:iconSpaceReserved="false"
+            />
+
         <!-- Martwe od 6d9f12ab8 (gest swipe-back/slidr usuniety) - systemowego gestu
              "wstecz" aplikacja nie wylaczy, wiec opcja niczego nie robila. Ukryta. -->
         <androidx.preference.CheckBoxPreference

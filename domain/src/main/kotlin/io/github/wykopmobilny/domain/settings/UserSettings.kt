@@ -50,6 +50,7 @@ internal object UserSettings {
                 ),
         )
     val disableEdgeSlide = booleanMapping(preferencesKey = "settings.appearance.disable_edge_slide")
+    val fullscreenMode = booleanMapping(preferencesKey = "settings.appearance.fullscreen_mode")
 
     val notificationsEnabled = booleanMapping(preferencesKey = "settings.notifications.enabled")
     val notificationsRefreshPeriod = durationMapping(preferencesKey = "settings.notifications.refresh_period")

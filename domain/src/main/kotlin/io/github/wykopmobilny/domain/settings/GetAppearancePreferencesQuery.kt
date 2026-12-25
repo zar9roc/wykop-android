@@ -112,6 +112,11 @@ class GetAppearancePreferencesQuery
                             currentValue = appearance.disableEdgeSlide,
                             onClicked = { updateUserSetting(UserSettings.disableEdgeSlide, !appearance.disableEdgeSlide) },
                         ),
+                    fullscreenMode =
+                        Setting(
+                            currentValue = appearance.fullscreenMode,
+                            onClicked = { updateUserSetting(UserSettings.fullscreenMode, !appearance.fullscreenMode) },
+                        ),
                 )
             }
 

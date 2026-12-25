@@ -25,6 +25,7 @@ interface SettingsPreferencesApi {
     val enableYoutubePlayer: Boolean
     val enableEmbedPlayer: Boolean
     val autoplayGifs: Boolean
+    val fullscreenMode: Boolean
     val useBuiltInBrowser: Boolean
     var groupNotifications: Boolean
     var showReadNotifications: Boolean

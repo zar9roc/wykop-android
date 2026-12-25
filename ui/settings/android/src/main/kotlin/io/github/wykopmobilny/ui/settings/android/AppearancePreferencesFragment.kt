@@ -43,6 +43,7 @@ internal class AppearancePreferencesFragment : PreferenceFragmentCompat() {
                         it.appearance.amoledTextBrightness.isVisible
                     bindList("defaultScreen", it.appearance.startScreen, defaultScreenMapping)
                     bindList("fontSize", it.appearance.fontSize, fontMapping)
+                    bindCheckbox("fullscreenMode", it.appearance.fullscreenMode)
                     bindCheckbox("disableEdgeSlide", it.appearance.disableEdgeSlide)
                     bindCheckbox("enableEmbedPlayer", it.mediaPlayerSection.enableEmbedPlayer)
                     bindCheckbox("autoplayGifs", it.mediaPlayerSection.autoplayGifs)

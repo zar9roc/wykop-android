@@ -2,6 +2,7 @@ package io.github.wykopmobilny.utils
 
 import android.app.Activity
 import android.content.ContextWrapper
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
@@ -13,6 +14,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.google.android.material.appbar.AppBarLayout
+import com.google.android.material.color.MaterialColors
 import io.github.wykopmobilny.R
 import io.github.wykopmobilny.debug.DiagnosticCheckpoint
 
@@ -80,7 +82,7 @@ fun AppCompatActivity.applyImeInsetsToContent() {
  * onContentChanged() w klasach bazowych - fragmenty tworza swoje widoki
  * pozniej, wiec wymagaja osobnego callbacku.
  */
-fun AppCompatActivity.applyStatusBarInsetsToFragmentToolbars() {
+fun AppCompatActivity.applyStatusBarInsetsToFragmentToolbars(fullscreenMode: Boolean) {
     supportFragmentManager.registerFragmentLifecycleCallbacks(
         object : FragmentManager.FragmentLifecycleCallbacks() {
             override fun onFragmentViewCreated(
@@ -91,7 +93,7 @@ fun AppCompatActivity.applyStatusBarInsetsToFragmentToolbars() {
             ) {
                 v.findViewById<Toolbar>(R.id.toolbar)?.let { toolbar ->
                     toolbar.applyStatusBarInsets()
-                    toolbar.syncStatusBarWithScrollingToolbar()
+                    toolbar.syncStatusBarWithScrollingToolbar(fullscreenMode)
                 }
             }
         },
@@ -115,7 +117,7 @@ fun AppCompatActivity.applyStatusBarInsetsToFragmentToolbars() {
  * Dziala, gdy toolbar lezy w dziecku AppBarLayout z flaga SCROLL (sam toolbar na listach
  * albo caly naglowek z toolbarem na profilu); ekrany z przypietym toolbarem sa pomijane.
  */
-fun Toolbar.syncStatusBarWithScrollingToolbar() {
+fun Toolbar.syncStatusBarWithScrollingToolbar(fullscreenMode: Boolean) {
     // Toolbar bezposrednio w AppBarLayout (listy) albo wewnatrz przewijanego naglowka
     // (profil: AppBarLayout > ConstraintLayout[scroll] > toolbar) - liczy sie flaga SCROLL
     // na tym dziecku AppBarLayout, w ktorym siedzi toolbar.
@@ -126,9 +128,30 @@ fun Toolbar.syncStatusBarWithScrollingToolbar() {
         ancestor = ancestor.parent
     }
     val appBar = ancestor as? AppBarLayout ?: return
-    val scrollFlags = (scrollingChild.layoutParams as? AppBarLayout.LayoutParams)?.scrollFlags ?: return
+    val scrollingParams = scrollingChild.layoutParams as? AppBarLayout.LayoutParams ?: return
+    val scrollFlags = scrollingParams.scrollFlags
     if (scrollFlags and AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL == 0) return
     if (appBar.getTag(R.id.status_bar_scroll_sync) != null) return
+    if (!fullscreenMode) {
+        if (scrollingChild === this) {
+            scrollingParams.scrollFlags = 0
+            scrollingChild.layoutParams = scrollingParams
+            appBar.setExpanded(true, false)
+        } else {
+            appBar.setTag(R.id.status_bar_scroll_sync, true)
+            appBar.statusBarForeground =
+                ColorDrawable(MaterialColors.getColor(appBar, androidx.appcompat.R.attr.colorPrimaryDark))
+            ViewCompat.setOnApplyWindowInsetsListener(scrollingChild) { _, windowInsets -> windowInsets }
+            scrollingChild.fitsSystemWindows = true
+            appBar.fitsSystemWindows = true
+            ViewCompat.requestApplyInsets(appBar)
+        }
+        DiagnosticCheckpoint.log(
+            "StatusBarScroll",
+            "fullscreen off: ${if (scrollingChild === this) "toolbar pinned" else "header scrim"}",
+        )
+        return
+    }
     val activity = context.findActivity() ?: return
     val controller = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
     controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE

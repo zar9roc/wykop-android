@@ -33,8 +33,12 @@ internal class GetAppearanceSectionPreferences
                 ),
                 appStorage.get(UserSettings.font).map { it ?: FontSize.Normal },
                 appStorage.get(UserSettings.defaultScreen).map { it ?: MainScreen.Promoted },
-                appStorage.get(UserSettings.disableEdgeSlide).map { it ?: findDefaultEdgeSlide() },
-            ) { appTheme, (useAmoledTheme, amoledTextBrightness), fontSize, defaultScreen, disableEdgeSlide ->
+                combine(
+                    appStorage.get(UserSettings.disableEdgeSlide).map { it ?: findDefaultEdgeSlide() },
+                    appStorage.get(UserSettings.fullscreenMode).map { it ?: false },
+                    ::Pair,
+                ),
+            ) { appTheme, (useAmoledTheme, amoledTextBrightness), fontSize, defaultScreen, (disableEdgeSlide, fullscreenMode) ->
                 AppearanceSection(
                     appThemePreference = appTheme,
                     isAmoledTheme = useAmoledTheme,
@@ -42,6 +46,7 @@ internal class GetAppearanceSectionPreferences
                     defaultScreen = defaultScreen,
                     defaultFont = fontSize,
                     disableEdgeSlide = disableEdgeSlide,
+                    fullscreenMode = fullscreenMode,
                 )
             }.shareIn(
                 scope = appScopes.applicationScope,
@@ -68,6 +73,7 @@ internal data class AppearanceSection(
     val defaultScreen: MainScreen,
     val defaultFont: FontSize,
     val disableEdgeSlide: Boolean,
+    val fullscreenMode: Boolean,
 )
 
 internal enum class MainScreen {

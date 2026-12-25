@@ -36,6 +36,7 @@ internal data class AppearanceSnapshot(
     val enableYoutubePlayer: Boolean,
     val enableEmbedPlayer: Boolean,
     val autoplayGifs: Boolean,
+    val fullscreenMode: Boolean,
     val hideLinkCommentsByDefault: Boolean,
 )
 
@@ -61,6 +62,7 @@ internal fun SettingsPreferencesApi.appearanceSnapshot() =
         enableYoutubePlayer = enableYoutubePlayer,
         enableEmbedPlayer = enableEmbedPlayer,
         autoplayGifs = autoplayGifs,
+        fullscreenMode = fullscreenMode,
         hideLinkCommentsByDefault = hideLinkCommentsByDefault,
     )
 

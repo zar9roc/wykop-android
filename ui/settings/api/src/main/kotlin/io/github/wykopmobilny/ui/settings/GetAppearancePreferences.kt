@@ -18,6 +18,7 @@ data class AppearancePreferencesUi(
         val startScreen: ListSetting<MainScreenUi>,
         val fontSize: ListSetting<FontSizeUi>,
         val disableEdgeSlide: Setting,
+        val fullscreenMode: Setting,
     )
 
     data class MediaPlayerSectionUi(

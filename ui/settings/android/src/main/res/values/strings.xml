@@ -89,6 +89,8 @@
     <string name="fontsize_large">Duża</string>
     <string name="fontsize_huge">Bardzo duża</string>
     <string name="pref_fontsize">Wielkość czcionki</string>
+    <string name="pref_fullscreen_mode">Widok pełnoekranowy</string>
+    <string name="pref_fullscreen_mode_summary">Chowaj pasek stanu i pasek aplikacji podczas przewijania w dół</string>
 
     <string name="pref_amoled_category">Tryb AMOLED</string>
     <string name="pref_amoled_text_brightness">Jasność tekstu</string>

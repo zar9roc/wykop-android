@@ -54,7 +54,7 @@ abstract class BaseActivity :
         val getAppStyle = application.requireDependency<StylesDependencies>().getAppStyle()
         val initialStyle = runBlocking { getAppStyle().first() }.style
         initTheme(initialStyle)
-        applyStatusBarInsetsToFragmentToolbars()
+        applyStatusBarInsetsToFragmentToolbars(themeSettingsPreferences.fullscreenMode)
         super.onCreate(savedInstanceState)
 
         lifecycleScope.launch {
@@ -79,7 +79,7 @@ abstract class BaseActivity :
         super.onContentChanged()
         findViewById<Toolbar>(R.id.toolbar)?.let { toolbar ->
             toolbar.applyStatusBarInsets()
-            toolbar.syncStatusBarWithScrollingToolbar()
+            toolbar.syncStatusBarWithScrollingToolbar(themeSettingsPreferences.fullscreenMode)
         }
         if (applyWindowInsetsToContent) {
             applyImeInsetsToContent()

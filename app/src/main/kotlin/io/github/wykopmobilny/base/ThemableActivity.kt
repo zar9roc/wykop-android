@@ -33,7 +33,7 @@ internal abstract class ThemableActivity : AppCompatActivity() {
         val getAppStyle = requireDependency<StylesDependencies>().getAppStyle()
         val initialStyle = runBlocking { getAppStyle().first() }.style
         updateTheme(initialStyle)
-        applyStatusBarInsetsToFragmentToolbars()
+        applyStatusBarInsetsToFragmentToolbars(settingsPreferences.fullscreenMode)
         super.onCreate(savedInstanceState ?: intent.getBundleExtra("saved_State"))
 
         // Bez przezroczystego okna (było potrzebne tylko slidrowi) ekrany są
@@ -62,7 +62,7 @@ internal abstract class ThemableActivity : AppCompatActivity() {
         super.onContentChanged()
         findViewById<Toolbar>(io.github.wykopmobilny.R.id.toolbar)?.let { toolbar ->
             toolbar.applyStatusBarInsets()
-            toolbar.syncStatusBarWithScrollingToolbar()
+            toolbar.syncStatusBarWithScrollingToolbar(settingsPreferences.fullscreenMode)
         }
         applyImeInsetsToContent()
     }
