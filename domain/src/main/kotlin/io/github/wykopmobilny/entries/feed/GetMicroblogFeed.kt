@@ -20,7 +20,7 @@ data class MicroblogFeedUi(
     val isLoadingMore: Boolean,
     val loadMoreAction: () -> Unit,
     val selectSortAction: (MicroblogFeedSort) -> Unit,
-    val refreshIfStaleAction: () -> Unit,
+    val refreshIfLoadedBeforeAction: (Long) -> Unit,
     val swipeRefresh: SwipeRefreshUi,
     val errorDialog: ErrorDialogUi?,
 )

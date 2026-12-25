@@ -42,6 +42,7 @@ import io.github.wykopmobilny.ui.modules.mainnavigation.MainNavigationInterface
 import io.github.wykopmobilny.models.mapper.apiv3.filterEntryV3
 import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 import io.github.wykopmobilny.ui.dialogs.showExceptionDialog
+import io.github.wykopmobilny.utils.AppBackgroundTracker
 import io.github.wykopmobilny.utils.InjectableViewModel
 import io.github.wykopmobilny.utils.bindings.collectErrorDialog
 import io.github.wykopmobilny.utils.bindings.collectSwipeRefresh
@@ -172,7 +173,7 @@ class HotFragmentV2 :
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val shared = getMicroblogFeed().stateIn(this)
-                shared.value.refreshIfStaleAction()
+                shared.value.refreshIfLoadedBeforeAction(AppBackgroundTracker.staleReturnAtMillis)
                 launch { shared.collect { render(it) } }
                 launch { shared.map { it.errorDialog }.collectErrorDialog(view.context) }
                 launch { shared.map { it.swipeRefresh }.collectSwipeRefresh(binding.swipeRefresh) }

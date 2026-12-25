@@ -11,6 +11,7 @@ import io.github.wykopmobilny.databinding.EntriesFragmentBinding
 import io.github.wykopmobilny.models.dataclass.Link
 import io.github.wykopmobilny.ui.adapters.LinksAdapter
 import io.github.wykopmobilny.ui.fragments.links.LinksFragmentView
+import io.github.wykopmobilny.utils.AppBackgroundTracker
 import io.github.wykopmobilny.utils.prepare
 import io.github.wykopmobilny.utils.showLoadMoreErrorSnackbar
 import io.github.wykopmobilny.utils.viewBinding
@@ -78,7 +79,7 @@ open class BaseLinksFragment :
 
     override fun onResume() {
         super.onResume()
-        if (refreshWhenStale && loadedAtMillis != 0L && System.currentTimeMillis() - loadedAtMillis >= STALE_AFTER_MILLIS) {
+        if (refreshWhenStale && loadedAtMillis != 0L && loadedAtMillis < AppBackgroundTracker.staleReturnAtMillis) {
             loadedAtMillis = System.currentTimeMillis()
             binding.swipeRefresh.isRefreshing = true
             loadDataListener(true)
@@ -164,8 +165,4 @@ open class BaseLinksFragment :
     override fun updateLink(link: Link) = linksAdapter.updateLink(link)
 
     override fun onRefresh() = loadDataListener(true)
-
-    private companion object {
-        const val STALE_AFTER_MILLIS = 30 * 60 * 1000L
-    }
 }

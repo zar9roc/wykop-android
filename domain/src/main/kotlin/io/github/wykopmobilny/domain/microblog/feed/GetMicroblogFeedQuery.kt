@@ -32,7 +32,7 @@ internal class GetMicroblogFeedQuery
                     isLoadingMore = state.isLoadingMore,
                     loadMoreAction = pager::loadMore,
                     selectSortAction = { sort -> reloadWith(sort) },
-                    refreshIfStaleAction = ::refreshIfStale,
+                    refreshIfLoadedBeforeAction = ::refreshIfLoadedBefore,
                     swipeRefresh =
                         SwipeRefreshUi(
                             isRefreshing = state.loaded && state.generalResource.isLoading,
@@ -49,10 +49,10 @@ internal class GetMicroblogFeedQuery
                 )
             }
 
-        private fun refreshIfStale() {
+        private fun refreshIfLoadedBefore(timestampMillis: Long) {
             val state = storage.state.value
             if (!state.loaded || state.generalResource.isLoading) return
-            if (System.currentTimeMillis() - state.loadedAtMillis < STALE_AFTER_MILLIS) return
+            if (state.loadedAtMillis >= timestampMillis) return
             reloadWith(state.sort)
         }
 
@@ -66,5 +66,3 @@ internal class GetMicroblogFeedQuery
             }
         }
     }
-
-private const val STALE_AFTER_MILLIS = 30 * 60 * 1000L

@@ -159,6 +159,7 @@ open class WykopApp :
 
     override fun onCreate() {
         super.onCreate()
+        io.github.wykopmobilny.utils.AppBackgroundTracker.register(this)
         doInterop()
         refreshNickColors()
         // Override statusu notatek (obejscie buga API v3 - patrz NoteOverrideCache).
