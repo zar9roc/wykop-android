@@ -2,10 +2,14 @@ package io.github.wykopmobilny.ui.modules.profile
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
+import androidx.annotation.DrawableRes
+import androidx.core.content.res.use
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -34,6 +38,7 @@ import io.github.wykopmobilny.utils.api.getGroupColor
 import io.github.wykopmobilny.utils.loadImage
 import io.github.wykopmobilny.utils.loadSvgIcon
 import io.github.wykopmobilny.utils.nickColorInt
+import io.github.wykopmobilny.utils.openBrowser
 import io.github.wykopmobilny.utils.themedHexColorInt
 import io.github.wykopmobilny.utils.toPrettyDate
 import io.github.wykopmobilny.utils.usermanager.UserManagerApi
@@ -46,6 +51,7 @@ import kotlinx.datetime.periodUntil
 import javax.inject.Inject
 import kotlinx.coroutines.launch
 import io.github.wykopmobilny.ui.base.android.R as BaseR
+import io.github.wykopmobilny.ui.base.android.databinding.ItemOptionBinding
 import io.github.wykopmobilny.ui.profile.android.R as ProfileR
 
 class ProfileActivity :
@@ -137,6 +143,7 @@ class ProfileActivity :
                 else -> rankColor
             }
         binding.nickname.setTextColor(nicknameColor)
+        binding.verifiedImageView.isVisible = profileResponse.verified == true
         binding.loadingView.isVisible = false
         binding.description.isVisible = profileResponse.about != null
         profileResponse.about?.let {
@@ -188,11 +195,72 @@ class ProfileActivity :
                 applyNote(runCatching { notesRepository.getNote(profileResponse.username) }.getOrNull())
             }
         }
+        showMoreInfo(profileResponse)
+        showActivitySummary(profileResponse)
         binding.backgroundImg.isVisible = true
         profileResponse.background?.let { background ->
             binding.backgroundImg.loadImage(background)
             binding.toolbar.toolbar.setBackgroundResource(BaseR.drawable.gradient_toolbar_up)
         }
+    }
+
+    private fun showMoreInfo(profile: UserFullResponseV3) {
+        val container = binding.moreInfoContainer
+        container.removeAllViews()
+        fun addRow(
+            @DrawableRes icon: Int,
+            text: String?,
+            onClick: (() -> Unit)? = null,
+        ) {
+            if (text.isNullOrBlank()) return
+            val row = ItemOptionBinding.inflate(LayoutInflater.from(this), container, false)
+            row.imgIcon.setImageResource(icon)
+            row.txtTitle.text = text
+            if (onClick != null) {
+                row.root.setOnClickListener { onClick() }
+            } else {
+                row.root.background = null
+            }
+            container.addView(row.root)
+        }
+        addRow(BaseR.drawable.ic_profile, profile.name)
+        addRow(R.drawable.ic_location, profile.city)
+        profile.website?.takeIf { it.isNotBlank() }?.let { website ->
+            addRow(R.drawable.ic_link, website) { openBrowser(website.withScheme()) }
+        }
+        profile.publicEmail?.takeIf { it.isNotBlank() }?.let { email ->
+            addRow(R.drawable.ic_mail, email) { openMail(email) }
+        }
+        addRow(R.drawable.ic_work, getString(R.string.profile_company_account).takeIf { profile.company == true })
+        val social = profile.socialMedia
+        listOf("Facebook" to social?.facebook, "Instagram" to social?.instagram, "X" to social?.twitter)
+            .forEach { (label, url) ->
+                if (!url.isNullOrBlank()) addRow(BaseR.drawable.ic_open_external, label) { openBrowser(url.withScheme()) }
+            }
+        val hasRows = container.childCount > 0
+        binding.moreInfoToggle.isVisible = hasRows
+        if (!hasRows) container.isVisible = false
+        binding.moreInfoToggle.setOnClickListener {
+            container.isVisible = !container.isVisible
+            val attr = if (container.isVisible) R.attr.collapseDrawable else R.attr.expandDrawable
+            val drawable = obtainStyledAttributes(intArrayOf(attr)).use { it.getDrawable(0) }
+            binding.moreInfoToggle.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, drawable, null)
+        }
+    }
+
+    private fun showActivitySummary(profile: UserFullResponseV3) {
+        val summary = profile.summary ?: return
+        binding.userActivityActionsCount.text = (summary.actions ?: 0).toString()
+        binding.userActivityLinksCount.text = (summary.links ?: 0).toString()
+        binding.userActivityEntriesCount.text = (summary.entries ?: 0).toString()
+        binding.userActivityBar.isVisible = true
+    }
+
+    private fun String.withScheme() = if (startsWith("http://") || startsWith("https://")) this else "https://$this"
+
+    private fun openMail(email: String) {
+        runCatching { startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email"))) }
+            .onFailure { showErrorDialog(it) }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

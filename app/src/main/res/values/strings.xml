@@ -245,6 +245,8 @@
     <string name="private_message">Wiadomość prywatna</string>
     <string name="followers">%1$d obserwujących</string>
     <string name="following">%1$d obserwowanych</string>
+    <string name="profile_more_info">Więcej informacji</string>
+    <string name="profile_company_account">Konto firmowe</string>
     <string name="observations_followers">Obserwujący</string>
     <string name="observations_following">Obserwowane</string>
     <string name="observations_users">Użytkownicy</string>

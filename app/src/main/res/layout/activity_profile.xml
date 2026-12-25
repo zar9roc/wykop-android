@@ -172,6 +172,20 @@
                 tools:text="feelfree"
                 />
 
+            <ImageView
+                android:id="@+id/verifiedImageView"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginBottom="6dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_check"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="@id/nickname"
+                app:layout_constraintStart_toEndOf="@id/nickname"
+                app:layout_constraintTop_toTopOf="@id/nickname"
+                app:tint="?attr/colorAccent"
+                />
+
             <TextView
                 android:id="@+id/patronBadgeTextView"
                 android:layout_width="0dp"
@@ -186,7 +200,7 @@
                 android:textSize="14sp"
                 android:textStyle="bold"
                 app:layout_constraintBottom_toBottomOf="@+id/nickname"
-                app:layout_constraintLeft_toRightOf="@+id/nickname"
+                app:layout_constraintLeft_toRightOf="@+id/verifiedImageView"
                 app:layout_constraintTop_toTopOf="@+id/nickname"
                 tools:background="@drawable/patron_badge"
                 tools:text="PATRON"
@@ -244,6 +258,36 @@
                 tools:text="treść notatki"
                 />
 
+            <TextView
+                android:id="@+id/moreInfoToggle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:drawableEnd="?attr/expandDrawable"
+                android:gravity="center_vertical"
+                android:paddingStart="16dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="4dp"
+                android:text="@string/profile_more_info"
+                android:textSize="13sp"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/noteTextView"
+                />
+
+            <LinearLayout
+                android:id="@+id/moreInfoContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/moreInfoToggle"
+                />
+
             <View
                 android:id="@+id/lineTop"
                 android:layout_width="match_parent"
@@ -252,7 +296,7 @@
                 android:background="?attr/lineColor"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/noteTextView"
+                app:layout_constraintTop_toBottomOf="@id/moreInfoContainer"
                 />
 
             <androidx.constraintlayout.widget.ConstraintLayout
@@ -279,16 +323,17 @@
                     >
 
                     <TextView
+                        android:id="@+id/userActivityActionsCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="1328"
+                        tools:text="1328"
                         android:textSize="18sp"
                         />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Akcji"
+                        android:text="@string/actions"
                         android:textSize="14sp"
                         />
 
@@ -315,16 +360,17 @@
                     >
 
                     <TextView
+                        android:id="@+id/userActivityLinksCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="416"
+                        tools:text="416"
                         android:textSize="18sp"
                         />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Znaleziska"
+                        android:text="@string/links"
                         android:textSize="14.5sp"
                         />
 
@@ -351,16 +397,17 @@
                     >
 
                     <TextView
+                        android:id="@+id/userActivityEntriesCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="912"
+                        tools:text="912"
                         android:textSize="18sp"
                         />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Mikroblog"
+                        android:text="@string/entries"
                         android:textSize="14.5sp"
                         />
 
@@ -375,7 +422,7 @@
                 android:layout_height="wrap_content"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/lineTop"
+                app:layout_constraintTop_toBottomOf="@id/userActivityBar"
                 app:tabGravity="fill"
                 app:tabMode="fixed"
                 app:tabTextAppearance="@style/TabTextAppearanceProfile"
