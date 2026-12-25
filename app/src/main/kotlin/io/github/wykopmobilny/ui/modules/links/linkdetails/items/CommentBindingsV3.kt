@@ -44,7 +44,7 @@ private fun bindEmbedV3(
     val realPreview =
         when (val content = embed.content) {
             is EmbedMediaUi.Content.StaticImage -> content.url
-            is EmbedMediaUi.Content.PlayableMedia -> content.previewImage
+            is EmbedMediaUi.Content.PlayableMedia -> content.previewImage.takeIf { it != embed.url }.orEmpty()
         }
     // Zaslona 18+/nsfw jest w calosci sterowana przez domene: gdy overlay != null
     // pokazujemy placeholder, a klikniecie (clickAction) odslania obraz przez viewState

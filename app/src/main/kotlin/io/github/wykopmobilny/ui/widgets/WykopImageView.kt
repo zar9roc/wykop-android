@@ -3,6 +3,7 @@ package io.github.wykopmobilny.ui.widgets
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.util.DisplayMetrics
 import androidx.appcompat.widget.AppCompatImageView
@@ -107,6 +108,16 @@ class WykopImageView(
             ).into(this)
     }
 
+    fun showPlaceholder() {
+        resetImage()
+        setImageDrawable(
+            GradientDrawable().apply {
+                setColor(PLACEHOLDER_COLOR)
+                setSize(PLACEHOLDER_WIDTH, PLACEHOLDER_HEIGHT)
+            },
+        )
+    }
+
     fun resetImage() {
         clearCurrentTarget()
         // Anuluje też request GIF-a wpięty w sam widok (into(this)) - bez tego
@@ -158,5 +169,8 @@ class WykopImageView(
 
     companion object {
         const val DEFAULT_CUT_IMAGE_PROPORTION = 60
+        private const val PLACEHOLDER_COLOR = 0xFF1F1F1F.toInt()
+        private const val PLACEHOLDER_WIDTH = 1600
+        private const val PLACEHOLDER_HEIGHT = 900
     }
 }

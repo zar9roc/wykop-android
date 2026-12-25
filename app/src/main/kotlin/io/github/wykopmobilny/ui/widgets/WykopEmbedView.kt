@@ -1,6 +1,8 @@
 package io.github.wykopmobilny.ui.widgets
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.util.AttributeSet
 import android.util.Patterns
 import android.widget.FrameLayout
@@ -118,6 +120,9 @@ class WykopEmbedView(
                     // Autoodtwarzanie: zamiast statycznej miniatury ładujemy sam GIF
                     // (ta sama transformacja URL co przy kliknięciu - "APIV2 WTF").
                     binding.image.loadGifFromUrl(url.replace(".jpg", ".gif"))
+                } else if (preview.isBlank()) {
+                    binding.image.isResized = true
+                    binding.image.showPlaceholder()
                 } else {
                     binding.image.loadImageFromUrl(preview)
                 }
@@ -150,6 +155,7 @@ class WykopEmbedView(
     private fun setEmbedIcon(embed: Embed) {
         binding.imageIconGifSize.isVisible = false
         binding.imageIcon.isVisible = true
+        binding.imageIcon.backgroundTintList = null
         val url = URI(embed.url.replace("\\", ""))
         val domain =
             url.host
@@ -201,6 +207,11 @@ class WykopEmbedView(
                 binding.imageIcon.setBackgroundResource(R.mipmap.ic_facebook)
             }
 
+            "tiktok" -> {
+                binding.imageIcon.setBackgroundResource(R.drawable.ic_tiktok)
+                binding.imageIcon.backgroundTintList = ColorStateList.valueOf(Color.WHITE)
+            }
+
             "soundcloud" -> {
                 binding.imageIcon.setBackgroundResource(R.mipmap.ic_soundcloud)
             }
@@ -230,7 +241,11 @@ class WykopEmbedView(
     // Odslania zaslonieta (18+/nsfw) miniature; zwraca true gdy cos odslonil.
     private fun revealIfHidden(): Boolean {
         if (hiddenPreview != null) {
-            binding.image.loadImageFromUrl(hiddenPreview.toString())
+            if (hiddenPreview.isNullOrBlank()) {
+                binding.image.showPlaceholder()
+            } else {
+                binding.image.loadImageFromUrl(hiddenPreview.toString())
+            }
             hiddenPreview = null
             mEmbed.get()?.isRevealed = true
             return true
