@@ -52,7 +52,7 @@ class NotificationGroupViewHolder(
                 avatarView.setAuthor(author)
                 if (author.nick.isNotEmpty()) {
                     (body.text as Spannable).setSpan(
-                        ForegroundColorSpan(getGroupColor(author.group)),
+                        ForegroundColorSpan(itemView.context.getGroupColor(author.group)),
                         0,
                         // Format "{nick} {akcja}" - kolorujemy pierwszy wyraz, jak w zwyklym wierszu.
                         text.substringBefore(" ").length,

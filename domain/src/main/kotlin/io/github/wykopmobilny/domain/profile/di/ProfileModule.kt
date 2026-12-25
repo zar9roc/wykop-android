@@ -181,6 +181,8 @@ internal fun Int.toColorEntity() =
         0 -> UserColorEntity.Green
         1 -> UserColorEntity.Orange
         2 -> UserColorEntity.Claret
+        3 -> UserColorEntity.Purple
+        4 -> UserColorEntity.Red
         5 -> UserColorEntity.Admin
         1001 -> UserColorEntity.Banned
         1002 -> UserColorEntity.Deleted
@@ -202,5 +204,7 @@ internal fun String?.toColorEntityFromName() =
         "orange" -> UserColorEntity.Orange
         "burgundy" -> UserColorEntity.Claret
         "black" -> UserColorEntity.Admin
+        "purple" -> UserColorEntity.Purple
+        "red" -> UserColorEntity.Red
         else -> UserColorEntity.Unknown
     }

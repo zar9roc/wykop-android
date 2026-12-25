@@ -6,7 +6,7 @@ import io.github.wykopmobilny.storage.api.LoggedUserInfo
 import io.github.wykopmobilny.ui.components.widgets.AvatarUi
 import io.github.wykopmobilny.ui.components.widgets.Color
 import io.github.wykopmobilny.ui.components.widgets.ColorConst
-import io.github.wykopmobilny.ui.components.widgets.ColorReference
+import io.github.wykopmobilny.ui.components.widgets.NickColor
 import io.github.wykopmobilny.ui.components.widgets.UserInfoUi
 import kotlinx.datetime.DateTimePeriod
 
@@ -28,6 +28,8 @@ internal fun UserColorEntity.toColorDomain() =
         UserColorEntity.Deleted -> UserInfo.Color.Deleted
         UserColorEntity.Client -> UserInfo.Color.Client
         UserColorEntity.Unknown -> UserInfo.Color.Unknown
+        UserColorEntity.Purple -> UserInfo.Color.Purple
+        UserColorEntity.Red -> UserInfo.Color.Red
     }
 
 internal fun UserInfo.Gender?.toUi() =
@@ -39,10 +41,12 @@ internal fun UserInfo.Gender?.toUi() =
 
 internal fun UserInfo.Color.toUi(): Color =
     when (this) {
-        UserInfo.Color.Green -> ColorConst.UserGreen
-        UserInfo.Color.Orange -> ColorConst.UserOrange
-        UserInfo.Color.Claret -> ColorConst.UserClaret
-        UserInfo.Color.Admin -> ColorReference.Admin
+        UserInfo.Color.Green -> NickColor("green")
+        UserInfo.Color.Orange -> NickColor("orange")
+        UserInfo.Color.Claret -> NickColor("burgundy")
+        UserInfo.Color.Admin -> NickColor("black")
+        UserInfo.Color.Purple -> NickColor("purple")
+        UserInfo.Color.Red -> NickColor("red")
         UserInfo.Color.Banned -> ColorConst.UserBanned
         UserInfo.Color.Deleted -> ColorConst.UserDeleted
         UserInfo.Color.Client -> ColorConst.UserClient

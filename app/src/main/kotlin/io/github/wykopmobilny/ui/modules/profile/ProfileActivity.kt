@@ -31,6 +31,7 @@ import io.github.wykopmobilny.ui.modules.NewNavigator
 import io.github.wykopmobilny.utils.api.colorNameToGroupId
 import io.github.wykopmobilny.utils.api.getGenderStripResource
 import io.github.wykopmobilny.utils.api.getGroupColor
+import io.github.wykopmobilny.utils.nickColorInt
 import io.github.wykopmobilny.utils.loadImage
 import io.github.wykopmobilny.utils.toPrettyDate
 import io.github.wykopmobilny.utils.usermanager.UserManagerApi
@@ -126,13 +127,14 @@ class ProfileActivity :
         binding.nickname.text = profileResponse.username
         // Zbanowani/usunieci maja w color dalej rangowy kolor - status decyduje
         // o szarym nicku (spojnie z listami i komentarzami).
-        val nicknameGroupId =
+        val rankColor = nickColorInt(profileResponse.color) ?: getGroupColor(colorNameToGroupId(profileResponse.color))
+        val nicknameColor =
             when (profileResponse.status) {
-                "banned" -> GROUP_ID_BANNED
-                "removed" -> GROUP_ID_DELETED
-                else -> colorNameToGroupId(profileResponse.color)
+                "banned" -> getGroupColor(GROUP_ID_BANNED)
+                "removed" -> getGroupColor(GROUP_ID_DELETED)
+                else -> rankColor
             }
-        binding.nickname.setTextColor(getGroupColor(nicknameGroupId))
+        binding.nickname.setTextColor(nicknameColor)
         binding.loadingView.isVisible = false
         binding.description.isVisible = profileResponse.about != null
         profileResponse.about?.let {
@@ -159,7 +161,7 @@ class ProfileActivity :
         if (rankPosition != 0) {
             binding.rank.isVisible = true
             binding.rank.text = "#$rankPosition"
-            binding.rank.setBackgroundColor(getGroupColor(colorNameToGroupId(profileResponse.color)))
+            binding.rank.setBackgroundColor(rankColor)
         }
         profileResponse.gender?.let { sex ->
             binding.genderStripImageView.isVisible = true

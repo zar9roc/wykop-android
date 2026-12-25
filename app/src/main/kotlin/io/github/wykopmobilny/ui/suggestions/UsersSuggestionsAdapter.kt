@@ -64,7 +64,7 @@ class UsersSuggestionsAdapter(
     ): View {
         val view = convertView?.let(AutosuggestItemBinding::bind) ?: AutosuggestItemBinding.inflate(context.layoutInflater)
         val item = items[position]
-        view.textView.setTextColor(getGroupColor(item.group, false))
+        view.textView.setTextColor(parent.context.getGroupColor(item.group))
         view.textView.text = item.nick
         view.avatarView.isVisible = true
         view.avatarView.setAuthor(item)

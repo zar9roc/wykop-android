@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import android.util.TypedValue
 import io.github.wykopmobilny.R
+import io.github.wykopmobilny.utils.nickColorInt
 import org.intellij.markdown.html.HtmlGenerator
 import org.intellij.markdown.parser.MarkdownParser
 import java.security.MessageDigest
@@ -37,11 +38,8 @@ fun colorNameToGroupId(name: String?): Int =
 
 // Kolory rang 0..5 pochodzą z /v3/config (NickColorPalette, z fallbackiem); pozostałe
 // (patron 999, zbanowany/usunięty 1001/1002, klient 2001) są stałe - nie ma ich w configu.
-fun getGroupColor(
-    role: Int,
-    isUsingDarkTheme: Boolean = true,
-): Int =
-    groupIdToColorName(role)?.let { NickColorPalette.colorInt(it, isUsingDarkTheme) }
+fun Context.getGroupColor(role: Int): Int =
+    groupIdToColorName(role)?.let { nickColorInt(it) }
         ?: when (role) {
             999 -> Color.parseColor("#BF9B30")
             1001 -> Color.parseColor("#999999")
@@ -49,13 +47,6 @@ fun getGroupColor(
             2001 -> Color.parseColor("#3F6FA0")
             else -> Color.BLUE
         }
-
-fun Context.getGroupColor(role: Int): Int {
-    val isDark =
-        (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
-    return getGroupColor(role, isUsingDarkTheme = isDark)
-}
 
 // API v3 zwraca "m"/"f" (spec: enum [m, f]); stare API v2 zwracalo "male"/"female".
 // Akceptujemy oba warianty, zeby pasek plci dzialal na obu sciezkach.

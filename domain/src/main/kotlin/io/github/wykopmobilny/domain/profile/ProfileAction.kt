@@ -64,5 +64,7 @@ internal data class UserInfo(
         Deleted,
         Client,
         Unknown,
+        Purple,
+        Red,
     }
 }

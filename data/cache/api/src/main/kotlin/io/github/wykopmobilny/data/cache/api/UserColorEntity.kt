@@ -9,4 +9,6 @@ enum class UserColorEntity {
     Deleted,
     Client,
     Unknown,
+    Purple,
+    Red,
 }

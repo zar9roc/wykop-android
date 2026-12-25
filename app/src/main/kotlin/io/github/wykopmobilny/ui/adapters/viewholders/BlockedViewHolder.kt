@@ -68,7 +68,7 @@ class BlockedViewHolder(
     ) {
         val text = SpannableString("Pokaż ukryty $type od @" + author?.nick)
         text.setSpan(
-            ForegroundColorSpan(getGroupColor(author?.group ?: 1)),
+            ForegroundColorSpan(itemView.context.getGroupColor(author?.group ?: 1)),
             text.length - ((author?.nick?.length ?: 0) + 1),
             text.length,
             Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,

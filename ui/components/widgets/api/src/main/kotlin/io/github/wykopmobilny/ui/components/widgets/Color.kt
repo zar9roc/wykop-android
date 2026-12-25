@@ -2,6 +2,10 @@ package io.github.wykopmobilny.ui.components.widgets
 
 sealed interface Color
 
+data class NickColor(
+    val name: String,
+) : Color
+
 enum class ColorConst(
     val hexValue: String,
 ) : Color {

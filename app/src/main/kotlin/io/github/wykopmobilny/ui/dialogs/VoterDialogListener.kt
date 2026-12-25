@@ -7,6 +7,7 @@ import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.view.Gravity
 import android.view.View
+import androidx.annotation.ColorInt
 import androidx.core.view.isVisible
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.github.wykopmobilny.R
@@ -32,7 +33,7 @@ fun createVotersDialogListener(
             it
                 .map { voter -> voter.author }
                 .forEachIndexed { index, author ->
-                    val span = ClickableUserSpan(author)
+                    val span = ClickableUserSpan(author, votersDialogView.root.context.getGroupColor(author.group))
                     spannableStringBuilder.appendNewSpan(author.nick, span, SPAN_EXCLUSIVE_EXCLUSIVE)
                     if (index < it.size - 1) spannableStringBuilder.append(", ")
                 }
@@ -47,6 +48,7 @@ fun createVotersDialogListener(
 
 class ClickableUserSpan(
     val author: Author,
+    @ColorInt private val nickColor: Int,
 ) : ClickableSpan() {
     override fun onClick(authorView: View) {
         val activity = authorView.getActivityContext()
@@ -55,7 +57,7 @@ class ClickableUserSpan(
 
     override fun updateDrawState(ds: TextPaint) {
         super.updateDrawState(ds)
-        ds.color = getGroupColor(author.group)
+        ds.color = nickColor
         ds.isUnderlineText = false
     }
 }

@@ -6,12 +6,18 @@ import android.graphics.Color
 import com.github.wykopmobilny.ui.components.utils.readColorAttr
 import io.github.wykopmobilny.ui.components.widgets.ColorConst
 import io.github.wykopmobilny.ui.components.widgets.ColorReference
+import io.github.wykopmobilny.ui.components.widgets.NickColor
+import io.github.wykopmobilny.utils.nickColorInt
 import io.github.wykopmobilny.ui.components.widgets.Color as DomainColor
 
 fun DomainColor?.toColorInt(context: Context): ColorStateList =
     when (this) {
         is ColorConst -> {
             ColorStateList.valueOf(Color.parseColor(hexValue))
+        }
+
+        is NickColor -> {
+            ColorStateList.valueOf(context.nickColorInt(name) ?: Color.parseColor(ColorConst.UserUnknown.hexValue))
         }
 
         is ColorReference -> {

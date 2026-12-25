@@ -38,7 +38,7 @@ class NotificationViewHolder(
                     val nickName = notification.body.substringBefore(" ") // nick
                     val spannable = body.text as Spannable
                     spannable.setSpan(
-                        ForegroundColorSpan(getGroupColor(notification.author.group)),
+                        ForegroundColorSpan(itemView.context.getGroupColor(notification.author.group)),
                         0,
                         nickName.length,
                         Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
