@@ -39,6 +39,9 @@ internal class GetEntryDetailsQuery
                         ((state.lastPage ?: 0) > 1).takeIf { it }?.let {
                             safeCallback { pager.jumpToNewest() }
                         },
+                    setObservedDiscussionAction = { observed ->
+                        storage.update { it.copy(entry = it.entry?.copy(observedDiscussion = observed)) }
+                    },
                     swipeRefresh =
                         SwipeRefreshUi(
                             isRefreshing = state.entry != null && state.generalResource.isLoading,

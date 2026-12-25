@@ -291,7 +291,7 @@ internal class EntryDetailsFragment :
 
         val entryResponse = ui.entry ?: return
         val mappedEntry =
-            if (lastEntryResponse !== entryResponse || adapter.entry == null) {
+            if (lastEntryResponse != entryResponse || adapter.entry == null) {
                 entryResponse.filterEntryV3(owmContentFilter).also { it.comments.clear() }
             } else {
                 null
@@ -505,7 +505,34 @@ internal class EntryDetailsFragment :
 
     override fun deleteEntry(entry: Entry) = entriesInteractor.deleteEntry(entry).processEntrySingle(entry)
 
-    override fun observeDiscussion(entry: Entry) = entriesInteractor.observeDiscussion(entry).processEntrySingle(entry)
+    override fun observeDiscussion(entry: Entry) {
+        entriesInteractor
+            .observeDiscussion(entry)
+            .subscribeOn(schedulers.backgroundThread())
+            .observeOn(schedulers.mainThread())
+            .subscribe(
+                { updated ->
+                    val observed = updated.isObservedDiscussion
+                    currentUi?.let { ui ->
+                        lastEntryResponse = ui.entry?.copy(observedDiscussion = observed)
+                        ui.setObservedDiscussionAction(observed)
+                    }
+                    adapter?.updateEntry(updated)
+                    context?.let {
+                        Toast
+                            .makeText(
+                                it,
+                                if (observed) R.string.observe_discussion_done else R.string.unobserve_discussion_done,
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                    }
+                },
+                {
+                    showError(it)
+                    adapter?.updateEntry(entry)
+                },
+            ).intoComposite(disposables)
+    }
 
     override fun voteSurvey(
         entry: Entry,

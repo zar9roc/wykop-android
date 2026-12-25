@@ -30,6 +30,7 @@ data class EntryDetailsUi(
     val lastPage: Int?,
     // null = brak paginacji (jedna strona) - przycisk skoku ukryty.
     val jumpToNewestAction: (() -> Unit)?,
+    val setObservedDiscussionAction: (Boolean) -> Unit,
     val swipeRefresh: SwipeRefreshUi,
     val errorDialog: ErrorDialogUi?,
 )

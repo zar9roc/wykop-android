@@ -283,6 +283,8 @@
     <string name="addlink_published">Znalezisko zostało dodane</string>
     <string name="observe_discussion">Obserwuj dyskusję</string>
     <string name="unobserve_discussion">Przestań obserwować dyskusję</string>
+    <string name="observe_discussion_done">Obserwujesz dyskusję</string>
+    <string name="unobserve_discussion_done">Przestałeś obserwować dyskusję</string>
     <string name="invalid_url">Adres url jest nieprawidłowy</string>
     <string name="text_copied">Skopiowano do schowka</string>
     <string name="entry">Wpis</string>
