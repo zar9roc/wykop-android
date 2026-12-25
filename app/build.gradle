@@ -245,6 +245,7 @@ dependencies {
 
     implementation(libs.glide.core)
     implementation(libs.glide.okhttp)
+    implementation(libs.androidsvg.core)
     ksp(libs.glide.ksp)  // Migrated from kapt to KSP
 
     testImplementation(libs.junit.api)

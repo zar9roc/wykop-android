@@ -114,6 +114,7 @@ glide-core = { module = "com.github.bumptech.glide:glide", version.ref = "mavenc
 glide-okhttp = { module = "com.github.bumptech.glide:okhttp3-integration", version.ref = "mavencentral-glide" }
 glide-compiler = { module = "com.github.bumptech.glide:compiler", version.ref = "mavencentral-glide" }
 glide-ksp = { module = "com.github.bumptech.glide:ksp", version.ref = "mavencentral-glide" }
+androidsvg-core = "com.caverock:androidsvg-aar:1.4"
 
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "mavencentral-coroutines" }
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "mavencentral-coroutines" }

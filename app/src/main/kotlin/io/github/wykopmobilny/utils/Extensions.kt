@@ -123,6 +123,25 @@ fun ImageView.loadImage(
     request.into(this)
 }
 
+fun ImageView.loadSvgIcon(
+    url: String,
+    @androidx.annotation.ColorInt tint: Int? = null,
+) {
+    if (url.isBlank()) return
+    val paint =
+        tint?.let {
+            android.graphics.Paint().apply {
+                colorFilter = android.graphics.PorterDuffColorFilter(it, android.graphics.PorterDuff.Mode.SRC_IN)
+            }
+        }
+    setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, paint)
+    Glide
+        .with(context)
+        .`as`(android.graphics.drawable.PictureDrawable::class.java)
+        .load(url)
+        .into(this)
+}
+
 /**
  * Ładuje obrazek w formie miniatury (w220h142) dla widoków głównych
  * (Strona Główna, Wykopalisko, Hity).

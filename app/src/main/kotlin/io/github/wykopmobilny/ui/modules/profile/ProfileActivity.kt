@@ -31,8 +31,10 @@ import io.github.wykopmobilny.ui.modules.NewNavigator
 import io.github.wykopmobilny.utils.api.colorNameToGroupId
 import io.github.wykopmobilny.utils.api.getGenderStripResource
 import io.github.wykopmobilny.utils.api.getGroupColor
-import io.github.wykopmobilny.utils.nickColorInt
 import io.github.wykopmobilny.utils.loadImage
+import io.github.wykopmobilny.utils.loadSvgIcon
+import io.github.wykopmobilny.utils.nickColorInt
+import io.github.wykopmobilny.utils.themedHexColorInt
 import io.github.wykopmobilny.utils.toPrettyDate
 import io.github.wykopmobilny.utils.usermanager.UserManagerApi
 import io.github.wykopmobilny.utils.usermanager.isUserAuthorized
@@ -273,12 +275,13 @@ class ProfileActivity :
                     item.description.text = badge.description.orEmpty()
                     item.date.text = badge.achievedAt.orEmpty().toPrettyDate()
                     item.badgeTitle.text = badge.label.orEmpty()
-                    item.badgeImg.loadImage(
-                        badge.media
-                            ?.icon
-                            ?.url
-                            .orEmpty(),
-                    )
+                    val icon = badge.media?.icon
+                    val iconUrl = icon?.url.orEmpty()
+                    if (icon?.mimeType == "image/svg+xml" || iconUrl.endsWith(".svg")) {
+                        item.badgeImg.loadSvgIcon(iconUrl, tint = themedHexColorInt(badge.color?.hex, badge.color?.hexDark))
+                    } else {
+                        item.badgeImg.loadImage(iconUrl)
+                    }
                     badgesDialogView.badgesList.addView(item.root)
                 }
             }
