@@ -106,11 +106,7 @@ internal fun TopLinkCommentLayoutBinding.bindParentCommentV3(
 ) {
     root.setOnClick(data.clickAction)
     root.setOnLongClick(parent.toggleExpansionStateAction)
-    if (data.showsOption) {
-        root.setBackgroundColor(
-            root.context.readColorAttr(AppcompatR.attr.colorControlHighlight).defaultColor,
-        )
-    } else if (data.badge == ColorConst.CommentLinked) {
+    if (data.badge == ColorConst.CommentLinked) {
         root.setBackgroundColor(root.context.getColor(R.color.linkedCommentBackground))
     } else {
         root.background = null
@@ -207,11 +203,7 @@ internal fun LinkCommentLayoutBinding.bindReplyCommentV3(
     onQuote: (() -> Unit)?,
 ) {
     root.setOnClick(comment.clickAction)
-    if (comment.showsOption) {
-        root.setBackgroundColor(
-            root.context.readColorAttr(AppcompatR.attr.colorControlHighlight).defaultColor,
-        )
-    } else if (comment.badge == ColorConst.CommentLinked) {
+    if (comment.badge == ColorConst.CommentLinked) {
         root.setBackgroundColor(root.context.getColor(R.color.linkedCommentBackground))
     } else {
         root.background = null
