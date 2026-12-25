@@ -26,6 +26,10 @@ class AddEntryActivity :
             putExtra(EXTRA_BODY, textBody)
             putExtra(EXTRA_RECEIVER, receiver)
         }
+
+        private const val STATE_SURVEY_ID = "STATE_SURVEY_ID"
+        private const val STATE_SURVEY_QUESTION = "STATE_SURVEY_QUESTION"
+        private const val STATE_SURVEY_ANSWERS = "STATE_SURVEY_ANSWERS"
     }
 
     @Inject
@@ -105,6 +109,21 @@ class AddEntryActivity :
                 }
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_SURVEY_ID, presenter.pendingSurveyId)
+        outState.putString(STATE_SURVEY_QUESTION, surveyQuestion)
+        outState.putStringArrayList(STATE_SURVEY_ANSWERS, ArrayList(surveyAnswers))
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        val surveyId = savedInstanceState.getString(STATE_SURVEY_ID) ?: return
+        val question = savedInstanceState.getString(STATE_SURVEY_QUESTION) ?: return
+        presenter.pendingSurveyId = surveyId
+        onSurveyCreated(question, savedInstanceState.getStringArrayList(STATE_SURVEY_ANSWERS).orEmpty())
     }
 
     override fun onDestroy() {

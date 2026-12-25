@@ -8,6 +8,7 @@ import android.view.MenuItem
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.Toolbar
+import androidx.core.os.BundleCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import dagger.android.support.AndroidSupportInjection
@@ -131,6 +132,7 @@ internal class LinkDetailsFragment : Fragment(R.layout.activity_link_details) {
         toolbar.bindBackButton(activity = activity)
         setupSortMenu(toolbar)
         val adapter = setupCommentInput(binding)
+        savedInstanceState?.let(::restoreComposerState)
         adapter.stateRestorationPolicy = StateRestorationPolicy.PREVENT_WHEN_EMPTY
         binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
         // Separatory watkow (komentarz glowny + odpowiedzi) - ten sam dekorator co
@@ -346,6 +348,27 @@ internal class LinkDetailsFragment : Fragment(R.layout.activity_link_details) {
         )
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putParcelable(STATE_CAMERA_URI, cameraPhotoUri)
+        replyThread?.let { thread ->
+            outState.putLong(STATE_REPLY_THREAD_ID, thread.parentId)
+            outState.putString(STATE_REPLY_THREAD_AUTHOR, thread.parentAuthor)
+        }
+    }
+
+    private fun restoreComposerState(state: Bundle) {
+        cameraPhotoUri = BundleCompat.getParcelable(state, STATE_CAMERA_URI, Uri::class.java)
+        if (state.containsKey(STATE_REPLY_THREAD_ID) && userManagerApi.isUserAuthorized()) {
+            setReplyThread(
+                LinkCommentThread(
+                    parentId = state.getLong(STATE_REPLY_THREAD_ID),
+                    parentAuthor = state.getString(STATE_REPLY_THREAD_AUTHOR).orEmpty(),
+                ),
+            )
+        }
+    }
+
     /** Wolane przez LinkDetailsActivityV2 po powrocie z edycji komentarza - ta sama akcja co swipe-refresh. */
     fun onCommentEdited() {
         commentsRefreshAction?.invoke()
@@ -491,6 +514,9 @@ internal class LinkDetailsFragment : Fragment(R.layout.activity_link_details) {
 
     companion object {
         private const val SORT_MENU_ID = 9999
+        private const val STATE_CAMERA_URI = "STATE_CAMERA_URI"
+        private const val STATE_REPLY_THREAD_ID = "STATE_REPLY_THREAD_ID"
+        private const val STATE_REPLY_THREAD_AUTHOR = "STATE_REPLY_THREAD_AUTHOR"
         // Ile pozycji przed końcem listy zacząć dociągać kolejną stronę wątków.
         private const val LOAD_MORE_THRESHOLD = 3
         // Komentarze + odpowiedzi laduja sie w wielu requestach, a API potrafi

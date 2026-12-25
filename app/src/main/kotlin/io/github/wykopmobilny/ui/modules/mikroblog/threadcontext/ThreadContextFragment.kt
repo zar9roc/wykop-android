@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.Toolbar
+import androidx.core.os.BundleCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -107,6 +108,8 @@ internal class ThreadContextFragment :
      * "Odpowiedz"/"Cytuj" pod konkretnym potomkiem - ten potomek.
      */
     private var replyTargetCommentId: Long = 0
+    private var replyTargetAuthor: String? = null
+    private var restoredReplyTarget: Pair<Long, String?>? = null
 
     /** Komentarz aktualnie podswietlony na liscie (docelowy albo swiezo wyslana odpowiedz). */
     private var highlightedCommentId: Long = 0
@@ -137,6 +140,14 @@ internal class ThreadContextFragment :
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
+        savedInstanceState?.let { state ->
+            cameraPhotoUri = BundleCompat.getParcelable(state, STATE_CAMERA_URI, Uri::class.java)
+            restoredReplyTarget =
+                state
+                    .getLong(STATE_REPLY_TARGET_ID)
+                    .takeIf { it > 0 }
+                    ?.let { it to state.getString(STATE_REPLY_TARGET_AUTHOR) }
+        }
         val binding = FragmentThreadContextBinding.bind(view).also { this.binding = it }
 
         (binding.toolbar.root as Toolbar).apply {
@@ -190,6 +201,14 @@ internal class ThreadContextFragment :
         binding.inputToolbar.hide()
 
         loadContext()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putParcelable(STATE_CAMERA_URI, cameraPhotoUri)
+        val pending = restoredReplyTarget
+        outState.putLong(STATE_REPLY_TARGET_ID, pending?.first ?: replyTargetCommentId)
+        outState.putString(STATE_REPLY_TARGET_AUTHOR, if (pending != null) pending.second else replyTargetAuthor)
     }
 
     override fun onDestroyView() {
@@ -426,12 +445,21 @@ internal class ThreadContextFragment :
         }
         binding.inputToolbar.setDefaultAddressant(target.author.nick)
         binding.inputToolbar.show()
-        resetReplyTarget()
+        val restored = restoredReplyTarget
+        restoredReplyTarget = null
+        if (restored == null) {
+            resetReplyTarget()
+        } else {
+            replyTargetCommentId = restored.first
+            replyTargetAuthor = restored.second
+            binding.inputToolbar.setReplyContext(author = restored.second, onClear = ::resetReplyTarget)
+        }
     }
 
     /** Cel odpowiedzi wraca na komentarz docelowy - pasek kontekstu znika. */
     private fun resetReplyTarget() {
         replyTargetCommentId = commentId
+        replyTargetAuthor = null
         binding?.inputToolbar?.setReplyContext(author = null)
     }
 
@@ -440,8 +468,10 @@ internal class ThreadContextFragment :
         replyTargetCommentId = comment.id
         val target = threadContext?.targetComment
         if (comment.id == target?.id) {
+            replyTargetAuthor = null
             binding?.inputToolbar?.setReplyContext(author = null)
         } else {
+            replyTargetAuthor = comment.author.nick
             binding?.inputToolbar?.setReplyContext(author = comment.author.nick, onClear = ::resetReplyTarget)
         }
     }
@@ -613,6 +643,9 @@ internal class ThreadContextFragment :
     companion object {
         /** Ile pozycji przed koncem listy zaczac dociagac kolejna galaz. */
         private const val LOAD_MORE_THRESHOLD = 3
+        private const val STATE_CAMERA_URI = "STATE_CAMERA_URI"
+        private const val STATE_REPLY_TARGET_ID = "STATE_REPLY_TARGET_ID"
+        private const val STATE_REPLY_TARGET_AUTHOR = "STATE_REPLY_TARGET_AUTHOR"
 
         /**
          * Gorny limit stron dociaganych "same z siebie" w pogoni za swiezo wyslana

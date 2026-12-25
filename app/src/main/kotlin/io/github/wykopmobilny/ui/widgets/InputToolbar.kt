@@ -2,6 +2,7 @@ package io.github.wykopmobilny.ui.widgets
 
 import android.content.Context
 import android.net.Uri
+import android.os.Bundle
 import android.os.Parcel
 import android.os.Parcelable
 import android.util.AttributeSet
@@ -310,6 +311,7 @@ class InputToolbar(
         val savedState = state as? SavedState
         savedState?.let {
             textBody = savedState.text
+            savedState.attachments?.let(binding.markdownToolbar::restoreAttachments)
             if (savedState.isOpened) {
                 showMarkdownToolbar()
             } else {
@@ -321,7 +323,7 @@ class InputToolbar(
 
     override fun onSaveInstanceState(): Parcelable {
         val superState = super.onSaveInstanceState()
-        return SavedState(superState!!, showToolbar, textBody)
+        return SavedState(superState!!, showToolbar, textBody, binding.markdownToolbar.saveAttachments())
     }
 
     override fun dispatchSaveInstanceState(container: SparseArray<Parcelable>?) {
@@ -335,15 +337,18 @@ class InputToolbar(
     class SavedState : BaseSavedState {
         val isOpened: Boolean
         val text: String
+        val attachments: Bundle?
 
-        constructor(superState: Parcelable, opened: Boolean, body: String) : super(superState) {
+        constructor(superState: Parcelable, opened: Boolean, body: String, attachmentsState: Bundle?) : super(superState) {
             isOpened = opened
             text = body
+            attachments = attachmentsState
         }
 
         constructor(`in`: Parcel) : super(`in`) {
             isOpened = `in`.readInt() == 1
             text = `in`.readString()!!
+            attachments = `in`.readBundle(SavedState::class.java.classLoader)
         }
 
         override fun writeToParcel(
@@ -353,6 +358,7 @@ class InputToolbar(
             super.writeToParcel(destination, flags)
             destination.writeInt(if (isOpened) 1 else 0)
             destination.writeString(text)
+            destination.writeBundle(attachments)
         }
 
         override fun describeContents(): Int = 0

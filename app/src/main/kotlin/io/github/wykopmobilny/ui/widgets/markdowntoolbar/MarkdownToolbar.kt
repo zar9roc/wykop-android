@@ -1,7 +1,12 @@
 package io.github.wykopmobilny.ui.widgets.markdowntoolbar
 
+import android.content.ContentResolver
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Bundle
+import android.os.Process
 import android.util.AttributeSet
 import android.view.View
 import android.widget.LinearLayout
@@ -14,6 +19,8 @@ import io.github.wykopmobilny.api.WykopImageFile
 import io.github.wykopmobilny.api.looksLikeDirectImageUrl
 import io.github.wykopmobilny.databinding.ImagechooserBottomsheetBinding
 import io.github.wykopmobilny.databinding.MarkdownToolbarBinding
+import io.github.wykopmobilny.kotlin.DraftPhoto
+import io.github.wykopmobilny.kotlin.DraftPhotoCodec
 import io.github.wykopmobilny.ui.dialogs.FormatDialogCallback
 import io.github.wykopmobilny.ui.dialogs.editTextFormatDialog
 import io.github.wykopmobilny.ui.widgets.FloatingImageView
@@ -126,6 +133,42 @@ class MarkdownToolbar(
             }
         }
 
+    fun saveAttachments(): Bundle =
+        Bundle().apply {
+            val photos =
+                floatingImageView?.photos.orEmpty().map { photo ->
+                    when (photo) {
+                        is FloatingImageView.Photo.Local -> DraftPhoto(isLocal = true, value = photo.uri.toString())
+                        is FloatingImageView.Photo.Remote -> DraftPhoto(isLocal = false, value = photo.url)
+                    }
+                }
+            putStringArrayList(STATE_PHOTOS, DraftPhotoCodec.encode(photos))
+            putString(STATE_EMBED, floatingImageView?.embedUrl)
+            putBoolean(STATE_ADULT, containsAdultContent)
+        }
+
+    fun restoreAttachments(state: Bundle) {
+        containsAdultContent = state.getBoolean(STATE_ADULT)
+        val photos =
+            DraftPhotoCodec.decode(state.getStringArrayList(STATE_PHOTOS), maxPhotos).mapNotNull { photo ->
+                if (photo.isLocal) {
+                    Uri.parse(photo.value).takeIf(::isReadable)?.let(FloatingImageView.Photo::Local)
+                } else {
+                    FloatingImageView.Photo.Remote(photo.value)
+                }
+            }
+        floatingImageView?.restoreAttachments(photos, state.getString(STATE_EMBED))
+    }
+
+    private fun isReadable(uri: Uri): Boolean =
+        uri.scheme != ContentResolver.SCHEME_CONTENT ||
+            context.checkUriPermission(
+                uri,
+                Process.myPid(),
+                Process.myUid(),
+                Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            ) == PackageManager.PERMISSION_GRANTED
+
     fun hasUserEditedContent(): Boolean =
         (
             hasPhotos ||
@@ -203,5 +246,11 @@ class MarkdownToolbar(
         } else {
             floatingImageView?.loadEmbedUrl(trimmed)
         }
+    }
+
+    private companion object {
+        const val STATE_PHOTOS = "photos"
+        const val STATE_EMBED = "embed"
+        const val STATE_ADULT = "adult"
     }
 }

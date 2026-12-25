@@ -11,6 +11,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
+import androidx.core.os.BundleCompat
 import androidx.core.view.isVisible
 import io.github.wykopmobilny.R
 import io.github.wykopmobilny.api.suggest.SuggestApi
@@ -41,6 +42,8 @@ abstract class BaseInputActivity<T : BaseInputPresenter> :
         const val EDIT_LINK_COMMENT = 109
         const val USER_ACTION_INSERT_PHOTO = 142
         const val USER_ACTION_INSERT_PHOTO_CAMERA = 143
+        private const val STATE_CAMERA_URI = "STATE_CAMERA_URI"
+        private const val STATE_ATTACHMENTS = "STATE_ATTACHMENTS"
     }
 
     abstract var suggestionApi: SuggestApi
@@ -52,7 +55,7 @@ abstract class BaseInputActivity<T : BaseInputPresenter> :
     private val usersSuggestionAdapter by lazy { UsersSuggestionsAdapter(this, suggestionApi) }
     private val hashTagsSuggestionAdapter by lazy { HashTagsSuggestionsAdapter(this, suggestionApi) }
 
-    lateinit var contentUri: Uri
+    private var contentUri: Uri? = null
 
     override var textBody: String
         get() =
@@ -155,6 +158,18 @@ abstract class BaseInputActivity<T : BaseInputPresenter> :
         end: Int,
     ) = binding.body.setSelection(start, end)
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putParcelable(STATE_CAMERA_URI, contentUri)
+        outState.putBundle(STATE_ATTACHMENTS, binding.markupToolbar.saveAttachments())
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        contentUri = BundleCompat.getParcelable(savedInstanceState, STATE_CAMERA_URI, Uri::class.java)
+        savedInstanceState.getBundle(STATE_ATTACHMENTS)?.let(binding.markupToolbar::restoreAttachments)
+    }
+
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_add_comment, menu)
         return true
@@ -196,7 +211,7 @@ abstract class BaseInputActivity<T : BaseInputPresenter> :
                 }
 
                 USER_ACTION_INSERT_PHOTO_CAMERA -> {
-                    binding.markupToolbar.addPhoto(contentUri)
+                    contentUri?.let(binding.markupToolbar::addPhoto)
                 }
             }
         }

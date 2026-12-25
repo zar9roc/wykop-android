@@ -107,6 +107,16 @@ class FloatingImageView(
         render()
     }
 
+    fun restoreAttachments(
+        photos: List<Photo>,
+        embed: String?,
+    ) {
+        mutablePhotos.clear()
+        mutablePhotos += photos.take(maxPhotos.coerceAtLeast(1))
+        embedUrl = embed
+        render()
+    }
+
     private fun render() {
         val row = binding.attachmentRow
         row.removeAllViews()

@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.Toolbar
+import androidx.core.os.BundleCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -177,6 +178,7 @@ internal class EntryDetailsFragment :
         savedInstanceState: Bundle?,
     ) {
         super.onViewCreated(view, savedInstanceState)
+        savedInstanceState?.let { cameraPhotoUri = BundleCompat.getParcelable(it, STATE_CAMERA_URI, Uri::class.java) }
         val viewModel by viewModels<InjectableViewModel<EntryDetailsComponent>> {
             viewModelWrapperFactoryKeyed<EntryDetailsKey, EntryDetailsComponent>(key = key)
         }
@@ -266,6 +268,11 @@ internal class EntryDetailsFragment :
                 launch { shared.map { it.swipeRefresh }.collectSwipeRefresh(binding.swiperefresh) }
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putParcelable(STATE_CAMERA_URI, cameraPhotoUri)
     }
 
     override fun onDestroyView() {
@@ -670,6 +677,7 @@ internal class EntryDetailsFragment :
 
     companion object {
         private const val LOAD_MORE_THRESHOLD = 3
+        private const val STATE_CAMERA_URI = "STATE_CAMERA_URI"
         private const val LOAD_OLDER_THRESHOLD = 2
 
         fun newInstance(

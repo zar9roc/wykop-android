@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.provider.MediaStore
 import android.view.MenuItem
 import androidx.activity.addCallback
+import androidx.core.os.BundleCompat
 import androidx.core.view.isVisible
 import io.github.wykopmobilny.R
 import io.github.wykopmobilny.api.PhotoSource
@@ -37,6 +38,7 @@ class ConversationActivity :
     companion object {
         private const val EXTRA_USER = "USER"
         private const val DATA_FRAGMENT_TAG = "CONVERSATION_TAG"
+        private const val STATE_CAMERA_URI = "STATE_CAMERA_URI"
 
         fun createIntent(
             context: Context,
@@ -64,11 +66,12 @@ class ConversationActivity :
     var receiver: Author? = null
     private var keyboardVisible = false
 
-    lateinit var contentUri: Uri
+    private var contentUri: Uri? = null
     lateinit var conversationDataFragment: DataFragment<FullConversation>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        contentUri = savedInstanceState?.let { BundleCompat.getParcelable(it, STATE_CAMERA_URI, Uri::class.java) }
 
         // Gest/przycisk wstecz przechwytujemy do potwierdzenia TYLKO gdy jest wpisany
         // tekst ORAZ klawiatura jest zwinięta - przy widocznej klawiaturze wstecz ma
@@ -212,6 +215,7 @@ class ConversationActivity :
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putParcelable(STATE_CAMERA_URI, contentUri)
         receiver?.let {
             conversationDataFragment.data = FullConversation(conversationAdapter.messages.reversed(), it)
         }
@@ -250,7 +254,7 @@ class ConversationActivity :
         if (resultCode == Activity.RESULT_OK) {
             when (requestCode) {
                 BaseInputActivity.USER_ACTION_INSERT_PHOTO -> data?.data?.let(binding.inputToolbar::addPhoto)
-                BaseInputActivity.USER_ACTION_INSERT_PHOTO_CAMERA -> binding.inputToolbar.addPhoto(contentUri)
+                BaseInputActivity.USER_ACTION_INSERT_PHOTO_CAMERA -> contentUri?.let(binding.inputToolbar::addPhoto)
             }
         }
     }
