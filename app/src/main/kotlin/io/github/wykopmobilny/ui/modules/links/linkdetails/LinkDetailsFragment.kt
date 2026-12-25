@@ -378,6 +378,7 @@ internal class LinkDetailsFragment : Fragment(R.layout.activity_link_details) {
      */
     private fun setReplyThread(thread: LinkCommentThread?) {
         replyThread = thread
+        thread?.let { commentsPager?.expandThread(it.parentId) }
         // Autor watku moze byc nieznany (wejscie z listy bez wiersza rodzica) - wtedy
         // odpowiedz i tak trafia do watku, tylko bez paska "w watku @nick".
         inputToolbar?.setReplyContext(thread?.parentAuthor?.takeIf { it.isNotBlank() }) { setReplyThread(null) }
@@ -395,6 +396,7 @@ internal class LinkDetailsFragment : Fragment(R.layout.activity_link_details) {
             runCatching { request().subscribeOn(io.reactivex.schedulers.Schedulers.io()).await() }
                 .onSuccess { posted ->
                     commentsPager?.onCommentPosted(linkId, posted.response, replyThread?.parentId)
+                    replyThread?.let { commentsPager?.expandThread(it.parentId) }
                     toolbar.resetState()
                     setReplyThread(null)
                     // Odswiezenie listy przez akcje domeny (ta sama co swipe-refresh).

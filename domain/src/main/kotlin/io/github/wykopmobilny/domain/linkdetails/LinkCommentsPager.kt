@@ -40,11 +40,12 @@ import javax.inject.Inject
 @LinkDetailsScope
 class LinkCommentsPager
     @Inject
-    constructor(
+    internal constructor(
         private val key: LinkDetailsKey,
         private val retrofitApi: LinksV3RetrofitApi,
         private val cache: AppCache,
         private val appScopes: AppScopes,
+        private val viewStateStorage: LinkDetailsViewStateStorage,
     ) {
         @Volatile
         private var nextPage: Int? = null
@@ -55,6 +56,10 @@ class LinkCommentsPager
 
         /** Zmienia sie po kazdym pobraniu pierwszej strony (otwarcie / swipe-refresh / nowy komentarz). */
         val refreshes: StateFlow<Long> = refreshCounter.asStateFlow()
+
+        fun expandThread(parentId: Long) {
+            viewStateStorage.expandThread(parentId)
+        }
 
         suspend fun fetchFirstPage(linkId: Long): WykopApiResponseV3<List<LinkCommentResponseV3>> {
             val currentGeneration = generation.incrementAndGet()

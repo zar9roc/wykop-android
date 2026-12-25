@@ -16,6 +16,10 @@ internal class LinkDetailsViewStateStorage
         fun update(updater: (LinkDetailsViewState) -> LinkDetailsViewState) {
             state.update(updater)
         }
+
+        fun expandThread(parentId: Long) {
+            state.update { it.copy(collapsedIds = it.collapsedIds - parentId) }
+        }
     }
 
 data class LinkDetailsViewState(
