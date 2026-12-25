@@ -6,6 +6,8 @@ import io.github.wykopmobilny.ui.modules.tag.entries.TagEntriesFragment
 import io.github.wykopmobilny.ui.modules.tag.entries.TagEntriesModule
 import io.github.wykopmobilny.ui.modules.tag.links.TagLinksFragment
 import io.github.wykopmobilny.ui.modules.tag.links.TagLinksFragmentModule
+import io.github.wykopmobilny.ui.modules.tag.stream.TagStreamFragment
+import io.github.wykopmobilny.ui.modules.tag.stream.TagStreamModule
 
 @Module
 abstract class TagActivityFragmentProvider {
@@ -14,4 +16,7 @@ abstract class TagActivityFragmentProvider {
 
     @ContributesAndroidInjector(modules = [TagLinksFragmentModule::class])
     abstract fun provideLinksFragment(): TagLinksFragment
+
+    @ContributesAndroidInjector(modules = [TagStreamModule::class])
+    abstract fun provideStreamFragment(): TagStreamFragment
 }

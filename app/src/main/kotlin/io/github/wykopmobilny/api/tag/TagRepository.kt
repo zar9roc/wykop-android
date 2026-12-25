@@ -15,8 +15,10 @@ import io.github.wykopmobilny.api.responses.v3.tags.TagDetailsResponseV3
 import io.github.wykopmobilny.data.storage.api.AppStorage
 import io.github.wykopmobilny.models.dataclass.TagEntries
 import io.github.wykopmobilny.models.dataclass.TagLinks
+import io.github.wykopmobilny.models.dataclass.TagStream
 import io.github.wykopmobilny.models.mapper.apiv3.filterEntryV3
 import io.github.wykopmobilny.models.mapper.apiv3.filterLinkV3
+import io.github.wykopmobilny.models.mapper.apiv3.toEntryLink
 import io.github.wykopmobilny.utils.usermanager.UserManagerApi
 import io.reactivex.Single
 import kotlinx.coroutines.rx2.rxSingle
@@ -41,7 +43,8 @@ class TagRepository
             sort: String?,
             year: Int?,
             month: Int?,
-        ) = rxSingle { tagsApiV3.getTagEntries(tag, page, sort, year, month) }
+            multimedia: Boolean,
+        ) = rxSingle { tagsApiV3.getTagEntries(tag, page, sort, year, month, multimedia.takeIf { it }) }
             .retryWhen(userTokenRefresher)
             .map { response ->
                 TagEntries(
@@ -56,11 +59,29 @@ class TagRepository
             sort: String?,
             year: Int?,
             month: Int?,
-        ) = rxSingle { tagsApiV3.getTagLinks(tag, page, sort, year, month) }
+            multimedia: Boolean,
+        ) = rxSingle { tagsApiV3.getTagLinks(tag, page, sort, year, month, multimedia.takeIf { it }) }
             .retryWhen(userTokenRefresher)
             .map { response ->
                 TagLinks(
                     entries = response.data.orEmpty().map { it.filterLinkV3(owmContentFilter) },
+                    nextPage = response.pagination?.next,
+                )
+            }
+
+        override fun getTagStream(
+            tag: String,
+            type: String,
+            page: String?,
+            sort: String?,
+            year: Int?,
+            month: Int?,
+            multimedia: Boolean,
+        ) = rxSingle { tagsApiV3.getTagStream(tag, type, page, sort, year, month, multimedia.takeIf { it }) }
+            .retryWhen(userTokenRefresher)
+            .map { response ->
+                TagStream(
+                    items = response.data.orEmpty().map { it.toEntryLink(owmContentFilter) },
                     nextPage = response.pagination?.next,
                 )
             }

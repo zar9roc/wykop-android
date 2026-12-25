@@ -48,6 +48,42 @@
             app:tabMode="scrollable"
             />
 
+        <LinearLayout
+            android:id="@+id/archiveStrip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/padding_dp_huge"
+            android:visibility="gone"
+            >
+
+            <TextView
+                android:id="@+id/archiveStripText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textSize="?attr/textSizeNormal"
+                />
+
+            <ImageView
+                android:id="@+id/archiveStripReset"
+                android:layout_width="40dp"
+                android:layout_height="32dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/tag_empty_show_all_dates"
+                android:paddingStart="10dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="6dp"
+                android:src="@drawable/ic_close"
+                app:tint="?android:attr/textColorPrimary"
+                />
+
+        </LinearLayout>
+
         <View
             android:layout_width="match_parent"
             android:layout_height="@dimen/separator_normal"

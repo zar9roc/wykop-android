@@ -5,6 +5,7 @@ import io.github.wykopmobilny.api.responses.ObservedTagResponse
 import io.github.wykopmobilny.api.responses.TagMetaResponse
 import io.github.wykopmobilny.models.dataclass.TagEntries
 import io.github.wykopmobilny.models.dataclass.TagLinks
+import io.github.wykopmobilny.models.dataclass.TagStream
 import io.reactivex.Single
 
 interface TagApi {
@@ -14,6 +15,7 @@ interface TagApi {
         sort: String?,
         year: Int?,
         month: Int?,
+        multimedia: Boolean,
     ): Single<TagEntries>
 
     fun getTagLinks(
@@ -22,7 +24,18 @@ interface TagApi {
         sort: String?,
         year: Int?,
         month: Int?,
+        multimedia: Boolean,
     ): Single<TagLinks>
+
+    fun getTagStream(
+        tag: String,
+        type: String,
+        page: String?,
+        sort: String?,
+        year: Int?,
+        month: Int?,
+        multimedia: Boolean,
+    ): Single<TagStream>
 
     fun getTagDetails(tag: String): Single<TagMetaResponse>
 

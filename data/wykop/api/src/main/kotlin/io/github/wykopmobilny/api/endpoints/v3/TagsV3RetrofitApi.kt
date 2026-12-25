@@ -3,6 +3,7 @@ package io.github.wykopmobilny.api.endpoints.v3
 import io.github.wykopmobilny.api.responses.v3.common.WykopApiResponseV3
 import io.github.wykopmobilny.api.responses.v3.entries.EntryResponseV3
 import io.github.wykopmobilny.api.responses.v3.links.LinkResponseV3
+import io.github.wykopmobilny.api.responses.v3.observed.ObservedItemV3
 import io.github.wykopmobilny.api.responses.v3.tags.TagDetailsResponseV3
 import io.github.wykopmobilny.api.requests.v3.common.WykopApiRequestV3
 import io.github.wykopmobilny.api.requests.v3.blacklist.BlacklistTagRequestV3
@@ -22,6 +23,7 @@ interface TagsV3RetrofitApi {
         @Query("sort") sort: String? = null,
         @Query("year") year: Int? = null,
         @Query("month") month: Int? = null,
+        @Query("multimedia") multimedia: Boolean? = null,
         @Query("type") type: String = "entry",
     ): WykopApiResponseV3<List<EntryResponseV3>>
 
@@ -32,8 +34,20 @@ interface TagsV3RetrofitApi {
         @Query("sort") sort: String? = null,
         @Query("year") year: Int? = null,
         @Query("month") month: Int? = null,
+        @Query("multimedia") multimedia: Boolean? = null,
         @Query("type") type: String = "link",
     ): WykopApiResponseV3<List<LinkResponseV3>>
+
+    @GET("v3/tags/{tagName}/stream")
+    suspend fun getTagStream(
+        @Path("tagName") tagName: String,
+        @Query("type") type: String,
+        @Query("page") page: String? = null,
+        @Query("sort") sort: String? = null,
+        @Query("year") year: Int? = null,
+        @Query("month") month: Int? = null,
+        @Query("multimedia") multimedia: Boolean? = null,
+    ): WykopApiResponseV3<List<ObservedItemV3>>
 
     @GET("v3/tags/{tagName}")
     suspend fun getTagDetails(

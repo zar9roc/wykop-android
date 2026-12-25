@@ -23,6 +23,7 @@ class TagEntriesPresenter(
     var sort: String? = null
     var year: Int? = null
     var month: Int? = null
+    var multimedia = false
 
     fun loadData(shouldRefresh: Boolean) {
         if (shouldRefresh) {
@@ -30,7 +31,7 @@ class TagEntriesPresenter(
             pageNumber = 1
         }
         tagApi
-            .getTagEntries(tag, page, sort, year, month)
+            .getTagEntries(tag, page, sort, year, month, multimedia)
             .subscribeOn(schedulers.backgroundThread())
             .observeOn(schedulers.mainThread())
             .subscribe(
@@ -39,6 +40,7 @@ class TagEntriesPresenter(
                         page = it.nextPage ?: (++pageNumber).toString()
                         view?.addItems(it.entries, shouldRefresh)
                     } else {
+                        if (shouldRefresh) view?.addItems(emptyList(), true)
                         view?.disableLoading()
                     }
                 },

@@ -5,10 +5,10 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
-import androidx.core.view.MenuCompat
 import androidx.core.view.isVisible
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.viewpager.widget.ViewPager
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.github.aakira.napier.Napier
 import io.github.wykopmobilny.R
 import io.github.wykopmobilny.api.responses.ObserveStateResponse
@@ -17,13 +17,14 @@ import io.github.wykopmobilny.base.BaseActivity
 import io.github.wykopmobilny.data.storage.api.AppStorage
 import io.github.wykopmobilny.data.storage.api.PreferenceEntity
 import io.github.wykopmobilny.databinding.ActivityTagBinding
+import io.github.wykopmobilny.databinding.SearchEmptyViewBinding
+import io.github.wykopmobilny.databinding.TagFilterBottomsheetBinding
 import io.github.wykopmobilny.ui.dialogs.MonthYearPickerDialog
 import io.github.wykopmobilny.ui.modules.NavigatorApi
 import io.github.wykopmobilny.utils.loadImage
 import io.github.wykopmobilny.utils.usermanager.UserManagerApi
 import io.github.wykopmobilny.utils.usermanager.isUserAuthorized
 import io.github.wykopmobilny.utils.viewBinding
-import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 import io.github.wykopmobilny.ui.base.android.R as BaseR
 
@@ -38,8 +39,31 @@ class TagActivity :
         const val SORT_NEWEST = "all"
         const val SORT_BEST = "best"
 
-        // Zapamietana ostatnio otwarta zakladka (0 = Znaleziska, 1 = Wpisy).
-        private const val PREF_LAST_TAB = "tag.last_tab"
+        const val TYPE_ALL = "all"
+        const val TYPE_ENTRY = "entry"
+        const val TYPE_LINK = "link"
+        const val TYPE_AUTHOR = "author"
+
+        private const val PREF_TYPE = "tag.filter.type"
+        private const val PREF_SORT = "tag.filter.sort"
+        private const val PREF_MULTIMEDIA = "tag.filter.multimedia"
+        private const val PREF_ARCHIVE_PREFIX = "tag.archive."
+
+        private val MONTH_NAMES =
+            listOf(
+                R.string.january,
+                R.string.february,
+                R.string.march,
+                R.string.april,
+                R.string.may,
+                R.string.june,
+                R.string.july,
+                R.string.august,
+                R.string.september,
+                R.string.october,
+                R.string.novermber,
+                R.string.december,
+            )
 
         fun createIntent(
             context: Context,
@@ -68,15 +92,20 @@ class TagActivity :
     override val enableSwipeBackLayout: Boolean = true
     private var tagMeta: TagMetaResponse? = null
 
-    // Wspolny filtr dla obu zakladek (Znaleziska/Wpisy). Menu nalezy do aktywnosci,
-    // wiec to ona trzyma stan i rozsyla go do zakladek.
     var tagSort: String = SORT_NEWEST
         private set
     var tagArchiveYear: Int? = null
         private set
     var tagArchiveMonth: Int? = null
         private set
+    var tagMultimedia: Boolean = false
+        private set
     private val isArchival get() = tagArchiveYear != null
+    private var savedType = TYPE_ALL
+    private var restoringTab = false
+    private var tabChangedByUser = false
+    private lateinit var tagName: String
+    private lateinit var pagerAdapter: TagPagerAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -96,6 +125,8 @@ class TagActivity :
                 Napier.e(message = "Couldn't launch TagActivity ${savedInstanceState == null}")
             }
         presenter.tag = tagString
+        tagName = tagString
+        restoreFilters()
         binding.fab.setOnClickListener {
             navigator.openAddEntryActivity(this, null, "#$tagString")
         }
@@ -106,33 +137,158 @@ class TagActivity :
             title = "\n#$tagString"
         }
 
-        val adapter = TagPagerAdapter(tagString, resources, supportFragmentManager)
-        binding.pager.adapter = adapter
+        pagerAdapter = TagPagerAdapter(tagString, resources, supportFragmentManager)
+        binding.pager.adapter = pagerAdapter
         tagMeta?.let {
             setMeta(tagMeta!!)
         }
         binding.tabLayout.setupWithViewPager(binding.pager)
-        restoreLastTab()
-        presenter.loadTagDetails()
-    }
-
-    // Przywraca ostatnio otwarta zakladke i zapisuje kazda zmiane, by przy kolejnym
-    // wejsciu w tag od razu pokazac Znaleziska/Wpisy zgodnie z ostatnim wyborem.
-    private fun restoreLastTab() {
-        val savedTab = runBlocking {
-            appStorage.preferencesQueries.getPreference(PREF_LAST_TAB).executeAsOneOrNull()
-        }?.toIntOrNull()?.coerceIn(0, 1) ?: 0
-        binding.pager.setCurrentItem(savedTab, false)
-        // Listener dodany po ustawieniu pozycji - programowe setCurrentItem go nie odpali.
+        selectSavedTab()
         binding.pager.addOnPageChangeListener(
             object : ViewPager.SimpleOnPageChangeListener() {
                 override fun onPageSelected(position: Int) {
-                    appStorage.preferencesQueries.insertOrReplace(
-                        preferenceEntity = PreferenceEntity(key = PREF_LAST_TAB, position.toString()),
-                    )
+                    if (restoringTab) return
+                    tabChangedByUser = true
+                    savedType = pagerAdapter.types[position]
+                    writePref(PREF_TYPE, savedType)
                 }
             },
         )
+        binding.archiveStripReset.setOnClickListener { resetArchive() }
+        updateFilterState()
+        presenter.loadTagDetails()
+    }
+
+    private fun readPref(key: String): String? = appStorage.preferencesQueries.getPreference(key).executeAsOneOrNull()
+
+    private fun writePref(
+        key: String,
+        value: String,
+    ) = appStorage.preferencesQueries.insertOrReplace(preferenceEntity = PreferenceEntity(key = key, value))
+
+    private val archivePrefKey get() = PREF_ARCHIVE_PREFIX + tagName.lowercase()
+
+    private fun restoreFilters() {
+        savedType = readPref(PREF_TYPE) ?: TYPE_ALL
+        tagSort = readPref(PREF_SORT).takeIf { it == SORT_BEST } ?: SORT_NEWEST
+        tagMultimedia = readPref(PREF_MULTIMEDIA) == "true"
+        val archive = readPref(archivePrefKey)?.split("-").orEmpty()
+        tagArchiveYear = archive.getOrNull(0)?.toIntOrNull()
+        tagArchiveMonth = archive.getOrNull(1)?.toIntOrNull()?.takeIf { tagArchiveYear != null && it in 1..12 }
+    }
+
+    private fun persistArchive() {
+        val year = tagArchiveYear
+        if (year == null) {
+            appStorage.preferencesQueries.delete(archivePrefKey)
+        } else {
+            writePref(archivePrefKey, tagArchiveMonth?.let { "$year-$it" } ?: year.toString())
+        }
+    }
+
+    private fun selectSavedTab() {
+        val index = pagerAdapter.types.indexOf(savedType).coerceAtLeast(0)
+        restoringTab = true
+        binding.pager.setCurrentItem(index, false)
+        restoringTab = false
+    }
+
+    private fun archiveLabel(): String? {
+        val year = tagArchiveYear ?: return null
+        val month = tagArchiveMonth ?: return year.toString()
+        return "${getString(MONTH_NAMES[month - 1]).lowercase()} $year"
+    }
+
+    private fun updateFilterState() {
+        val sortLabel = getString(if (tagSort == SORT_BEST) R.string.tag_sort_best else R.string.tag_sort_newest)
+        val archive = archiveLabel()
+        supportActionBar?.subtitle =
+            listOfNotNull(
+                sortLabel,
+                archive,
+                getString(R.string.tag_filter_multimedia_short).takeIf { tagMultimedia },
+            ).joinToString(" · ")
+        binding.archiveStrip.isVisible = archive != null
+        binding.archiveStripText.text = archive?.let { getString(R.string.tag_archive_strip, it) }
+    }
+
+    fun bindEmptyState(
+        empty: SearchEmptyViewBinding,
+        type: String,
+    ) {
+        val typeLabel =
+            when (type) {
+                TYPE_ENTRY -> getString(R.string.entries)
+                TYPE_LINK -> getString(R.string.links)
+                TYPE_AUTHOR -> getString(R.string.tag_tab_author)
+                else -> null
+            }
+        val filters =
+            listOfNotNull(
+                typeLabel,
+                archiveLabel(),
+                getString(R.string.tag_filter_multimedia_short).takeIf { tagMultimedia },
+            )
+        empty.searchEmptyText.text =
+            if (filters.isEmpty()) {
+                getString(R.string.tag_empty)
+            } else {
+                getString(R.string.tag_empty_filtered, filters.joinToString(" · "))
+            }
+        empty.searchEmptyAction.isVisible = filters.isNotEmpty()
+        when {
+            isArchival -> {
+                empty.searchEmptyAction.setText(R.string.tag_empty_show_all_dates)
+                empty.searchEmptyAction.setOnClickListener { resetArchive() }
+            }
+
+            tagMultimedia -> {
+                empty.searchEmptyAction.setText(R.string.tag_empty_disable_multimedia)
+                empty.searchEmptyAction.setOnClickListener { setMultimedia(false) }
+            }
+
+            else -> {
+                empty.searchEmptyAction.setText(R.string.tag_empty_show_all)
+                empty.searchEmptyAction.setOnClickListener { binding.pager.currentItem = 0 }
+            }
+        }
+    }
+
+    private fun showFilterSheet() {
+        val dialog = BottomSheetDialog(this)
+        val sheet = TagFilterBottomsheetBinding.inflate(layoutInflater)
+        dialog.setContentView(sheet.root)
+        sheet.tagFilterSort.check(if (tagSort == SORT_BEST) R.id.tagFilterSortBest else R.id.tagFilterSortNewest)
+        sheet.tagFilterSort.setOnCheckedChangeListener { _, checkedId ->
+            setSort(if (checkedId == R.id.tagFilterSortBest) SORT_BEST else SORT_NEWEST)
+        }
+        sheet.tagFilterMultimedia.isChecked = tagMultimedia
+        sheet.tagFilterMultimedia.setOnCheckedChangeListener { _, isChecked -> setMultimedia(isChecked) }
+        sheet.tagFilterArchiveValue.text = archiveLabel() ?: getString(R.string.tag_filter_all_dates)
+        sheet.tagFilterArchive.setOnClickListener {
+            dialog.dismiss()
+            showArchivePicker()
+        }
+        sheet.tagFilterReset.setOnClickListener {
+            dialog.dismiss()
+            resetFilters()
+        }
+        dialog.show()
+    }
+
+    private fun showArchivePicker() {
+        // Wstepnie ustawiamy wskazniki popupu na aktualny filtr: konkretny
+        // miesiac, "Caly rok" (WHOLE_YEAR) albo domyslnie biezaca data (brak filtra).
+        val presetMonth = when {
+            tagArchiveYear == null -> 0
+            tagArchiveMonth == null -> MonthYearPickerDialog.WHOLE_YEAR
+            else -> tagArchiveMonth!!
+        }
+        MonthYearPickerDialog
+            .newInstance(
+                selectedMonth = presetMonth,
+                selectedYear = tagArchiveYear ?: 0,
+            ).show(supportFragmentManager, "pickerDialogFragment")
     }
 
     override fun onDestroy() {
@@ -142,8 +298,6 @@ class TagActivity :
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.tag_menu, menu)
-        // Rysuje separatory miedzy sekcjami menu (grupy: akcje / sortowanie / archiwum).
-        MenuCompat.setGroupDividerEnabled(menu, true)
         if (userManagerApi.isUserAuthorized()) {
             tagMeta?.apply {
                 menu.apply {
@@ -158,19 +312,7 @@ class TagActivity :
                 }
             }
         }
-        val sortItemId = if (tagSort == SORT_BEST) R.id.tag_sort_best else R.id.tag_sort_newest
-        menu.findItem(sortItemId).isChecked = true
-        menu.findItem(R.id.tag_archive_reset).isVisible = isArchival
-        menu.findItem(R.id.tag_archive).title = archiveMenuTitle()
         return true
-    }
-
-    // "Archiwum" a w trybie archiwalnym "Archiwum (mm/RRRR)" (lub "(RRRR)" dla calego roku).
-    private fun archiveMenuTitle(): String {
-        val base = getString(R.string.tag_archive)
-        val year = tagArchiveYear ?: return base
-        val period = tagArchiveMonth?.let { month -> "%02d/%d".format(month, year) } ?: year.toString()
-        return "$base ($period)"
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -202,26 +344,7 @@ class TagActivity :
                 }
             }
 
-            R.id.tag_sort_newest -> setSort(SORT_NEWEST)
-
-            R.id.tag_sort_best -> setSort(SORT_BEST)
-
-            R.id.tag_archive -> {
-                // Wstepnie ustawiamy wskazniki popupu na aktualny filtr: konkretny
-                // miesiac, "Caly rok" (WHOLE_YEAR) albo domyslnie biezaca data (brak filtra).
-                val presetMonth = when {
-                    tagArchiveYear == null -> 0
-                    tagArchiveMonth == null -> MonthYearPickerDialog.WHOLE_YEAR
-                    else -> tagArchiveMonth!!
-                }
-                MonthYearPickerDialog
-                    .newInstance(
-                        selectedMonth = presetMonth,
-                        selectedYear = tagArchiveYear ?: 0,
-                    ).show(supportFragmentManager, "pickerDialogFragment")
-            }
-
-            R.id.tag_archive_reset -> resetArchive()
+            R.id.tag_filter -> showFilterSheet()
         }
         return super.onOptionsItemSelected(item)
     }
@@ -229,7 +352,14 @@ class TagActivity :
     private fun setSort(sort: String) {
         if (tagSort == sort) return
         tagSort = sort
-        invalidateOptionsMenu()
+        writePref(PREF_SORT, sort)
+        applyFilterToAllTabs()
+    }
+
+    private fun setMultimedia(multimedia: Boolean) {
+        if (tagMultimedia == multimedia) return
+        tagMultimedia = multimedia
+        writePref(PREF_MULTIMEDIA, multimedia.toString())
         applyFilterToAllTabs()
     }
 
@@ -239,7 +369,7 @@ class TagActivity :
     ) {
         tagArchiveYear = year
         tagArchiveMonth = month
-        invalidateOptionsMenu()
+        persistArchive()
         applyFilterToAllTabs()
     }
 
@@ -247,16 +377,29 @@ class TagActivity :
         if (!isArchival) return
         tagArchiveYear = null
         tagArchiveMonth = null
-        invalidateOptionsMenu()
+        persistArchive()
+        applyFilterToAllTabs()
+    }
+
+    private fun resetFilters() {
+        if (tagSort == SORT_NEWEST && !tagMultimedia && !isArchival) return
+        tagSort = SORT_NEWEST
+        tagMultimedia = false
+        tagArchiveYear = null
+        tagArchiveMonth = null
+        writePref(PREF_SORT, tagSort)
+        writePref(PREF_MULTIMEDIA, tagMultimedia.toString())
+        persistArchive()
         applyFilterToAllTabs()
     }
 
     // Filtr jest wspolny - stosujemy go do wszystkich utworzonych zakladek naraz.
     private fun applyFilterToAllTabs() {
+        updateFilterState()
         val tagPagerAdapter = binding.pager.adapter as? TagPagerAdapter ?: return
         for (i in 0 until tagPagerAdapter.registeredFragments.size()) {
             (tagPagerAdapter.registeredFragments.valueAt(i) as? TagFilterableFragment)
-                ?.applyTagFilter(tagSort, tagArchiveYear, tagArchiveMonth)
+                ?.applyTagFilter(tagSort, tagArchiveYear, tagArchiveMonth, tagMultimedia)
         }
     }
 
@@ -267,6 +410,8 @@ class TagActivity :
             binding.backgroundImg.loadImage(background)
             binding.toolbar.toolbar.setBackgroundResource(BaseR.drawable.gradient_toolbar_up)
         }
+        pagerAdapter.showAuthorTab = tagMeta.isOwn
+        if (!tabChangedByUser) selectSavedTab()
         invalidateOptionsMenu()
     }
 

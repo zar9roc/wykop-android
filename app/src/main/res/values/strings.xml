@@ -249,6 +249,19 @@
     <string name="tag_sort_best">Najlepsze</string>
     <string name="tag_archive">Archiwum</string>
     <string name="tag_archive_reset">Resetuj</string>
+    <string name="tag_filter">Sortowanie i filtry</string>
+    <string name="tag_filter_multimedia">Tylko multimedia</string>
+    <string name="tag_filter_multimedia_short">multimedia</string>
+    <string name="tag_filter_all_dates">Wszystkie daty</string>
+    <string name="tag_filter_reset">Resetuj filtry</string>
+    <string name="tag_tab_all">Wszystko</string>
+    <string name="tag_tab_author">Autor</string>
+    <string name="tag_archive_strip">Archiwum: %1$s</string>
+    <string name="tag_empty">Brak treści w tym tagu</string>
+    <string name="tag_empty_filtered">Brak treści dla filtrów: %1$s</string>
+    <string name="tag_empty_show_all_dates">Pokaż wszystkie daty</string>
+    <string name="tag_empty_disable_multimedia">Wyłącz multimedia</string>
+    <string name="tag_empty_show_all">Pokaż wszystko</string>
 
     <string name="hidden_comment_reveal">Pokaż ukryty komentarz</string>
     <string name="collapsed_replies">%1$s ukrytych komentarzy</string>

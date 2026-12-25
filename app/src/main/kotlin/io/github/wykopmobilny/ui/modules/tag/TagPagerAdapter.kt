@@ -8,6 +8,7 @@ import androidx.fragment.app.FragmentPagerAdapter
 import io.github.wykopmobilny.R
 import io.github.wykopmobilny.ui.modules.tag.entries.TagEntriesFragment
 import io.github.wykopmobilny.ui.modules.tag.links.TagLinksFragment
+import io.github.wykopmobilny.ui.modules.tag.stream.TagStreamFragment
 
 class TagPagerAdapter(
     private val tag: String,
@@ -16,14 +17,31 @@ class TagPagerAdapter(
 ) : FragmentPagerAdapter(fragmentManager) {
     val registeredFragments = SparseArray<androidx.fragment.app.Fragment>()
 
-    override fun getItem(position: Int): androidx.fragment.app.Fragment =
-        if (position == 0) {
-            TagLinksFragment.newInstance(tag)
-        } else {
-            TagEntriesFragment.newInstance(tag)
+    var showAuthorTab = false
+        set(value) {
+            if (field != value) {
+                field = value
+                notifyDataSetChanged()
+            }
         }
 
-    override fun getCount() = 2
+    val types: List<String>
+        get() =
+            listOfNotNull(
+                TagActivity.TYPE_ALL,
+                TagActivity.TYPE_ENTRY,
+                TagActivity.TYPE_LINK,
+                TagActivity.TYPE_AUTHOR.takeIf { showAuthorTab },
+            )
+
+    override fun getItem(position: Int): androidx.fragment.app.Fragment =
+        when (val type = types[position]) {
+            TagActivity.TYPE_ENTRY -> TagEntriesFragment.newInstance(tag)
+            TagActivity.TYPE_LINK -> TagLinksFragment.newInstance(tag)
+            else -> TagStreamFragment.newInstance(tag, type)
+        }
+
+    override fun getCount() = types.size
 
     override fun instantiateItem(
         container: ViewGroup,
@@ -39,14 +57,15 @@ class TagPagerAdapter(
         position: Int,
         `object`: Any,
     ) {
-        registeredFragments.removeAt(position)
+        registeredFragments.remove(position)
         super.destroyItem(container, position, `object`)
     }
 
     override fun getPageTitle(position: Int) =
-        if (position == 0) {
-            R.string.links
-        } else {
-            R.string.entries
+        when (types[position]) {
+            TagActivity.TYPE_ENTRY -> R.string.entries
+            TagActivity.TYPE_LINK -> R.string.links
+            TagActivity.TYPE_AUTHOR -> R.string.tag_tab_author
+            else -> R.string.tag_tab_all
         }.let(resources::getString)
 }

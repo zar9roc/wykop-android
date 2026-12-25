@@ -21,6 +21,7 @@ class TagLinksPresenter(
     var sort: String? = null
     var year: Int? = null
     var month: Int? = null
+    var multimedia = false
 
     fun loadData(shouldRefresh: Boolean) {
         if (shouldRefresh) {
@@ -28,7 +29,7 @@ class TagLinksPresenter(
             pageNumber = 1
         }
         tagApi
-            .getTagLinks(tag, page, sort, year, month)
+            .getTagLinks(tag, page, sort, year, month, multimedia)
             .subscribeOn(schedulers.backgroundThread())
             .observeOn(schedulers.mainThread())
             .subscribe(
@@ -37,6 +38,7 @@ class TagLinksPresenter(
                         page = it.nextPage ?: (++pageNumber).toString()
                         view?.addItems(it.entries, shouldRefresh)
                     } else {
+                        if (shouldRefresh) view?.addItems(emptyList(), true)
                         view?.disableLoading()
                     }
                 },
