@@ -14,10 +14,21 @@ class LinkCommentEditPresenter(
     var linkCommentId: Long = -1
     var linkId: Long = -1
 
-    private fun editLinkComment() {
+    override fun send(
+        photos: List<PhotoSource>,
+        containsAdultContent: Boolean,
+        embedUrl: String?,
+    ) {
         view?.showProgressBar = true
         linksApi
-            .commentEdit(view?.textBody!!, linkId, linkCommentId)
+            .commentEdit(
+                body = view?.textBody!!,
+                linkId = linkId,
+                commentId = linkCommentId,
+                photos = photos,
+                plus18 = containsAdultContent,
+                embedUrl = embedUrl,
+            )
             .subscribeOn(schedulers.backgroundThread())
             .observeOn(schedulers.mainThread())
             .subscribe(
@@ -28,10 +39,4 @@ class LinkCommentEditPresenter(
                 },
             ).intoComposite(compositeObservable)
     }
-
-    override fun send(
-        photos: List<PhotoSource>,
-        containsAdultContent: Boolean,
-        embedUrl: String?,
-    ) = editLinkComment()
 }

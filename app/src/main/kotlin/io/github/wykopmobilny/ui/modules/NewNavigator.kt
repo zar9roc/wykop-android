@@ -149,8 +149,9 @@ class NewNavigator
             commentId: Long,
             body: String,
             linkId: Long,
+            attachments: List<Embed>,
         ) = context.startActivityForResult(
-            LinkCommentEditActivity.createIntent(context, commentId, body, linkId),
+            LinkCommentEditActivity.createIntent(context, commentId, body, linkId, attachments),
             BaseInputActivity.EDIT_LINK_COMMENT,
         )
 

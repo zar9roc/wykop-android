@@ -15,6 +15,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.github.wykopmobilny.R
 import io.github.wykopmobilny.databinding.LinkCommentMenuBottomsheetBinding
 import io.github.wykopmobilny.models.dataclass.LinkCommentV3Item
+import io.github.wykopmobilny.models.mapper.apiv3.MediaMapperV3
 import io.github.wykopmobilny.ui.dialogs.confirmationDialog
 import io.github.wykopmobilny.ui.fragments.linkcomments.LinkCommentActionListener
 import io.github.wykopmobilny.ui.fragments.linkcomments.LinkCommentViewListener
@@ -386,7 +387,15 @@ abstract class BaseLinkCommentViewHolder(
             }
 
             commentMenuEdit.setOnClickListener {
-                navigator.openEditLinkCommentActivity(commentId = comment.id, body = comment.body.orEmpty(), linkId = comment.linkId)
+                navigator.openEditLinkCommentActivity(
+                    commentId = comment.id,
+                    body = comment.body.orEmpty(),
+                    linkId = comment.linkId,
+                    attachments =
+                        comment.response.media
+                            ?.let { MediaMapperV3.mapAttachments(it, adult = comment.response.adult ?: false) }
+                            .orEmpty(),
+                )
                 dialog.dismiss()
             }
 

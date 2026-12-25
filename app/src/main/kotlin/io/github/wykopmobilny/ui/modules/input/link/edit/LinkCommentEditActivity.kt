@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import io.github.wykopmobilny.R
 import io.github.wykopmobilny.api.suggest.SuggestApi
+import io.github.wykopmobilny.models.dataclass.Embed
 import io.github.wykopmobilny.ui.modules.input.BaseInputActivity
 import javax.inject.Inject
 
@@ -21,11 +22,13 @@ class LinkCommentEditActivity :
             commentId: Long,
             body: String,
             linkId: Long,
+            attachments: List<Embed>,
         ): Intent {
             val intent = Intent(context, LinkCommentEditActivity::class.java)
             intent.putExtra(EXTRA_BODY, body)
             intent.putExtra(EXTRA_LINKID, linkId)
             intent.putExtra(EXTRA_COMMENTID, commentId)
+            intent.putParcelableArrayListExtra(EXTRA_ATTACHMENTS, ArrayList(attachments))
             return intent
         }
     }
@@ -38,6 +41,11 @@ class LinkCommentEditActivity :
 
     val commentId by lazy { intent.getLongExtra(EXTRA_COMMENTID, 0) }
 
+    private val attachments: List<Embed> by lazy {
+        @Suppress("DEPRECATION")
+        intent.getParcelableArrayListExtra<Embed>(EXTRA_ATTACHMENTS).orEmpty()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         presenter.subscribe(this)
@@ -45,6 +53,7 @@ class LinkCommentEditActivity :
         presenter.linkId = intent.getLongExtra(EXTRA_LINKID, 0)
         setupSuggestions()
         supportActionBar?.setTitle(R.string.edit_comment)
+        prefillAttachments(attachments)
     }
 
     override fun onDestroy() {

@@ -82,6 +82,9 @@ sealed class InteropRequest {
         val linkId: Long,
         val commentId: Long,
         val body: String,
+        val photoUrl: String? = null,
+        val embedUrl: String? = null,
+        val adult: Boolean = false,
     ) : InteropRequest()
 
     class ShowGif(

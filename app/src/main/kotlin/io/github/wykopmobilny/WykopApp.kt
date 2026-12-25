@@ -43,6 +43,7 @@ import io.github.wykopmobilny.storage.android.DaggerStoragesComponent
 import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 import io.github.wykopmobilny.styles.StylesDependencies
 import io.github.wykopmobilny.kotlin.AppDispatchers
+import io.github.wykopmobilny.models.dataclass.Embed
 import io.github.wykopmobilny.kotlin.AppScopes
 import io.github.wykopmobilny.kotlin.NickColorPalette
 import io.github.wykopmobilny.ui.blacklist.BlacklistDependencies
@@ -662,7 +663,16 @@ open class WykopApp :
                         // startActivityForResult z biezacej aktywnosci (LinkDetailsActivityV2) -
                         // po powrocie (EDIT_LINK_COMMENT) ekran znaleziska przeladowuje komentarze.
                         NewNavigator(context, settingsPreferencesApi.get())
-                            .openEditLinkCommentActivity(commentId = it.commentId, body = it.body, linkId = it.linkId)
+                            .openEditLinkCommentActivity(
+                                commentId = it.commentId,
+                                body = it.body,
+                                linkId = it.linkId,
+                                attachments =
+                                    listOfNotNull(
+                                        it.photoUrl?.let { url -> editAttachment(type = "image", url = url, adult = it.adult) },
+                                        it.embedUrl?.let { url -> editAttachment(type = "video", url = url, adult = it.adult) },
+                                    ),
+                            )
                     }
                 }.run { }
             }
@@ -673,6 +683,12 @@ open class WykopApp :
     // NotesRepository. Po zapisie aktualizujemy flage w cache komentarzy linku, przez
     // co flowSourceOfTruth re-emituje i lista przerysowuje kartke na zywo. Lokalne
     // nadpisanie jest konieczne, bo API v3 nie czysci pola `note` po usunieciu notatki.
+    private fun editAttachment(
+        type: String,
+        url: String,
+        adult: Boolean,
+    ) = Embed(type = type, preview = url, url = url, plus18 = adult, source = null, isAnimated = false, size = "")
+
     private fun editNote(
         context: Activity,
         username: String,

@@ -2,6 +2,7 @@ package io.github.wykopmobilny.api.links
 
 import io.github.wykopmobilny.api.ErrorBodyParserV3
 import io.github.wykopmobilny.api.UserTokenRefresher
+import io.github.wykopmobilny.api.PhotoSource
 import io.github.wykopmobilny.api.WykopImageFile
 import io.github.wykopmobilny.api.endpoints.LinksRetrofitApi
 import io.github.wykopmobilny.api.endpoints.v3.requireSuccessful
@@ -354,12 +355,27 @@ class LinksRepository
             body: String,
             linkId: Long,
             commentId: Long,
+            photos: List<PhotoSource>,
+            plus18: Boolean,
+            embedUrl: String?,
         ) = rxSingle {
+            val media =
+                when (val photo = photos.firstOrNull()) {
+                    is PhotoSource.File ->
+                        mediaApiV3.resolveAttachments(photoKey = uploadPhotoAndGetKey(photo.file), embedUrl = embedUrl)
+                    is PhotoSource.Url -> mediaApiV3.resolveAttachments(photoUrl = photo.url, embedUrl = embedUrl)
+                    null -> mediaApiV3.resolveAttachments(embedUrl = embedUrl)
+                }
             linksApiV3.editLinkComment(
                 linkId,
                 commentId,
                 WykopApiRequestV3(
-                    CreateUpdateCommentRequestV3(content = body),
+                    CreateUpdateCommentRequestV3(
+                        content = if (media.photoKey != null) body.allowImageOnly() else body,
+                        photo = media.photoKey,
+                        embed = media.embedKey,
+                        adult = plus18,
+                    ),
                 ),
             )
             Unit

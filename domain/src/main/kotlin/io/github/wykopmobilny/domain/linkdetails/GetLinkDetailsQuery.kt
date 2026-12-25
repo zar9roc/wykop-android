@@ -3,6 +3,7 @@ package io.github.wykopmobilny.domain.linkdetails
 import org.mobilenativefoundation.store.store5.Store
 import org.mobilenativefoundation.store.store5.StoreReadRequest
 import org.mobilenativefoundation.store.store5.impl.extensions.fresh
+import io.github.wykopmobilny.data.cache.api.EmbedType
 import io.github.wykopmobilny.data.cache.api.UserVote
 import io.github.wykopmobilny.data.storage.api.AppStorage
 import io.github.wykopmobilny.domain.linkdetails.di.LinkDetailsScope
@@ -926,7 +927,14 @@ internal class GetLinkDetailsQuery
                                                             clickAction =
                                                                 safeCallback {
                                                                     interopRequests.request(
-                                                                        InteropRequest.EditLinkComment(linkId = link.id, commentId = id, body = body),
+                                                                        InteropRequest.EditLinkComment(
+                                                                            linkId = link.id,
+                                                                            commentId = id,
+                                                                            body = body,
+                                                                            photoUrl = embed?.takeIf { it.type != EmbedType.Video }?.id,
+                                                                            embedUrl = embed?.takeIf { it.type == EmbedType.Video }?.id,
+                                                                            adult = embed?.hasAdultContent == true,
+                                                                        ),
                                                                     )
                                                                 },
                                                         ).takeIf { deletedReason == null && editable == true },

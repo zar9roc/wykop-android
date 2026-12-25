@@ -1,5 +1,6 @@
 package io.github.wykopmobilny.api.links
 
+import io.github.wykopmobilny.api.PhotoSource
 import io.github.wykopmobilny.api.WykopImageFile
 import io.github.wykopmobilny.api.entries.FilteredData
 import io.github.wykopmobilny.models.dataclass.Downvoter
@@ -107,6 +108,9 @@ interface LinksApi {
         body: String,
         linkId: Long,
         commentId: Long,
+        photos: List<PhotoSource>,
+        plus18: Boolean,
+        embedUrl: String?,
     ): Single<Unit>
 
     fun voteUp(
