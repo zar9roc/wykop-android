@@ -8,6 +8,7 @@ import android.view.MenuItem
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import dagger.android.support.AndroidSupportInjection
 import io.github.wykopmobilny.api.suggest.SuggestApi
@@ -258,6 +259,13 @@ internal class LinkDetailsFragment : Fragment(R.layout.activity_link_details) {
                 launch {
                     shared.collect { ui ->
                         commentsRefreshAction = ui.swipeRefresh.refreshAction
+                        binding.loadingView.isVisible = ui.isInitialLoading
+                        val loadError = ui.loadError
+                        binding.loadErrorView.isVisible = loadError != null
+                        if (loadError != null) {
+                            binding.loadErrorMessage.text = loadError.message
+                            binding.loadErrorRetryButton.setOnClickListener { loadError.retryAction() }
+                        }
                         bindContextMenu(toolbar, ui.contextMenuOptions)
                         val header = ui.header
                         if (header is LinkDetailsHeaderUi.WithData) {

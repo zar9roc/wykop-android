@@ -36,6 +36,7 @@ import io.github.wykopmobilny.links.details.LinkCommentUi
 import io.github.wykopmobilny.links.details.LinkDetailsHeaderUi
 import io.github.wykopmobilny.domain.linkdetails.di.LinkDetailsKey
 import io.github.wykopmobilny.links.details.LinkDetailsUi
+import io.github.wykopmobilny.links.details.LinkLoadErrorUi
 import io.github.wykopmobilny.links.details.ParentCommentUi
 import io.github.wykopmobilny.links.details.RelatedLinkUi
 import io.github.wykopmobilny.links.details.RelatedLinksSectionUi
@@ -427,46 +428,56 @@ internal class GetLinkDetailsQuery
                         }
                     }
 
-                LinkDetailsUi(
-                    swipeRefresh =
-                        SwipeRefreshUi(
-                            isRefreshing = viewState.generalResource.isLoading && link != null,
-                            refreshAction =
-                                safeCallback {
-                                    coroutineScope {
-                                        viewStateStorage.update { it.copy(generalResource = Resource.loading()) }
-                                        val linkRefresh = async { linkStore.fresh(key = key.linkId) }
-                                        val commentsRefresh = async { commentsStore.fresh(key = key.linkId) }
-                                        val relatedRefresh = async { relatedLinksStore.fresh(key = key.linkId) }
+                val swipeRefresh =
+                    SwipeRefreshUi(
+                        isRefreshing = viewState.generalResource.isLoading && link != null,
+                        refreshAction =
+                            safeCallback {
+                                coroutineScope {
+                                    viewStateStorage.update { it.copy(generalResource = Resource.loading()) }
+                                    val linkRefresh = async { linkStore.fresh(key = key.linkId) }
+                                    val commentsRefresh = async { commentsStore.fresh(key = key.linkId) }
+                                    val relatedRefresh = async { relatedLinksStore.fresh(key = key.linkId) }
 
-                                        runCatching { awaitAll(linkRefresh, commentsRefresh, relatedRefresh) }
-                                            .onSuccess {
-                                                viewStateStorage.update {
-                                                    it.copy(
-                                                        generalResource = Resource.idle(),
-                                                        forciblyShownBlockedComments = emptySet(),
-                                                        allowedNsfwImages = emptySet(),
-                                                        expandedComments = emptySet(),
-                                                    )
-                                                }
-                                            }.onFailure { failure ->
-                                                viewStateStorage.update {
-                                                    it.copy(
-                                                        generalResource = Resource.error(FailedAction(cause = failure)),
-                                                        forciblyShownBlockedComments = emptySet(),
-                                                        allowedNsfwImages = emptySet(),
-                                                        expandedComments = emptySet(),
-                                                    )
-                                                }
+                                    runCatching { awaitAll(linkRefresh, commentsRefresh, relatedRefresh) }
+                                        .onSuccess {
+                                            viewStateStorage.update {
+                                                it.copy(
+                                                    generalResource = Resource.idle(),
+                                                    forciblyShownBlockedComments = emptySet(),
+                                                    allowedNsfwImages = emptySet(),
+                                                    expandedComments = emptySet(),
+                                                )
                                             }
-                                    }
-                                },
-                        ),
+                                        }.onFailure { failure ->
+                                            viewStateStorage.update {
+                                                it.copy(
+                                                    generalResource = Resource.error(FailedAction(cause = failure)),
+                                                    forciblyShownBlockedComments = emptySet(),
+                                                    allowedNsfwImages = emptySet(),
+                                                    expandedComments = emptySet(),
+                                                )
+                                            }
+                                        }
+                                }
+                            },
+                    )
+
+                LinkDetailsUi(
+                    swipeRefresh = swipeRefresh,
                     header = header,
                     relatedSection = relatedSection,
                     commentsSection = commentsSection,
+                    isInitialLoading = link == null && viewState.generalResource.isLoading,
+                    loadError =
+                        viewState.generalResource.failedAction?.takeIf { link == null }?.let { error ->
+                            LinkLoadErrorUi(
+                                message = error.cause.message ?: error.cause.toString(),
+                                retryAction = error.retryAction ?: swipeRefresh.refreshAction,
+                            )
+                        },
                     errorDialog =
-                        viewState.generalResource.failedAction?.let { error ->
+                        viewState.generalResource.failedAction?.takeIf { link != null }?.let { error ->
                             ErrorDialogUi(
                                 error = error.cause,
                                 retryAction = error.retryAction,

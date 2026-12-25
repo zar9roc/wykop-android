@@ -23,10 +23,17 @@ class LinkDetailsUi(
     val relatedSection: RelatedLinksSectionUi?,
     val contextMenuOptions: List<ContextMenuOptionUi>,
     val commentsSection: CommentsSectionUi,
+    val isInitialLoading: Boolean,
+    val loadError: LinkLoadErrorUi?,
     val errorDialog: ErrorDialogUi?,
     val infoDialog: InfoDialogUi?,
     val picker: OptionPickerUi?,
     val snackbar: String?,
+)
+
+data class LinkLoadErrorUi(
+    val message: String,
+    val retryAction: () -> Unit,
 )
 
 sealed class LinkDetailsHeaderUi {

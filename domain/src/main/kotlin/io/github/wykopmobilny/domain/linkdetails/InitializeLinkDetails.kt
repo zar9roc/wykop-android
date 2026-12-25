@@ -51,6 +51,7 @@ internal class InitializeLinkDetails
                         }
                     },
                     update = { resource -> viewStateStorage.update { it.copy(generalResource = resource) } },
+                    launch = { callback -> appScopes.safeKeyed<LinkDetailsScope>(key, block = callback) },
                 )
 
             if (link.isSuccess) {
