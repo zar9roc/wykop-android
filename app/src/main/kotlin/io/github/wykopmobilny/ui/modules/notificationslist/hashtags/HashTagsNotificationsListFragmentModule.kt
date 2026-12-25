@@ -4,6 +4,7 @@ import dagger.Module
 import dagger.Provides
 import io.github.wykopmobilny.api.notifications.NotificationsApi
 import io.github.wykopmobilny.base.Schedulers
+import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 
 @Module
 class HashTagsNotificationsListFragmentModule {
@@ -11,5 +12,6 @@ class HashTagsNotificationsListFragmentModule {
     fun providesHashTagsNotificationsListPresenter(
         schedulers: Schedulers,
         notificationsApi: NotificationsApi,
-    ) = HashTagsNotificationsListPresenter(schedulers, notificationsApi)
+        settingsApi: SettingsPreferencesApi,
+    ) = HashTagsNotificationsListPresenter(schedulers, notificationsApi, settingsApi)
 }

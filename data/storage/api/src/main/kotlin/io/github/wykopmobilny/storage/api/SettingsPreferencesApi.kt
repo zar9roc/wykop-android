@@ -27,6 +27,7 @@ interface SettingsPreferencesApi {
     val autoplayGifs: Boolean
     val useBuiltInBrowser: Boolean
     var groupNotifications: Boolean
+    var showReadNotifications: Boolean
     val disableExitConfirmation: Boolean
     val hideLinkCommentsByDefault: Boolean
 }

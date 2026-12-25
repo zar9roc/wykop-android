@@ -11,4 +11,12 @@
         app:showAsAction="always"
         />
 
+    <item
+        android:id="@+id/toggleReadNotifications"
+        android:icon="@drawable/ic_observe"
+        android:title="@string/notifications_show_read"
+        app:showAsAction="always"
+        app:iconTint="@color/icon_on_colored_surface"
+        />
+
 </menu>

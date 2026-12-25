@@ -115,7 +115,9 @@ class NotificationsListAdapter
         }
 
         private val collapseListener: (Boolean, String) -> Unit = { visibility, tagStr ->
-            collapseStorage.setCollapsed(tag = tagStr, collapsed = !visibility)
+            if (dataset.any { it is NotificationHeader && it.tag == tagStr && it.persistCollapse }) {
+                collapseStorage.setCollapsed(tag = tagStr, collapsed = !visibility)
+            }
             dataset
                 .filter { it?.tag == tagStr }
                 .forEach {
@@ -147,8 +149,8 @@ class NotificationsListAdapter
             val headerTags =
                 dataset
                     .filterIsInstance<NotificationHeader>()
+                    .filter { !it.visible || (it.persistCollapse && collapseStorage.isCollapsed(it.tag)) }
                     .map { it.tag }
-                    .filter(collapseStorage::isCollapsed)
                     .toSet()
             val groups = groupKeys
             if (headerTags.isEmpty() && groups.isEmpty()) return
@@ -199,7 +201,9 @@ class NotificationsListAdapter
                 // Zakladka tagow - zachowanie bez zmian.
                 dataset.forEach { notification ->
                     notification?.visible = false
-                    if (notification is NotificationHeader) collapseStorage.setCollapsed(notification.tag, collapsed = true)
+                    if (notification is NotificationHeader && notification.persistCollapse) {
+                        collapseStorage.setCollapsed(notification.tag, collapsed = true)
+                    }
                 }
             } else {
                 dataset.forEach { notification ->
@@ -220,7 +224,9 @@ class NotificationsListAdapter
                 // Zakladka tagow - zachowanie bez zmian.
                 dataset.forEach { notification ->
                     notification?.visible = true
-                    if (notification is NotificationHeader) collapseStorage.setCollapsed(notification.tag, collapsed = false)
+                    if (notification is NotificationHeader && notification.persistCollapse) {
+                        collapseStorage.setCollapsed(notification.tag, collapsed = false)
+                    }
                 }
             } else {
                 dataset.forEach { notification ->

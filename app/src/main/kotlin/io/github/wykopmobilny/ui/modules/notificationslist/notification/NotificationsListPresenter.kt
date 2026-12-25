@@ -1,19 +1,29 @@
 package io.github.wykopmobilny.ui.modules.notificationslist.notification
 
 import io.github.wykopmobilny.api.notifications.NotificationsApi
+import io.github.wykopmobilny.api.notifications.UNREAD_TOTAL_UNKNOWN
+import io.github.wykopmobilny.api.notifications.collectUnreadNotifications
+import io.github.wykopmobilny.api.notifications.singleNotificationsPage
 import io.github.wykopmobilny.base.BasePresenter
 import io.github.wykopmobilny.base.Schedulers
 import io.github.wykopmobilny.models.dataclass.Notification
 import io.github.wykopmobilny.models.dataclass.NotificationGroup
 import io.github.wykopmobilny.models.dataclass.NotificationTargetKind
+import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 import io.github.wykopmobilny.ui.modules.notificationslist.NotificationsListView
 import io.github.wykopmobilny.utils.intoComposite
+import io.reactivex.Single
 
 class NotificationsListPresenter(
     val schedulers: Schedulers,
     val notificationsApi: NotificationsApi,
+    private val settingsApi: SettingsPreferencesApi,
 ) : BasePresenter<NotificationsListView>() {
     var page = 1
+
+    private var unreadOnly = !settingsApi.showReadNotifications
+    private var unreadTotal = UNREAD_TOTAL_UNKNOWN
+    private var unreadSeen = 0
 
     // Rozmiar pierwszej strony - wzorzec "pelnej" strony. API nie mowi, ile stron
     // jest, wiec koniec listy rozpoznajemy po odpowiedzi pustej albo krotszej.
@@ -59,23 +69,46 @@ class NotificationsListPresenter(
             fullPageSize = 0
             loaded.clear()
             loadedIds.clear()
+            unreadOnly = !settingsApi.showReadNotifications
+            unreadTotal = UNREAD_TOTAL_UNKNOWN
+            unreadSeen = 0
         }
         val requestedPage = page
-        notificationsApi
-            .getNotifications(requestedPage)
+        val knownPageSize = fullPageSize
+        val seen = unreadSeen
+        val batch =
+            if (unreadOnly) {
+                unreadTotalSource(shouldRefresh).flatMap { total ->
+                    collectUnreadNotifications(notificationsApi::getNotifications, requestedPage, knownPageSize, total, seen)
+                        .map { total to it }
+                }
+            } else {
+                singleNotificationsPage(notificationsApi::getNotifications, requestedPage, knownPageSize)
+                    .map { UNREAD_TOTAL_UNKNOWN to it }
+            }
+        batch
             .subscribeOn(schedulers.backgroundThread())
             .observeOn(schedulers.mainThread())
             .subscribe(
-                { data ->
-                    if (requestedPage == 1) fullPageSize = data.size
-                    page = requestedPage + 1
-                    publish(data)
+                { (total, result) ->
+                    unreadTotal = total
+                    unreadSeen += result.items.size
+                    fullPageSize = result.fullPageSize
+                    page = result.nextPage
+                    publish(result.items)
                     // Pusta albo niepelna strona = dalej nic nie ma, chowamy stopke.
-                    if (data.isEmpty() || data.size < fullPageSize) view?.disableLoading()
+                    if (result.finished) view?.disableLoading()
                 },
                 { if (shouldRefresh) view?.showErrorDialog(it) else view?.showLoadMoreError(it) },
             ).intoComposite(compositeObservable)
     }
+
+    private fun unreadTotalSource(shouldRefresh: Boolean): Single<Int> =
+        if (shouldRefresh) {
+            notificationsApi.getNotificationCount().map { it.count }.onErrorReturnItem(UNREAD_TOTAL_UNKNOWN)
+        } else {
+            Single.just(unreadTotal)
+        }
 
     /**
      * Odtworzenie stanu po obrocie ekranu - adapter trzyma liste juz pogrupowana,

@@ -127,6 +127,11 @@ internal class InteropSettingPreferencesApi
             set(value) {
                 runBlocking { appStorage.update(UserSettings.groupNotifications, value) }
             }
+        override var showReadNotifications: Boolean
+            get() = interop(UserSettings.showReadNotifications) ?: false
+            set(value) {
+                runBlocking { appStorage.update(UserSettings.showReadNotifications, value) }
+            }
         override val disableExitConfirmation: Boolean
             // Ustawienie "Wyłącz potwierdzenie wyjścia": TRUE = potwierdzenie wylaczone.
             // Domyslnie FALSE - potwierdzenie (double-back) wlaczone od startu; wczesniej

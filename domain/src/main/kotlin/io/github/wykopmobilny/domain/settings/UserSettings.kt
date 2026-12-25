@@ -110,6 +110,7 @@ internal object UserSettings {
     val cutImagesProportion = longMapping("settings.images.cut_images_proportion")
 
     val groupNotifications = booleanMapping("settings.in_app_notifications.enabled_grouping")
+    val showReadNotifications = booleanMapping("settings.in_app_notifications.show_read")
     val upcomingSort =
         enumMapping(
             preferencesKey = "settings.links.upcoming_sort",

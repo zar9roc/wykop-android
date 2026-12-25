@@ -308,6 +308,14 @@
     <string name="notification_group_in_link_unknown">%1$s w znalezisku</string>
 
     <!-- Stopka listy powiadomien - jawne doladowanie kolejnej strony przez klikniecie. -->
+    <string name="notifications_show_read">Pokaż przeczytane</string>
+    <string name="notifications_hide_read">Ukryj przeczytane</string>
+    <string name="notifications_read_shown">Pokazano przeczytane powiadomienia</string>
+    <string name="notifications_read_hidden">Ukryto przeczytane powiadomienia</string>
+    <string name="notifications_none_unread">Brak nowych powiadomień</string>
+    <string name="notifications_show_all">Pokaż wszystkie</string>
+    <string name="notifications_collapse_all">Zwiń wszystkie powiadomienia</string>
+    <string name="notifications_expand_all">Rozwiń wszystkie powiadomienia</string>
     <string name="notifications_load_more">Wczytaj więcej</string>
 
 </resources>

@@ -33,7 +33,7 @@ class HashTagsNotificationsListFragment : BaseNotificationsListFragment() {
     override lateinit var notificationAdapter: NotificationsListAdapter
 
     @Inject
-    lateinit var settingsApi: SettingsPreferencesApi
+    override lateinit var settingsApi: SettingsPreferencesApi
 
     @Inject
     lateinit var presenter: HashTagsNotificationsListPresenter
@@ -73,8 +73,12 @@ class HashTagsNotificationsListFragment : BaseNotificationsListFragment() {
 
     override fun onPrepareOptionsMenu(menu: Menu) {
         super.onPrepareOptionsMenu(menu)
-        menu.findItem(R.id.collapseAll)?.isVisible = expanded && settingsApi.groupNotifications
-        menu.findItem(R.id.expandAll)?.isVisible = !expanded && settingsApi.groupNotifications
+        menu.findItem(R.id.collapseToggle)?.apply {
+            isVisible = settingsApi.groupNotifications
+            setIcon(if (expanded) R.drawable.ic_collapse else R.drawable.ic_expand)
+            setTitle(if (expanded) R.string.notifications_collapse_all else R.string.notifications_expand_all)
+            setTitleCondensed(title)
+        }
     }
 
     override fun onCreateOptionsMenu(
@@ -95,18 +99,15 @@ class HashTagsNotificationsListFragment : BaseNotificationsListFragment() {
                 return true
             }
 
-            R.id.collapseAll -> {
-                notificationAdapter.collapseAll()
-                expanded = false
-                Toast.makeText(context, "Schowano wszystkie powiadomienia", Toast.LENGTH_SHORT).show()
-                activity?.invalidateOptionsMenu()
-                return true
-            }
-
-            R.id.expandAll -> {
-                notificationAdapter.expandAll()
-                expanded = true
-                Toast.makeText(context, "Rozwinięto wszystkie powiadomienia", Toast.LENGTH_SHORT).show()
+            R.id.collapseToggle -> {
+                if (expanded) {
+                    notificationAdapter.collapseAll()
+                    Toast.makeText(context, "Schowano wszystkie powiadomienia", Toast.LENGTH_SHORT).show()
+                } else {
+                    notificationAdapter.expandAll()
+                    Toast.makeText(context, "Rozwinięto wszystkie powiadomienia", Toast.LENGTH_SHORT).show()
+                }
+                expanded = !expanded
                 activity?.invalidateOptionsMenu()
                 return true
             }

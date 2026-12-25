@@ -31,7 +31,7 @@ class NotificationsListFragment : BaseNotificationsListFragment() {
     lateinit var presenter: NotificationsListPresenter
 
     @Inject
-    lateinit var settingsApi: SettingsPreferencesApi
+    override lateinit var settingsApi: SettingsPreferencesApi
 
     private lateinit var entryFragmentData: DataFragment<PagedDataModel<List<Notification>>>
 

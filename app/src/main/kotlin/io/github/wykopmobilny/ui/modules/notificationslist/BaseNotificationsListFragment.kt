@@ -10,6 +10,7 @@ import io.github.wykopmobilny.R
 import io.github.wykopmobilny.base.BaseFragment
 import io.github.wykopmobilny.databinding.ActivityNotificationsListBinding
 import io.github.wykopmobilny.models.dataclass.Notification
+import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 import io.github.wykopmobilny.ui.adapters.NotificationsListAdapter
 import io.github.wykopmobilny.utils.linkhandler.WykopLinkHandler
 import io.github.wykopmobilny.utils.prepare
@@ -23,6 +24,7 @@ abstract class BaseNotificationsListFragment :
     protected val binding by viewBinding(ActivityNotificationsListBinding::bind)
     abstract var notificationAdapter: NotificationsListAdapter
     abstract var linkHandler: WykopLinkHandler
+    abstract var settingsApi: SettingsPreferencesApi
 
     abstract fun markAsRead()
 
@@ -58,6 +60,13 @@ abstract class BaseNotificationsListFragment :
         if (isVisibleToUser) startInitialLoadIfVisible()
     }
 
+    fun onReadModeChanged() {
+        if (!initialLoadDone || view == null) return
+        binding.emptyView.isVisible = false
+        binding.swiperefresh.isRefreshing = true
+        onRefresh()
+    }
+
     private fun onNotificationClicked(position: Int) {
         val notification = notificationAdapter.data[position]
         notification.new = false
@@ -87,6 +96,9 @@ abstract class BaseNotificationsListFragment :
             adapter = notificationAdapter
         }
         binding.swiperefresh.isRefreshing = false
+        binding.showAllButton.setOnClickListener {
+            (activity as? NotificationsListActivity)?.setShowReadNotifications(true)
+        }
     }
 
     override fun addNotifications(
@@ -99,6 +111,7 @@ abstract class BaseNotificationsListFragment :
             if (!shouldClearAdapter) notifications.filterNot { notificationAdapter.data.contains(it) } else notifications,
             shouldClearAdapter,
         )
+        binding.emptyView.isVisible = notificationAdapter.data.isEmpty() && !settingsApi.showReadNotifications
     }
 
     override fun showReadToast() {

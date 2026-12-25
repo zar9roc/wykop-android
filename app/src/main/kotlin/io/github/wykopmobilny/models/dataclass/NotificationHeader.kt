@@ -13,4 +13,5 @@ class NotificationHeader(
     // Nawigacja po kliknieciu naglowka - dla grup "Do mnie" URL wpisu/znaleziska
     // bez kotwicy komentarza. null = domyslne otwarcie TagActivity (zakladka tagow).
     val navigationUrl: String? = null,
+    val persistCollapse: Boolean = true,
 ) : Notification("header:$body", null, body, null, "header", "", false)
