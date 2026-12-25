@@ -139,12 +139,15 @@ internal class AndroidNotificationManager
                 activeEvents(groupKey).associate { it.tag to it.notification.extras?.getString(EXTRA_MESSAGES_SIGNATURE) }
             conversations.forEach { (user, messages) ->
                 val tag = conversationTag(user)
-                val signature = messages.map { it.id }.sorted().joinToString(",")
-                if (activeSignatures[tag] == signature) return@forEach
+                val ids = messages.map { it.id }
+                val signature = ids.sorted().joinToString(",")
+                val previous = activeSignatures[tag]
+                if (previous == signature) return@forEach
+                val silent = previous != null && previous.split(",").containsAll(ids)
                 manager.notify(
                     tag,
                     EVENT_NOTIFICATION_ID,
-                    buildConversationNotification(user, messages.sortedBy { it.timestampMs ?: 0L }, signature),
+                    buildConversationNotification(user, messages.sortedBy { it.timestampMs ?: 0L }, signature, silent),
                 )
             }
             if (conversations.size > 1) {
@@ -162,6 +165,7 @@ internal class AndroidNotificationManager
             user: String,
             messages: List<AppNotification>,
             signature: String,
+            silent: Boolean,
         ): Notification {
             val channel = AppNotification.Channel.PRIVATE_MESSAGES
             val tag = conversationTag(user)
@@ -197,6 +201,7 @@ internal class AndroidNotificationManager
                 .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                 .setGroup(groupKey(channel))
                 .setAutoCancel(true)
+                .setOnlyAlertOnce(silent)
                 .addExtras(Bundle().apply { putString(EXTRA_MESSAGES_SIGNATURE, signature) })
                 .apply {
                     avatar?.let(::setLargeIcon)
