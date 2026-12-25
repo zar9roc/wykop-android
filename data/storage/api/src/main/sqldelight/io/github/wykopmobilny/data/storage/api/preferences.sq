@@ -17,3 +17,7 @@ WHERE ? = key;
 
 deleteAll:
 DELETE FROM preferenceEntity;
+
+selectAll:
+SELECT key, value FROM preferenceEntity
+ORDER BY key;

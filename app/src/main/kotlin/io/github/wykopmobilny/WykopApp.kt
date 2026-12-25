@@ -58,6 +58,7 @@ import io.github.wykopmobilny.ui.modules.mainnavigation.MainNavigationActivity
 import io.github.wykopmobilny.ui.modules.notificationslist.NotificationsListActivity
 import io.github.wykopmobilny.ui.modules.photoview.PhotoViewActivity
 import io.github.wykopmobilny.ui.settings.AppUpdates
+import io.github.wykopmobilny.ui.settings.LogExporter
 import io.github.wykopmobilny.ui.settings.UpdateCheckFrequency
 import io.github.wykopmobilny.ui.settings.UpdateCheckResult
 import io.github.wykopmobilny.update.AppUpdateChecker
@@ -101,7 +102,8 @@ open class WykopApp :
     DaggerApplication(),
     ApplicationInjector,
     AppScopes,
-    AppUpdates {
+    AppUpdates,
+    LogExporter {
     companion object {
         const val WYKOP_API_URL = "https://wykop.pl/api/"
         private const val NICK_COLORS_PREFS = "nick_colors"
@@ -156,6 +158,25 @@ open class WykopApp :
         }
 
     override suspend fun checkNow(): UpdateCheckResult = updateChecker.checkNow()
+
+    override suspend fun buildExport(): java.io.File? =
+        io.github.wykopmobilny.initializers.LogExport.build(
+            context = this,
+            preferences = {
+                storages
+                    .storage()
+                    .preferencesQueries
+                    .selectAll()
+                    .executeAsList()
+                    .map { it.key to it.value_ }
+            },
+            extraSettings = {
+                listOf(
+                    "update_check_frequency=${checkFrequency.name}",
+                    "logged_in=${if (userManagerApi.get().getUserCredentials() != null) "yes" else "no"}",
+                )
+            },
+        )
 
     override fun onCreate() {
         super.onCreate()
