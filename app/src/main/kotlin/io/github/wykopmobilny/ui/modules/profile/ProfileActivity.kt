@@ -7,10 +7,15 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.core.content.res.use
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnAttach
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import io.github.wykopmobilny.BuildConfig
@@ -88,6 +93,10 @@ class ProfileActivity :
         super.onCreate(savedInstanceState)
         dataFragment = supportFragmentManager.getDataFragmentInstance(DATA_FRAGMENT_TAG)
         setSupportActionBar(binding.toolbar.toolbar)
+        binding.backgroundImg.doOnAttach { view ->
+            val top = ViewCompat.getRootWindowInsets(view)?.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+            view.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = top }
+        }
         presenter.subscribe(this)
         presenter.userName = username
         binding.fab.setOnClickListener {
