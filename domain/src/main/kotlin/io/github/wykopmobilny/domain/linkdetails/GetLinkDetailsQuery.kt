@@ -48,6 +48,7 @@ import io.github.wykopmobilny.storage.api.UserInfoStorage
 import io.github.wykopmobilny.kotlin.AppDispatchers
 import io.github.wykopmobilny.kotlin.AppScopes
 import io.github.wykopmobilny.kotlin.decodeHtmlEntities
+import io.github.wykopmobilny.kotlin.findTagsInBody
 import io.github.wykopmobilny.ui.base.FailedAction
 import io.github.wykopmobilny.ui.base.Resource
 import io.github.wykopmobilny.ui.base.components.ContextMenuOptionUi
@@ -1076,12 +1077,8 @@ private val LinkInfo.upvotePercentage: String?
             null
         }?.let(Strings.Link::upvotesPercentage)
     }
-private val tagsRegex by lazy {
-    "(^|\\s)#([a-z\\d-]+)".toRegex()
-}
-
 private val LinkComment.usedTags
-    get() = tagsRegex.matchEntire(body)?.groupValues.orEmpty()
+    get() = findTagsInBody(body)
 
 private suspend fun LinkComment.isBlocked(
     hideNewUserContent: Boolean,
