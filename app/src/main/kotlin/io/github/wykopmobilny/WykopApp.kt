@@ -86,6 +86,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.Clock
@@ -188,6 +189,12 @@ open class WykopApp :
         NoteOverrideCache.init(applicationCache)
 
         applicationScope.launch { domainComponent.initializeApp().invoke() }
+
+        applicationScope.launch {
+            storages.blacklistFilteringStorage().mode.drop(1).collect {
+                withContext(Dispatchers.IO) { runCatching { wykopApi.httpCache().evictAll() } }
+            }
+        }
 
         // Sprawdzanie nowego wydania forka na GitHubie wg ustawienia "Aktualizacje" -
         // dopiero po zgodzie z pytania przy pierwszym uruchomieniu (buildy debug pomijane).

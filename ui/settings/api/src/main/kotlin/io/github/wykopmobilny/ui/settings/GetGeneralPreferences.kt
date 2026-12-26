@@ -1,5 +1,7 @@
 package io.github.wykopmobilny.ui.settings
 
+import io.github.wykopmobilny.kotlin.BlacklistMode
+import io.github.wykopmobilny.kotlin.ContentFilterMode
 import io.github.wykopmobilny.ui.base.Query
 
 interface GetGeneralPreferences : Query<GeneralPreferencesUi>
@@ -51,9 +53,9 @@ data class GeneralPreferencesUi(
 class FilteringUi(
     val showPlus18Content: Setting,
     val hideNsfwContent: Setting,
-    val hideNewUserContent: Setting,
-    val hideContentWithNoTags: Setting,
-    val hideBlacklistedContent: Setting,
+    val blacklistMode: ListSetting<BlacklistMode>,
+    val newUserContentMode: ListSetting<ContentFilterMode>,
+    val noTagsContentMode: ListSetting<ContentFilterMode>,
     val manageBlackList: (() -> Unit)?,
     val ownTags: List<OwnTagUi>,
     val useEmbeddedBrowser: Setting,

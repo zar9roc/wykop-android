@@ -2,7 +2,13 @@ package io.github.wykopmobilny.ui.adapters.viewholders
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Typeface
+import android.text.Spannable
+import android.text.SpannableString
 import android.text.TextUtils
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
@@ -211,6 +217,16 @@ class EntryViewHolder(
         }
     }
 
+    private fun deletedAnnotation(): CharSequence {
+        val context = itemView.context
+        val greyColor = TypedValue()
+        context.theme.resolveAttribute(R.attr.textColorGrey, greyColor, true)
+        return SpannableString(context.getString(R.string.entry_deleted)).apply {
+            setSpan(ForegroundColorSpan(greyColor.data), 0, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(StyleSpan(Typeface.ITALIC), 0, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
     private fun setupBody(
         entry: Entry,
         cutLongEntries: Boolean,
@@ -220,8 +236,12 @@ class EntryViewHolder(
         showAdultContent: Boolean,
         hideNsfw: Boolean,
     ) {
-        // Add URL and click handler if body is not empty
-        if (entry.body.isNotEmpty()) {
+        if (entry.isDeleted) {
+            with(binding.entryContentTextView) {
+                isVisible = true
+                text = deletedAnnotation()
+            }
+        } else if (entry.body.isNotEmpty()) {
             with(binding.entryContentTextView) {
                 isVisible = true
                 if (replyListener == null && cutLongEntries && entry.collapsed) {

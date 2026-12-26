@@ -2,6 +2,7 @@ package io.github.wykopmobilny.base
 
 import android.content.res.Resources
 import io.github.wykopmobilny.R
+import io.github.wykopmobilny.kotlin.ContentFilterMode
 import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 import io.github.wykopmobilny.styles.ApplicableStyleUi
 
@@ -28,9 +29,8 @@ internal data class AppearanceSnapshot(
     val cutLongEntries: Boolean,
     val openSpoilersDialog: Boolean,
     val showTopComments: Boolean,
-    val hideBlacklistedViews: Boolean,
-    val hideLowRangeAuthors: Boolean,
-    val hideContentWithoutTags: Boolean,
+    val newUserContentMode: ContentFilterMode,
+    val noTagsContentMode: ContentFilterMode,
     val showAdultContent: Boolean,
     val hideNsfw: Boolean,
     val enableYoutubePlayer: Boolean,
@@ -54,9 +54,8 @@ internal fun SettingsPreferencesApi.appearanceSnapshot() =
         cutLongEntries = cutLongEntries,
         openSpoilersDialog = openSpoilersDialog,
         showTopComments = showTopComments,
-        hideBlacklistedViews = hideBlacklistedViews,
-        hideLowRangeAuthors = hideLowRangeAuthors,
-        hideContentWithoutTags = hideContentWithoutTags,
+        newUserContentMode = newUserContentMode,
+        noTagsContentMode = noTagsContentMode,
         showAdultContent = showAdultContent,
         hideNsfw = hideNsfw,
         enableYoutubePlayer = enableYoutubePlayer,

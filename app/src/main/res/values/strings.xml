@@ -43,8 +43,9 @@
     <string name="history">Ostatnio odwiedzone</string>
     <string name="blacklist_toggle">Czarna lista</string>
     <string name="blacklist_filtering_switch">Filtrowanie czarnej listy</string>
-    <string name="blacklist_filtering_on">Filtrowanie czarnej listy włączone</string>
-    <string name="blacklist_filtering_off">Filtrowanie czarnej listy wyłączone</string>
+    <string name="blacklist_mode_hide">Czarna lista: ukrywana przez serwer</string>
+    <string name="blacklist_mode_collapse">Czarna lista: zwijana</string>
+    <string name="blacklist_mode_mark">Czarna lista: pokazywana z oznaczeniem</string>
     <string name="history_empty">Brak odwiedzonych wpisów i znalezisk</string>
     <string name="history_clear">Wyczyść historię</string>
     <string name="history_clear_question">Wyczyścić historię?</string>
@@ -294,7 +295,16 @@
     <string name="tag_settings_pinned_entry">Wpis @%1$s: %2$s</string>
     <string name="tag_settings_load_error">Nie udało się wczytać</string>
 
-    <string name="hidden_comment_reveal">Pokaż ukryty komentarz</string>
+    <string name="collapsed_comment">Zwinięty komentarz</string>
+    <string name="collapsed_item_from">Zwinięty %1$s od %2$s</string>
+    <string name="collapsed_type_entry">wpis</string>
+    <string name="collapsed_type_comment">komentarz</string>
+    <string name="collapsed_type_link">link</string>
+    <string name="collapsed_with_reason">%1$s · %2$s</string>
+    <string name="collapsed_reason_blacklist">%1$s z czarnej listy</string>
+    <string name="collapsed_reason_new_user">nowy użytkownik</string>
+    <string name="collapsed_reason_no_tags">brak tagów</string>
+    <string name="entry_deleted">Wpis usunięty</string>
     <string name="blacklist_marker_description">%1$s. Treść z czarnej listy. %2$s</string>
     <string name="collapsed_replies">%1$s ukrytych komentarzy</string>
     <string name="loading_replies">Ładowanie odpowiedzi…</string>

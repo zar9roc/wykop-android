@@ -22,9 +22,14 @@
     <string name="pref_content_filter">Filtrowanie treści</string>
     <string name="pref_content_plus18">Pokazuj treści 18+</string>
     <string name="pref_content_filter_nsfw">Ukryj treści z tagiem #nsfw</string>
-    <string name="pref_content_filter_low_range_authors">Ukrywaj treści zielonek</string>
-    <string name="pref_content_filter_without_tags">Ukrywaj treści bez tagów (tylko mirko)</string>
-    <string name="pref_content_hide_blacklisted">Nie pokazuj ukrytych treści</string>
+    <string name="pref_blacklist_mode">Treści z czarnej listy</string>
+    <string name="pref_new_user_content_mode">Treści nowych użytkowników</string>
+    <string name="pref_no_tags_content_mode">Wpisy bez tagów (mikroblog)</string>
+    <string name="pref_blacklist_mode_hide">Ukrywaj (filtruje serwer)</string>
+    <string name="pref_blacklist_mode_mark">Pokazuj z oznaczeniem</string>
+    <string name="pref_content_mode_show">Pokazuj</string>
+    <string name="pref_content_mode_collapse">Zwijaj</string>
+    <string name="pref_content_mode_hide">Ukrywaj</string>
     <string name="pref_manage_blacklist">Zarządzaj czarną listą</string>
     <string name="pref_profile">Profil</string>
     <string name="profile_avatar">Avatar</string>

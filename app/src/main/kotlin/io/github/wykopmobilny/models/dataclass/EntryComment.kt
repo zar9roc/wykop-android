@@ -1,5 +1,7 @@
 package io.github.wykopmobilny.models.dataclass
 
+import io.github.wykopmobilny.kotlin.BlockReason
+import io.github.wykopmobilny.kotlin.ContentVisibility
 import io.github.wykopmobilny.utils.toPrettyDate
 import kotlinx.datetime.Instant
 
@@ -15,7 +17,8 @@ class EntryComment(
     val app: String?,
     val violationUrl: String?,
     var isNsfw: Boolean = false,
-    var isBlocked: Boolean = false,
+    var visibility: ContentVisibility = ContentVisibility.Show,
+    var blockReason: BlockReason? = null,
     val deletedReason: String? = null,
     val slug: String? = null,
     // Nick autora wpisu, pod ktorym wisi komentarz. API v3 nie podaje go przy samym
@@ -31,6 +34,9 @@ class EntryComment(
     val editable: Boolean? = null,
     val deletable: Boolean? = null,
 ) {
+    val isBlocked: Boolean
+        get() = visibility != ContentVisibility.Show
+
     override fun equals(other: Any?): Boolean =
         if (other !is EntryComment) {
             false

@@ -2,6 +2,7 @@ package io.github.wykopmobilny.ui.adapters
 
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
+import io.github.wykopmobilny.kotlin.ContentVisibility
 import io.github.wykopmobilny.base.adapter.EndlessProgressAdapter
 import io.github.wykopmobilny.models.dataclass.Entry
 import io.github.wykopmobilny.models.dataclass.EntryComment
@@ -39,7 +40,6 @@ class EntriesAdapter
 
         var replyListener: EntryListener? = null
 
-        private val hideBlacklistedViews by lazy { settingsPreferencesApi.hideBlacklistedViews }
         private val cutLongEntries by lazy { settingsPreferencesApi.cutLongEntries }
         private val openSpoilersDialog by lazy { settingsPreferencesApi.openSpoilersDialog }
         private val enableYoutubePlayer by lazy { settingsPreferencesApi.enableYoutubePlayer }
@@ -72,7 +72,7 @@ class EntriesAdapter
             shouldClearAdapter: Boolean,
         ) = addData(
             items
-                .filterNot { hideBlacklistedViews && it.isBlocked }
+                .filterNot { it.visibility == ContentVisibility.Hide }
                 .flatMap { entry -> entry.toRows(includeComments = showTopComments) },
             shouldClearAdapter,
         )

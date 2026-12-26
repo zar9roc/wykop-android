@@ -22,7 +22,6 @@ fun EntryResponse.filterEntry(owmContentFilter: OWMContentFilter) =
             app = app,
             violationUrl = violationUrl,
             isNsfw = body?.lowercase()?.contains("#nsfw") == true,
-            isBlocked = blocked,
             collapsed = true,
             isCommentingPossible = isCommentingPossible == true,
         ),

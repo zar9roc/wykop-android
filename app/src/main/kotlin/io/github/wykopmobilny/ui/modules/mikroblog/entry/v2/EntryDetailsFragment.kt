@@ -325,7 +325,7 @@ internal class EntryDetailsFragment :
                                 if (cached != null) changedComments += comment
                             }
                     }
-                }.filterNot { settingsPreferencesApi.hideBlacklistedViews && it.isBlocked && it.deletedReason == null }
+                }
         val newIds = mapped.map { it.id }
         val oldIds = renderedIds
 

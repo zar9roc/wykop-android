@@ -2,6 +2,7 @@ package io.github.wykopmobilny.ui.adapters
 
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
+import io.github.wykopmobilny.kotlin.ContentVisibility
 import io.github.wykopmobilny.base.adapter.EndlessProgressAdapter
 import io.github.wykopmobilny.models.dataclass.LinkCommentV3Item
 import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
@@ -25,7 +26,6 @@ class LinkCommentAdapter
         // Required field, interacts with presenter. Otherwise will throw exception
         lateinit var linkCommentActionListener: LinkCommentActionListener
 
-        private val hideBlacklistedViews by lazy { settingsPreferencesApi.hideBlacklistedViews }
         private val openSpoilersDialog by lazy { settingsPreferencesApi.openSpoilersDialog }
         private val enableYoutubePlayer by lazy { settingsPreferencesApi.enableYoutubePlayer }
         private val enableEmbedPlayer by lazy { settingsPreferencesApi.enableEmbedPlayer }
@@ -60,7 +60,7 @@ class LinkCommentAdapter
             items: List<LinkCommentV3Item>,
             shouldClearAdapter: Boolean,
         ) {
-            super.addData(items.filterNot { hideBlacklistedViews && it.isBlocked }, shouldClearAdapter)
+            super.addData(items.filterNot { it.visibility == ContentVisibility.Hide }, shouldClearAdapter)
         }
 
         override fun bindHolder(

@@ -1,5 +1,7 @@
 package io.github.wykopmobilny.models.dataclass
 
+import io.github.wykopmobilny.kotlin.ContentVisibility
+
 /**
  * Wiersz listy mieszanej wpisow i komentarzy. Komentarze ("najlepsze komentarze"
  * przy wpisie na listach, komentarze uzytkownika na profilu) sa osobnymi wierszami
@@ -39,7 +41,7 @@ sealed interface EntryListRow {
 /** Wpis + jego komentarze jako kolejne wiersze listy. */
 fun Entry.toRows(includeComments: Boolean): List<EntryListRow> =
     if (includeComments) {
-        listOf(EntryListRow.EntryRow(this)) + comments.filterNot { it.isBlocked }.map(EntryListRow::CommentRow)
+        listOf(EntryListRow.EntryRow(this)) + comments.filterNot { it.visibility == ContentVisibility.Hide }.map(EntryListRow::CommentRow)
     } else {
         listOf(EntryListRow.EntryRow(this))
     }

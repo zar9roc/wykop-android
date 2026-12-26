@@ -1,5 +1,7 @@
 package io.github.wykopmobilny.storage.api
 
+import io.github.wykopmobilny.kotlin.ContentFilterMode
+
 interface SettingsPreferencesApi {
     val hotEntriesScreen: String?
     val defaultScreen: String?
@@ -14,14 +16,13 @@ interface SettingsPreferencesApi {
     val showTopComments: Boolean
     val cutImages: Boolean
     val openSpoilersDialog: Boolean
-    val hideLowRangeAuthors: Boolean
-    val hideContentWithoutTags: Boolean
+    val newUserContentMode: ContentFilterMode
+    val noTagsContentMode: ContentFilterMode
     val cutImageProportion: Int?
     val fontSize: String?
 
     /** Jasnosc tekstu AMOLED: "100" / "85" (domyslnie) / "75" / "65". */
     val amoledTextBrightness: String
-    val hideBlacklistedViews: Boolean
     val enableYoutubePlayer: Boolean
     val enableEmbedPlayer: Boolean
     val autoplayGifs: Boolean

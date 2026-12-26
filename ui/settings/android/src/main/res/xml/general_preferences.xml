@@ -73,24 +73,24 @@
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.SwitchPreferenceCompat
-            android:key="hideLowRangeAuthors"
+        <androidx.preference.ListPreference
+            android:key="blacklistMode"
             android:persistent="false"
-            android:title="@string/pref_content_filter_low_range_authors"
+            android:title="@string/pref_blacklist_mode"
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.SwitchPreferenceCompat
-            android:key="hideContentWithoutTags"
+        <androidx.preference.ListPreference
+            android:key="newUserContentMode"
             android:persistent="false"
-            android:title="@string/pref_content_filter_without_tags"
+            android:title="@string/pref_new_user_content_mode"
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.SwitchPreferenceCompat
-            android:key="hideBlacklistedViews"
+        <androidx.preference.ListPreference
+            android:key="noTagsContentMode"
             android:persistent="false"
-            android:title="@string/pref_content_hide_blacklisted"
+            android:title="@string/pref_no_tags_content_mode"
             app:iconSpaceReserved="false"
             />
 

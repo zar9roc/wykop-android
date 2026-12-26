@@ -14,6 +14,7 @@ import io.github.wykopmobilny.databinding.TopLinkCommentLayoutBinding
 import io.github.wykopmobilny.links.details.LinkCommentUi
 import io.github.wykopmobilny.links.details.ParentCommentUi
 import io.github.wykopmobilny.models.dataclass.Embed
+import io.github.wykopmobilny.ui.adapters.viewholders.withBlockReason
 import io.github.wykopmobilny.ui.components.widgets.ColorConst
 import io.github.wykopmobilny.ui.components.widgets.EmbedMediaUi
 import io.github.wykopmobilny.ui.widgets.WykopEmbedView
@@ -293,7 +294,7 @@ internal fun LinkCommentLayoutBinding.bindHiddenCommentV3(
         data.author.color?.toColorInt(authorTextView.context)
             ?: authorTextView.context.readColorAttr(AppcompatR.attr.colorControlNormal)
     authorTextView.setTextColor(authorColor)
-    authorTextView.setBlacklistMarker(null)
+    authorTextView.setBlacklistMarker(data.blacklistReason)
 
     // Collapse count
     collapseButtonImageView.isVisible = parent.collapsedCount != null
@@ -304,13 +305,7 @@ internal fun LinkCommentLayoutBinding.bindHiddenCommentV3(
     val badgeColor = data.badge.toColorInt(context = root.context).defaultColor
     authorBadgeStripView.setBackgroundColor(badgeColor)
 
-    // Ukryty (zablokowany / nowy uzytkownik) komentarz - jak na mikroblogu pokazujemy
-    // czytelna zachete zamiast pustego wiersza z samym nickiem. Caly wiersz odslania.
-    commentContentTextView.isVisible = true
-    commentContentTextView.text = root.context.getString(R.string.hidden_comment_reveal)
-    commentContentTextView.setTextColor(root.context.readColorAttr(R.attr.textColorGrey).defaultColor)
-    dateTextView.isVisible = false
-    dotTextView.isVisible = false
+    bindCollapsedReason(data)
     shareTextView.isVisible = false
     quoteTextView.isVisible = false
     replyTextView.isVisible = false
@@ -332,7 +327,7 @@ internal fun LinkCommentLayoutBinding.bindHiddenReplyV3(comment: LinkCommentUi.H
         comment.author.color?.toColorInt(authorTextView.context)
             ?: authorTextView.context.readColorAttr(AppcompatR.attr.colorControlNormal)
     authorTextView.setTextColor(authorColor)
-    authorTextView.setBlacklistMarker(null)
+    authorTextView.setBlacklistMarker(comment.blacklistReason)
 
     // Badge
     val badgeColor =
@@ -342,13 +337,8 @@ internal fun LinkCommentLayoutBinding.bindHiddenReplyV3(comment: LinkCommentUi.H
         ).defaultColor
     authorBadgeStripView.setBackgroundColor(badgeColor)
 
-    // Ukryty (zablokowany / nowy uzytkownik) komentarz - czytelna zachete jak na mikroblogu.
-    commentContentTextView.isVisible = true
-    commentContentTextView.text = root.context.getString(R.string.hidden_comment_reveal)
-    commentContentTextView.setTextColor(root.context.readColorAttr(R.attr.textColorGrey).defaultColor)
-    dateTextView.isVisible = false
+    bindCollapsedReason(comment)
     collapseButtonImageView.isVisible = false
-    dotTextView.isVisible = false
     shareTextView.isVisible = false
     quoteTextView.isVisible = false
     replyTextView.isVisible = false
@@ -356,6 +346,14 @@ internal fun LinkCommentLayoutBinding.bindHiddenReplyV3(comment: LinkCommentUi.H
     minusVoteButton.isVisible = false
     moreOptionsTextView.isVisible = false
     hideEmbedV3(root)
+}
+
+private fun LinkCommentLayoutBinding.bindCollapsedReason(comment: LinkCommentUi.Hidden) {
+    val context = root.context
+    commentContentTextView.isVisible = false
+    dotTextView.isVisible = true
+    dateTextView.isVisible = true
+    dateTextView.text = context.withBlockReason(context.getString(R.string.collapsed_comment), comment.reason)
 }
 
 /**

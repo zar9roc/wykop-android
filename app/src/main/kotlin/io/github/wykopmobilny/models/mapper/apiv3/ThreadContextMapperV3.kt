@@ -47,7 +47,6 @@ object ThreadContextMapperV3 {
             app = value.device?.takeIf { it.isNotEmpty() },
             violationUrl = null,
             isNsfw = value.content?.lowercase()?.contains("#nsfw") == true,
-            isBlocked = false,
             // Kontekst ma byc czytelny od razu - nie zwijamy tresci wpisu.
             collapsed = false,
             isCommentingPossible = true,
@@ -76,7 +75,6 @@ object ThreadContextMapperV3 {
             app = value.device?.takeIf { it.isNotEmpty() },
             violationUrl = null,
             isNsfw = value.content?.lowercase()?.contains("#nsfw") == true,
-            isBlocked = false,
             deletedReason = value.deletedReason,
             slug = value.slug,
             entryAuthorNick = entryAuthorNick,

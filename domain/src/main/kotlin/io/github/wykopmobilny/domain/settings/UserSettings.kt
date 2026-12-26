@@ -61,6 +61,8 @@ internal object UserSettings {
     val hideNewUserContent = booleanMapping(preferencesKey = "settings.filtering.hide_new_user_content")
     val hideContentWithNoTags = booleanMapping(preferencesKey = "settings.filtering.hide_content_with_no_tags")
     val hideBlacklistedContent = booleanMapping(preferencesKey = "settings.filtering.hide_blacklisted_content")
+    val newUserContentMode = contentFilterModeMapping(preferencesKey = "settings.filtering.new_user_content_mode")
+    val noTagsContentMode = contentFilterModeMapping(preferencesKey = "settings.filtering.no_tags_content_mode")
     val useEmbeddedBrowser = booleanMapping(preferencesKey = "settings.filtering.use_embedded_browser")
 
     // Wlasny klucz API v3 (zaawansowane) - blank/brak = klucz wbudowany w aplikacje.

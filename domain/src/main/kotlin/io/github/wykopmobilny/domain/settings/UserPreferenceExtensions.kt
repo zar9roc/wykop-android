@@ -5,7 +5,10 @@ import app.cash.sqldelight.coroutines.mapToOneOrNull
 import io.github.wykopmobilny.data.storage.api.AppStorage
 import io.github.wykopmobilny.data.storage.api.PreferenceEntity
 import io.github.wykopmobilny.kotlin.AppDispatchers
+import io.github.wykopmobilny.kotlin.ContentFilterMode
+import io.github.wykopmobilny.kotlin.migrateContentFilterMode
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -52,6 +55,25 @@ internal fun booleanMapping(preferencesKey: String) =
         mapping = { it.toBoolean() },
         reverseMapping = { it.toString() },
     )
+
+internal fun contentFilterModeMapping(preferencesKey: String) =
+    enumMapping(
+        preferencesKey = preferencesKey,
+        enumMapping =
+            mapOf(
+                ContentFilterMode.Show to "show",
+                ContentFilterMode.Collapse to "collapse",
+                ContentFilterMode.Hide to "hide",
+            ),
+    )
+
+internal fun AppStorage.contentFilterMode(
+    mode: UserSetting<ContentFilterMode>,
+    legacyFilter: UserSetting<Boolean>,
+): Flow<ContentFilterMode> =
+    combine(get(mode), get(legacyFilter), get(UserSettings.hideBlacklistedContent)) { stored, filterEnabled, hideBlocked ->
+        stored ?: migrateContentFilterMode(filterEnabled = filterEnabled ?: false, hideBlockedContent = hideBlocked ?: false)
+    }.distinctUntilChanged()
 
 internal fun durationMapping(preferencesKey: String) =
     UserSetting(

@@ -31,7 +31,7 @@ fun EntryResponseV3.filterEntryV3(owmContentFilter: OWMContentFilter) =
             // więc syntetyczny adres treści nie jest już potrzebny.
             violationUrl = null,
             isNsfw = content?.lowercase()?.contains("#nsfw") == true,
-            isBlocked = deleted ?: false,
+            isDeleted = deleted ?: false,
             collapsed = true,
             isCommentingPossible = true,
             isObservedDiscussion = observedDiscussion ?: false,

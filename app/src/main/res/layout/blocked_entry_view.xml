@@ -1,14 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TextView
-    android:id="@+id/showHiddenTextView"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:paddingTop="@dimen/padding_dp_small"
-    android:paddingBottom="@dimen/padding_dp_small"
-    android:paddingLeft="@dimen/padding_dp_large"
-    android:paddingRight="@dimen/padding_dp_large"
-    tools:text="Ukryty wpis od @feelfree"
-    android:textSize="?attr/textSizeLarge"
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    />
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingEnd="@dimen/padding_dp_large"
+    >
+
+    <io.github.wykopmobilny.ui.widgets.AvatarView
+        android:id="@+id/avatarView"
+        style="@style/AvatarViewComment"
+        />
+
+    <TextView
+        android:id="@+id/showHiddenTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/padding_dp_normal"
+        android:paddingTop="@dimen/padding_dp_small"
+        android:paddingBottom="@dimen/padding_dp_small"
+        android:textColor="?attr/textColorGrey"
+        android:textSize="?attr/textSizeNormal"
+        tools:text="Zwinięty wpis od @feelfree · brak tagów"
+        />
+</LinearLayout>

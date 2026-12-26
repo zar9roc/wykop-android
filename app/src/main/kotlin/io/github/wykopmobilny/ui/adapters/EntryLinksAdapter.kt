@@ -2,6 +2,7 @@ package io.github.wykopmobilny.ui.adapters
 
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
+import io.github.wykopmobilny.kotlin.ContentVisibility
 import io.github.wykopmobilny.api.links.LinksApi
 import io.github.wykopmobilny.base.adapter.EndlessProgressAdapter
 import io.github.wykopmobilny.data.storage.api.AppStorage
@@ -56,7 +57,6 @@ class EntryLinksAdapter
         private val linkSimpleList by lazy { settingsPreferencesApi.linkSimpleList }
         private val linkImagePosition by lazy { settingsPreferencesApi.linkImagePosition }
         private val linkShowAuthor by lazy { settingsPreferencesApi.linkShowAuthor }
-        private val hideBlacklistedViews by lazy { settingsPreferencesApi.hideBlacklistedViews }
         private val cutLongEntries by lazy { settingsPreferencesApi.cutLongEntries }
         private val openSpoilersDialog by lazy { settingsPreferencesApi.openSpoilersDialog }
         private val enableYoutubePlayer by lazy { settingsPreferencesApi.enableYoutubePlayer }
@@ -93,19 +93,18 @@ class EntryLinksAdapter
         ) = addData(
             items
                 .filterNot {
-                    val isBlocked = it.entry?.isBlocked == true || it.link?.isBlocked == true
-                    hideBlacklistedViews && isBlocked
+                    it.entry?.visibility == ContentVisibility.Hide || it.link?.visibility == ContentVisibility.Hide
                 }.flatMap { entryLink ->
                     val entry = entryLink.entry
                     // Wiersze dolaczone do elementu (komentarze/powiazane uzytkownika na profilu).
                     val attachedRows =
                         entryLink.rows.filterNot {
-                            hideBlacklistedViews && it is EntryListRow.LinkCommentRow && it.comment.isBlocked
+                            it is EntryListRow.LinkCommentRow && it.comment.visibility == ContentVisibility.Hide
                         }
                     if (entry != null && showTopComments) {
                         // Komentarze wpisu jako osobne wiersze zaraz pod nim.
                         listOf(EntryListRow.LinkRow(entryLink)) +
-                            entry.comments.filterNot { it.isBlocked }.map(EntryListRow::CommentRow)
+                            entry.comments.filterNot { it.visibility == ContentVisibility.Hide }.map(EntryListRow::CommentRow)
                     } else {
                         listOf(EntryListRow.LinkRow(entryLink)) + attachedRows
                     }

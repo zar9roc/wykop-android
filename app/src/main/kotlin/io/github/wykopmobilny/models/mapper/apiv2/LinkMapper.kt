@@ -33,7 +33,6 @@ fun LinkResponse.filterLink(owmContentFilter: OWMContentFilter) =
             app = app,
             violationUrl = violationUrl,
             gotSelected = false,
-            isBlocked = false,
         ),
     )
 

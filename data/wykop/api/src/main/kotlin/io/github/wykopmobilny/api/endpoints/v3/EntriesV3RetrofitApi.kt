@@ -63,7 +63,6 @@ interface EntriesV3RetrofitApi {
         @Query("page") page: String? = null,
     ): WykopApiResponseV3<List<EntryResponseV3>>
 
-    @AnonymousWhenUnfiltered
     @GET("v3/entries/{entryId}")
     suspend fun getEntry(
         @Path("entryId") entryId: Long,
@@ -75,7 +74,6 @@ interface EntriesV3RetrofitApi {
         @Path("entryId") entryId: Long,
     ): WykopApiResponseV3<List<UserShortResponseV3>>
 
-    @AnonymousWhenUnfiltered
     @GET("v3/entries/{entryId}/comments")
     suspend fun getEntryComments(
         @Path("entryId") entryId: Long,
@@ -94,7 +92,6 @@ interface EntriesV3RetrofitApi {
      * `comments_sort` musi byc spojny z `sort` uzywanym w [getThreadSubcomments],
      * inaczej sklejanie ekspansji z dopytaniami rozjedzie kolejnosc i zdubluje wyniki.
      */
-    @AnonymousWhenUnfiltered
     @GET("v3/entries-threads/{entryId}/comments/{commentId}")
     suspend fun getThreadComment(
         @Path("entryId") entryId: Long,
@@ -147,7 +144,6 @@ interface EntriesV3RetrofitApi {
      * bez samego komentarza. Jedno zapytanie niezaleznie od glebokosci watku.
      * Uwaga: `entryId` musi pasowac do komentarza, inaczej API zwraca 404.
      */
-    @AnonymousWhenUnfiltered
     @GET("v3/entries-threads/{entryId}/comments/{commentId}/ancestors")
     suspend fun getCommentAncestors(
         @Path("entryId") entryId: Long,
@@ -168,7 +164,6 @@ interface EntriesV3RetrofitApi {
      * `comments_expanded` w [getThreadComment]) - uzywamy go, bo jedno zapytanie
      * zalatwia wtedy znacznie wiekszy kawalek poddrzewa.
      */
-    @AnonymousWhenUnfiltered
     @GET("v3/entries-threads/{entryId}/comments/{commentId}/comments")
     suspend fun getThreadSubcomments(
         @Path("entryId") entryId: Long,

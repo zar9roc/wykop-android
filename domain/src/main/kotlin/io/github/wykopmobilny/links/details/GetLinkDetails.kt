@@ -1,5 +1,6 @@
 package io.github.wykopmobilny.links.details
 
+import io.github.wykopmobilny.kotlin.BlockReason
 import io.github.wykopmobilny.ui.base.Query
 import io.github.wykopmobilny.ui.base.components.ContextMenuOptionUi
 import io.github.wykopmobilny.ui.base.components.ErrorDialogUi
@@ -111,6 +112,8 @@ sealed class LinkCommentUi {
         val id: Long,
         val author: UserInfoUi,
         val badge: Color?,
+        val reason: BlockReason,
+        val blacklistReason: String?,
         val onClicked: () -> Unit,
     ) : LinkCommentUi()
 

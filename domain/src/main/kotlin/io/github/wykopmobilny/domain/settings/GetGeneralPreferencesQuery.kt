@@ -14,9 +14,12 @@ import io.github.wykopmobilny.domain.settings.prefs.GetNotificationPreferences
 import io.github.wykopmobilny.domain.settings.prefs.NotificationsPreferences.RefreshPeriod
 import io.github.wykopmobilny.domain.startup.AuthenticateApp
 import io.github.wykopmobilny.domain.utils.safe
+import io.github.wykopmobilny.storage.api.BlacklistFilteringStorage
 import io.github.wykopmobilny.storage.api.UserInfoStorage
 import io.github.wykopmobilny.kotlin.AppDispatchers
 import io.github.wykopmobilny.kotlin.AppScopes
+import io.github.wykopmobilny.kotlin.BlacklistMode
+import io.github.wykopmobilny.kotlin.ContentFilterMode
 import io.github.wykopmobilny.ui.settings.FilteringUi
 import io.github.wykopmobilny.ui.settings.GeneralPreferencesUi
 import io.github.wykopmobilny.ui.settings.GeneralPreferencesUi.NotificationsUi.RefreshPeriodUi
@@ -39,6 +42,7 @@ class GetGeneralPreferencesQuery
         private val getNotificationPreferences: GetNotificationPreferences,
         private val getFilteringPreferences: GetFilteringPreferences,
         private val userInfoStorage: UserInfoStorage,
+        private val blacklistFiltering: BlacklistFilteringStorage,
         private val interopRequests: InteropRequestsProvider,
         private val appScopes: AppScopes,
         private val appStorage: AppStorage,
@@ -156,20 +160,24 @@ class GetGeneralPreferencesQuery
                             currentValue = filtering.hideNsfwContent,
                             onClicked = { updateUserSetting(UserSettings.hideNsfwContent, !filtering.hideNsfwContent) },
                         ),
-                    hideNewUserContent =
-                        Setting(
-                            currentValue = filtering.hideNewUserContent,
-                            onClicked = { updateUserSetting(UserSettings.hideNewUserContent, !filtering.hideNewUserContent) },
+                    blacklistMode =
+                        ListSetting(
+                            values = listOf(BlacklistMode.Hide, BlacklistMode.Collapse, BlacklistMode.Mark),
+                            currentValue = filtering.blacklistMode,
+                            isVisible = loggedUser != null,
+                            onSelected = blacklistFiltering::setMode,
                         ),
-                    hideContentWithNoTags =
-                        Setting(
-                            currentValue = filtering.hideContentWithNoTags,
-                            onClicked = { updateUserSetting(UserSettings.hideContentWithNoTags, !filtering.hideContentWithNoTags) },
+                    newUserContentMode =
+                        ListSetting(
+                            values = ContentFilterMode.entries,
+                            currentValue = filtering.newUserContentMode,
+                            onSelected = { updateUserSetting(UserSettings.newUserContentMode, it) },
                         ),
-                    hideBlacklistedContent =
-                        Setting(
-                            currentValue = filtering.hideBlacklistedContent,
-                            onClicked = { updateUserSetting(UserSettings.hideBlacklistedContent, !filtering.hideBlacklistedContent) },
+                    noTagsContentMode =
+                        ListSetting(
+                            values = ContentFilterMode.entries,
+                            currentValue = filtering.noTagsContentMode,
+                            onSelected = { updateUserSetting(UserSettings.noTagsContentMode, it) },
                         ),
                     manageBlackList = manageBlackList,
                     ownTags = ownTags,

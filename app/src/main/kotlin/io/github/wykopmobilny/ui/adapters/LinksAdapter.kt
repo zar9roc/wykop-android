@@ -2,6 +2,7 @@ package io.github.wykopmobilny.ui.adapters
 
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import io.github.wykopmobilny.kotlin.ContentVisibility
 import io.github.wykopmobilny.api.links.LinksApi
 import io.github.wykopmobilny.base.adapter.EndlessProgressAdapter
 import io.github.wykopmobilny.data.storage.api.AppStorage
@@ -32,7 +33,6 @@ class LinksAdapter
         private val linkShowImage by lazy { settingsPreferencesApi.linkShowImage }
         private val linkImagePosition by lazy { settingsPreferencesApi.linkImagePosition }
         private val linkShowAuthor by lazy { settingsPreferencesApi.linkShowAuthor }
-        private val hideBlacklistedViews by lazy { settingsPreferencesApi.hideBlacklistedViews }
 
         override fun getViewType(position: Int): Int =
             if (linkSimpleList) {
@@ -79,7 +79,7 @@ class LinksAdapter
             items: List<Link>,
             shouldClearAdapter: Boolean,
         ) {
-            super.addData(items.filterNot { hideBlacklistedViews && it.isBlocked }, shouldClearAdapter)
+            super.addData(items.filterNot { it.visibility == ContentVisibility.Hide }, shouldClearAdapter)
         }
 
         override fun bindHolder(

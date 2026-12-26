@@ -54,6 +54,8 @@ import io.github.wykopmobilny.databinding.ActivityNavigationBinding
 import io.github.wykopmobilny.databinding.AppAboutBottomsheetBinding
 import io.github.wykopmobilny.databinding.DrawerHeaderViewLayoutBinding
 import io.github.wykopmobilny.base.BlacklistFilteringAware
+import io.github.wykopmobilny.kotlin.BlacklistMode
+import io.github.wykopmobilny.kotlin.blacklistModeForSwitch
 import io.github.wykopmobilny.storage.api.BlacklistFilteringStorage
 import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 import io.github.wykopmobilny.kotlin.AppDispatchers
@@ -186,6 +188,8 @@ class MainNavigationActivity :
 
     @Inject
     lateinit var blacklistFiltering: BlacklistFilteringStorage
+
+    private var appliedBlacklistMode: BlacklistMode? = null
 
     @Inject
     lateinit var httpCache: Cache
@@ -432,6 +436,11 @@ class MainNavigationActivity :
     override fun onResume() {
         super.onResume()
         updateBackCallback()
+        if (appliedBlacklistMode == null) {
+            appliedBlacklistMode = blacklistFiltering.mode.value
+        } else if (appliedBlacklistMode != blacklistFiltering.mode.value) {
+            applyBlacklistMode()
+        }
         if (!presenter.isSubscribed) {
             presenter.subscribe(this)
 
@@ -467,15 +476,27 @@ class MainNavigationActivity :
             closeDrawer()
         }
         binding.blacklistSwitch.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked != blacklistFiltering.enabled.value) setBlacklistFiltering(isChecked)
+            if (isChecked != (blacklistFiltering.mode.value == BlacklistMode.Hide)) {
+                setBlacklistMode(blacklistModeForSwitch(checked = isChecked, lastVisibleMode = blacklistFiltering.lastVisibleMode))
+            }
         }
     }
 
-    private fun setBlacklistFiltering(enabled: Boolean) {
-        blacklistFiltering.setEnabled(enabled)
-        renderBlacklistToggle()
-        val message = if (enabled) R.string.blacklist_filtering_on else R.string.blacklist_filtering_off
+    private fun setBlacklistMode(mode: BlacklistMode) {
+        blacklistFiltering.setMode(mode)
+        val message =
+            when (mode) {
+                BlacklistMode.Hide -> R.string.blacklist_mode_hide
+                BlacklistMode.Collapse -> R.string.blacklist_mode_collapse
+                BlacklistMode.Mark -> R.string.blacklist_mode_mark
+            }
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        applyBlacklistMode()
+    }
+
+    private fun applyBlacklistMode() {
+        appliedBlacklistMode = blacklistFiltering.mode.value
+        renderBlacklistToggle()
         lifecycleScope.launch {
             withContext(AppDispatchers.IO) {
                 try {
@@ -504,7 +525,7 @@ class MainNavigationActivity :
     }
 
     private fun renderBlacklistToggle() {
-        val enabled = blacklistFiltering.enabled.value
+        val enabled = blacklistFiltering.mode.value == BlacklistMode.Hide
         val icon = binding.blacklistToggleIcon
         icon.setImageResource(if (enabled) R.drawable.ic_navi_blacklist else R.drawable.ic_navi_blacklist_off)
         val tint = MaterialColors.getColor(icon, if (enabled) androidx.appcompat.R.attr.colorAccent else R.attr.textColorGrey)

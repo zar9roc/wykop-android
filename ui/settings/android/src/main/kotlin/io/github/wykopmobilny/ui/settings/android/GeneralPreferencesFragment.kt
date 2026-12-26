@@ -14,6 +14,8 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
+import io.github.wykopmobilny.kotlin.BlacklistMode
+import io.github.wykopmobilny.kotlin.ContentFilterMode
 import io.github.wykopmobilny.ui.settings.android.databinding.DialogCustomApiKeyBinding
 import io.github.wykopmobilny.ui.settings.GeneralPreferencesUi
 import io.github.wykopmobilny.ui.settings.GeneralPreferencesUi.NotificationsUi.RefreshPeriodUi
@@ -53,9 +55,9 @@ internal class GeneralPreferencesFragment : PreferenceFragmentCompat() {
                     bindCheckbox("disableExitConfirmation", it.notifications.exitConfirmation)
                     bindCheckbox("showAdultContent", it.filtering.showPlus18Content)
                     bindCheckbox("hideNsfw", it.filtering.hideNsfwContent)
-                    bindCheckbox("hideLowRangeAuthors", it.filtering.hideNewUserContent)
-                    bindCheckbox("hideContentWithoutTags", it.filtering.hideContentWithNoTags)
-                    bindCheckbox("hideBlacklistedViews", it.filtering.hideBlacklistedContent)
+                    bindList("blacklistMode", it.filtering.blacklistMode, blacklistModeMapping)
+                    bindList("newUserContentMode", it.filtering.newUserContentMode, contentFilterModeMapping)
+                    bindList("noTagsContentMode", it.filtering.noTagsContentMode, contentFilterModeMapping)
                     bindPreference("blacklist", it.filtering.manageBlackList)
                     bindPreference("ownTags", if (it.filtering.ownTags.isEmpty()) null else ::openOwnTags)
                     bindCheckbox("useBuiltInBrowser", it.filtering.useEmbeddedBrowser)
@@ -69,6 +71,22 @@ internal class GeneralPreferencesFragment : PreferenceFragmentCompat() {
                 }
             }
         }
+    }
+
+    private val blacklistModeMapping by lazy {
+        mapOf(
+            BlacklistMode.Hide to getString(R.string.pref_blacklist_mode_hide),
+            BlacklistMode.Collapse to getString(R.string.pref_content_mode_collapse),
+            BlacklistMode.Mark to getString(R.string.pref_blacklist_mode_mark),
+        )
+    }
+
+    private val contentFilterModeMapping by lazy {
+        mapOf(
+            ContentFilterMode.Show to getString(R.string.pref_content_mode_show),
+            ContentFilterMode.Collapse to getString(R.string.pref_content_mode_collapse),
+            ContentFilterMode.Hide to getString(R.string.pref_content_mode_hide),
+        )
     }
 
     private val appUpdates: AppUpdates?

@@ -32,7 +32,6 @@ object EntryCommentMapperV3 {
                 // Zgłoszenia idą przez POST /v3/reports/reports (ReportWebViewActivity).
                 violationUrl = null,
                 isNsfw = value.content?.lowercase()?.contains("#nsfw") ?: false,
-                isBlocked = !value.deleted.isNullOrEmpty(),
                 deletedReason = value.deleted,
                 slug = value.slug,
                 entryAuthorNick = entryAuthorNick,

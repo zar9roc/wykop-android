@@ -2,6 +2,7 @@ package io.github.wykopmobilny.ui.adapters
 
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import io.github.wykopmobilny.kotlin.ContentVisibility
 import io.github.wykopmobilny.base.adapter.EndlessProgressAdapter
 import io.github.wykopmobilny.models.dataclass.Entry
 import io.github.wykopmobilny.models.dataclass.EntryComment
@@ -39,7 +40,6 @@ class ProfileCommentsAdapter
         private val enableEmbedPlayer by lazy { settingsPreferencesApi.enableEmbedPlayer }
         private val showAdultContent by lazy { settingsPreferencesApi.showAdultContent }
         private val hideNsfw by lazy { settingsPreferencesApi.hideNsfw }
-        private val hideBlacklistedViews by lazy { settingsPreferencesApi.hideBlacklistedViews }
 
         // Odpowiedz/cytat spod komentarza: nie ma tu paska odpowiedzi, wiec przechodzimy
         // na ekran wpisu (zakotwiczony na komentarzu) z gotowa trescia.
@@ -61,13 +61,11 @@ class ProfileCommentsAdapter
         }
 
         private fun isHiddenByBlacklist(row: EntryListRow) =
-            hideBlacklistedViews &&
-                when (row) {
-                    is EntryListRow.EntryRow -> row.entry.isBlocked
-                    // Usuniete komentarze zostaja - maja wlasna adnotacje zamiast tresci.
-                    is EntryListRow.CommentRow -> row.comment.isBlocked && row.comment.deletedReason == null
-                    is EntryListRow.LinkRow, is EntryListRow.LinkCommentRow, is EntryListRow.RelatedRow -> false
-                }
+            when (row) {
+                is EntryListRow.EntryRow -> row.entry.visibility == ContentVisibility.Hide
+                is EntryListRow.CommentRow -> row.comment.visibility == ContentVisibility.Hide
+                is EntryListRow.LinkRow, is EntryListRow.LinkCommentRow, is EntryListRow.RelatedRow -> false
+            }
 
         override fun constructViewHolder(
             parent: ViewGroup,

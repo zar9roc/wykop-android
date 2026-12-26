@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    api(projects.common.kotlinHelpers)
     api(libs.coroutines.core)
     api(libs.sqldelight.extensions)
     api(libs.kotlinx.datetime)

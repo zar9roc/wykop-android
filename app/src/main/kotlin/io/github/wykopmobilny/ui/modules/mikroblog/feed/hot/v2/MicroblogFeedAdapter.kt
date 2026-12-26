@@ -2,6 +2,7 @@ package io.github.wykopmobilny.ui.modules.mikroblog.feed.hot.v2
 
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import io.github.wykopmobilny.kotlin.ContentVisibility
 import io.github.wykopmobilny.databinding.ProgressItemBinding
 import io.github.wykopmobilny.models.dataclass.Entry
 import io.github.wykopmobilny.models.dataclass.EntryComment
@@ -49,11 +50,7 @@ internal class MicroblogFeedAdapter(
     private val hideNsfw by lazy { settingsPreferencesApi.hideNsfw }
     private val showTopComments by lazy { settingsPreferencesApi.showTopComments }
 
-    // "Ukrywaj zablokowane tresci": jak w EntriesAdapter - zablokowany wpis znika z listy
-    // zamiast wiersza "Pokaz ukryty wpis od @...". Bez tego feed V2 ignorowal ustawienie.
-    private val hideBlacklistedViews by lazy { settingsPreferencesApi.hideBlacklistedViews }
-
-    private fun List<Entry>.visible() = filterNot { hideBlacklistedViews && it.isBlocked }
+    private fun List<Entry>.visible() = filterNot { it.visibility == ContentVisibility.Hide }
 
     // Lista wierszy: wpis, a pod nim (gdy wlaczone) jego komentarze jako osobne
     // wiersze - renderowane szablonem odpowiedzi, jak na ekranie wpisu.

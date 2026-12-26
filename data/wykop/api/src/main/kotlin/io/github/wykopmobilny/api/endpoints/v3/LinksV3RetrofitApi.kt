@@ -75,7 +75,6 @@ interface LinksV3RetrofitApi {
         @Query("page") page: String? = null,
     ): WykopApiResponseV3<List<LinkResponseV3>>
 
-    @AnonymousWhenUnfiltered
     @GET("v3/links/{id}/comments")
     suspend fun getLinkComments(
         @Path("id") linkId: Long,
@@ -84,7 +83,6 @@ interface LinksV3RetrofitApi {
         @Query("page") page: Int? = null,
     ): WykopApiResponseV3<List<LinkCommentResponseV3>>
 
-    @AnonymousWhenUnfiltered
     @GET("v3/links/{linkId}/comments/{commentId}/comments")
     suspend fun getLinkCommentReplies(
         @Path("linkId") linkId: Long,
@@ -92,14 +90,12 @@ interface LinksV3RetrofitApi {
         @Query("page") page: Int? = null,
     ): WykopApiResponseV3<List<LinkCommentResponseV3>>
 
-    @AnonymousWhenUnfiltered
     @GET("v3/links/{linkId}/comments/{commentId}")
     suspend fun getLinkComment(
         @Path("linkId") linkId: Long,
         @Path("commentId") commentId: Long,
     ): WykopApiResponseV3<LinkCommentResponseV3>
 
-    @AnonymousWhenUnfiltered
     @GET("v3/links/{id}")
     suspend fun getLink(
         @Path("id") linkId: Long,
@@ -119,7 +115,6 @@ interface LinksV3RetrofitApi {
         @Path("id") linkId: Long,
     ): WykopApiResponseV3<List<LinkVoterResponseV3>>
 
-    @AnonymousWhenUnfiltered
     @GET("v3/links/{id}/related")
     suspend fun getRelated(
         @Path("id") linkId: Long,

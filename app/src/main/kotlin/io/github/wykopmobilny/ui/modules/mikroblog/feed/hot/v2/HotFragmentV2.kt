@@ -198,6 +198,8 @@ class HotFragmentV2 :
     }
 
     override fun onBlacklistFilteringChanged() {
+        mappedEntries.clear()
+        renderedIds = emptyList()
         currentUi?.swipeRefresh?.refreshAction?.invoke()
     }
 

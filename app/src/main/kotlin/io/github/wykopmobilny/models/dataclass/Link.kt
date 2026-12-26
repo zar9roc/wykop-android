@@ -2,6 +2,8 @@ package io.github.wykopmobilny.models.dataclass
 
 import android.os.Parcel
 import android.os.Parcelable
+import io.github.wykopmobilny.kotlin.BlockReason
+import io.github.wykopmobilny.kotlin.ContentVisibility
 import io.github.wykopmobilny.utils.toPrettyDate
 import kotlinx.datetime.Instant
 
@@ -29,9 +31,13 @@ class Link(
     val app: String?,
     val violationUrl: String?,
     var gotSelected: Boolean,
-    var isBlocked: Boolean = false,
+    var visibility: ContentVisibility = ContentVisibility.Show,
+    var blockReason: BlockReason? = null,
 ) : Parcelable {
     val url = "https://www.wykop.pl/link/$id"
+
+    val isBlocked: Boolean
+        get() = visibility != ContentVisibility.Show
 
     constructor(parcel: Parcel) : this(
         parcel.readLong(),
@@ -57,7 +63,7 @@ class Link(
         parcel.readString(),
         parcel.readString(),
         parcel.readByte() != 0.toByte(),
-        parcel.readByte() != 0.toByte(),
+        ContentVisibility.entries[parcel.readInt()],
     )
 
     override fun writeToParcel(
@@ -86,7 +92,7 @@ class Link(
         parcel.writeByte(if (userFavorite) 1 else 0)
         parcel.writeString(app)
         parcel.writeByte(if (gotSelected) 1 else 0)
-        parcel.writeByte(if (isBlocked) 1 else 0)
+        parcel.writeInt(visibility.ordinal)
     }
 
     override fun describeContents(): Int = 0

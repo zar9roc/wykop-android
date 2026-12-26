@@ -1,6 +1,8 @@
 package io.github.wykopmobilny.models.dataclass
 
 import io.github.wykopmobilny.api.responses.v3.links.LinkCommentResponseV3
+import io.github.wykopmobilny.kotlin.BlockReason
+import io.github.wykopmobilny.kotlin.ContentVisibility
 import io.github.wykopmobilny.utils.toPrettyDate
 import kotlinx.datetime.Instant
 
@@ -14,9 +16,11 @@ class LinkCommentV3Item(
     var isParentCollapsed: Boolean = false,
     var childCommentCount: Int = 0,
     var isNsfw: Boolean = false,
-    var isBlocked: Boolean = false,
+    var visibility: ContentVisibility = ContentVisibility.Show,
+    var blockReason: BlockReason? = null,
 ) {
     val id: Long get() = response.id
+    val isBlocked: Boolean get() = visibility != ContentVisibility.Show
     val parentId: Long? get() = response.parentId
     val deletedReason: String? get() = response.deleted
     val slug: String? get() = response.slug

@@ -18,7 +18,6 @@ object LinkCommentMapperV3 {
             embed = value.media?.let { MediaMapperV3.map(it, adult = value.adult ?: false) },
             body = value.content?.convertWykopContentToHtml(),
             isNsfw = value.content?.lowercase()?.contains("#nsfw") ?: false,
-            isBlocked = !value.deleted.isNullOrEmpty(),
         ),
     )
 }

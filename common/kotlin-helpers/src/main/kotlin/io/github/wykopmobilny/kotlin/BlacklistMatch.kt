@@ -6,6 +6,9 @@ data class BlacklistMatch(
 ) {
     val reason: String
         get() = "Czarna lista: " + (tags.map { "#$it" } + listOfNotNull(author?.let { "autor @$it" })).joinToString(", ")
+
+    val subject: String
+        get() = (tags.map { "#$it" } + listOfNotNull(author?.let { "autor" })).joinToString(", ")
 }
 
 fun findBlacklistMatch(

@@ -8,11 +8,13 @@ import io.github.wykopmobilny.domain.settings.FontSize
 import io.github.wykopmobilny.domain.settings.LinkImagePosition
 import io.github.wykopmobilny.domain.settings.UserSetting
 import io.github.wykopmobilny.domain.settings.UserSettings
+import io.github.wykopmobilny.domain.settings.contentFilterMode
 import io.github.wykopmobilny.domain.settings.get
 import io.github.wykopmobilny.domain.settings.prefs.GetMediaPreferences
 import io.github.wykopmobilny.domain.settings.prefs.MainScreen
 import io.github.wykopmobilny.domain.settings.prefs.MikroblogScreen
 import io.github.wykopmobilny.domain.settings.update
+import io.github.wykopmobilny.kotlin.ContentFilterMode
 import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -86,10 +88,10 @@ internal class InteropSettingPreferencesApi
         override val openSpoilersDialog: Boolean
             // Domyslnie inline; popup opcjonalnie (opt-in).
             get() = interop(UserSettings.openSpoilersInDialog) ?: false
-        override val hideLowRangeAuthors: Boolean
-            get() = interop(UserSettings.hideNewUserContent) ?: false
-        override val hideContentWithoutTags: Boolean
-            get() = interop(UserSettings.hideContentWithNoTags) ?: false
+        override val newUserContentMode: ContentFilterMode
+            get() = runBlocking { appStorage.contentFilterMode(UserSettings.newUserContentMode, UserSettings.hideNewUserContent).first() }
+        override val noTagsContentMode: ContentFilterMode
+            get() = runBlocking { appStorage.contentFilterMode(UserSettings.noTagsContentMode, UserSettings.hideContentWithNoTags).first() }
         override val cutImageProportion: Int?
             get() = interop(UserSettings.cutImagesProportion)?.toInt()
         override val fontSize: String
@@ -112,8 +114,6 @@ internal class InteropSettingPreferencesApi
                 }
         override val hideLinkCommentsByDefault: Boolean
             get() = interop(UserSettings.hideLinkComments) ?: false
-        override val hideBlacklistedViews: Boolean
-            get() = interop(UserSettings.hideBlacklistedContent) ?: false
         override val enableYoutubePlayer: Boolean
             get() = runBlocking { getMediaPreferences().first().useYoutubePlayer }
         override val enableEmbedPlayer: Boolean

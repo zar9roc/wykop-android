@@ -40,7 +40,6 @@ fun LinkResponseV3.filterLinkV3(owmContentFilter: OWMContentFilter) =
             // Zgłoszenia idą przez POST /v3/reports/reports (ReportWebViewActivity).
             violationUrl = null,
             gotSelected = false,
-            isBlocked = deleted ?: false,
         ),
     )
 

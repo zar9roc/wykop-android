@@ -1,5 +1,7 @@
 package io.github.wykopmobilny.models.dataclass
 
+import io.github.wykopmobilny.kotlin.BlockReason
+import io.github.wykopmobilny.kotlin.ContentVisibility
 import io.github.wykopmobilny.utils.toPrettyDate
 import kotlinx.datetime.Instant
 
@@ -18,7 +20,9 @@ class Entry(
     val app: String?,
     val violationUrl: String?,
     var isNsfw: Boolean = false,
-    var isBlocked: Boolean = false,
+    var visibility: ContentVisibility = ContentVisibility.Show,
+    var blockReason: BlockReason? = null,
+    val isDeleted: Boolean = false,
     var collapsed: Boolean = true,
     val isCommentingPossible: Boolean,
     // Czy zalogowany obserwuje dyskusje (mutowalne - toggle z menu wpisu).
@@ -31,6 +35,9 @@ class Entry(
     val editable: Boolean? = null,
     val deletable: Boolean? = null,
 ) {
+    val isBlocked: Boolean
+        get() = visibility != ContentVisibility.Show
+
     override fun equals(other: Any?): Boolean =
         if (other !is Entry) {
             false

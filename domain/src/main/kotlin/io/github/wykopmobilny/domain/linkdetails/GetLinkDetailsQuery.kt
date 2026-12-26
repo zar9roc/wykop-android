@@ -48,6 +48,10 @@ import io.github.wykopmobilny.storage.api.UserInfoStorage
 import io.github.wykopmobilny.kotlin.AppDispatchers
 import io.github.wykopmobilny.kotlin.AppScopes
 import io.github.wykopmobilny.kotlin.decodeHtmlEntities
+import io.github.wykopmobilny.kotlin.BlacklistMode
+import io.github.wykopmobilny.kotlin.ContentFilterMode
+import io.github.wykopmobilny.kotlin.VisibilityModes
+import io.github.wykopmobilny.kotlin.decideVisibility
 import io.github.wykopmobilny.kotlin.findBlacklistMatch
 import io.github.wykopmobilny.kotlin.findTagsInBody
 import io.github.wykopmobilny.ui.base.FailedAction
@@ -588,12 +592,8 @@ internal class GetLinkDetailsQuery
                     .stream(StoreReadRequest.cached(key = Unit, refresh = false))
                     .map { it.dataOrNull() }
                     .filterNotNull()
-                    .combine(blacklistFiltering.enabled) { blacklist, enabled ->
-                        BlacklistState(
-                            all = blacklist,
-                            hiding = if (enabled) blacklist else Blacklist(tags = emptySet(), users = emptySet()),
-                        )
-                    }.distinctUntilChanged(),
+                    .combine(blacklistFiltering.mode) { blacklist, mode -> BlacklistState(all = blacklist, mode = mode) }
+                    .distinctUntilChanged(),
                 viewStateStorage.state,
             ) { comments, commentPreferences, loggedUser, link, blacklist, viewState ->
                 val comparator: Comparator<LinkComment> =
@@ -624,7 +624,6 @@ internal class GetLinkDetailsQuery
                                 value
                                     .sortedBy { it.postedAt }
                                     .map { reply -> reply.toUi(loggedUser, link, commentPreferences, blacklist, viewState) }
-                                    .filterNot { it is LinkCommentUi.Hidden && commentPreferences.hideBlacklistedContent }
                             val awaitsReplies = value.isEmpty() && key.repliesCount > 0
                             val visibleRepliesCount = if (awaitsReplies) key.repliesCount else replies.size
                             val parent =
@@ -681,9 +680,8 @@ internal class GetLinkDetailsQuery
                 getMediaPreferences(),
             ) { links, filtering, image, mikroblog, media ->
                 CommentPreferences(
-                    hideNewUserContent = filtering.hideNewUserContent,
+                    newUserContentMode = filtering.newUserContentMode,
                     hideNsfwContent = filtering.hideNsfwContent,
-                    hideBlacklistedContent = filtering.hideBlacklistedContent,
                     hidePlus18Content = filtering.hidePlus18Content,
                     sort = links.commentsSort,
                     collapseByDefault = links.hideLinkComments,
@@ -727,12 +725,27 @@ internal class GetLinkDetailsQuery
                     author.profileId == link.author.profileId -> ColorConst.CommentOriginalPoster
                     else -> null
                 }
-            val isBlocked = isBlocked(commentPreferences.hideNewUserContent, blacklist.hiding)
-
-            return if (isBlocked && !viewState.forciblyShownBlockedComments.contains(id)) {
+            val blacklistMatch = withContext(AppDispatchers.Default) { blacklistMatch(blacklist.all) }
+            val decision =
+                decideVisibility(
+                    blacklistSubject = blacklistMatch?.subject,
+                    isNewUser = author.color == UserInfo.Color.Green,
+                    hasNoTags = false,
+                    modes =
+                        VisibilityModes(
+                            blacklist = blacklist.mode,
+                            newUser = commentPreferences.newUserContentMode,
+                            noTags = ContentFilterMode.Show,
+                        ),
+                    isDeleted = deletedReason != null,
+                )
+            val blockReason = decision.reason
+            return if (blockReason != null && !viewState.forciblyShownBlockedComments.contains(id)) {
                 LinkCommentUi.Hidden(
                     id = id,
                     badge = color,
+                    reason = blockReason,
+                    blacklistReason = blacklistMatch?.reason,
                     author =
                         author.toUi(
                             onClicked = null,
@@ -900,7 +913,7 @@ internal class GetLinkDetailsQuery
                                 },
                         ),
                     shareAction = safeCallback { interopRequests.request(InteropRequest.Share(url = wykopUrl(linkId = link.id))) },
-                    blacklistReason = blacklistMatch(blacklist.all)?.reason,
+                    blacklistReason = blacklistMatch?.reason,
                     clickAction =
                         safeCallback {
                             viewStateStorage.update {
@@ -1107,16 +1120,6 @@ private val LinkInfo.upvotePercentage: String?
 private val LinkComment.usedTags
     get() = findTagsInBody(body)
 
-private suspend fun LinkComment.isBlocked(
-    hideNewUserContent: Boolean,
-    blacklist: Blacklist,
-): Boolean =
-    withContext(AppDispatchers.Default) {
-        val isTooLowRank = hideNewUserContent && author.color == UserInfo.Color.Green
-
-        blacklistMatch(blacklist) != null || isTooLowRank
-    }
-
 private fun LinkComment.blacklistMatch(blacklist: Blacklist) =
     findBlacklistMatch(
         body = body,
@@ -1127,15 +1130,14 @@ private fun LinkComment.blacklistMatch(blacklist: Blacklist) =
 
 private data class BlacklistState(
     val all: Blacklist,
-    val hiding: Blacklist,
+    val mode: BlacklistMode,
 )
 
 private data class CommentPreferences(
-    val hideNewUserContent: Boolean,
+    val newUserContentMode: ContentFilterMode,
     val hideNsfwContent: Boolean,
     val sort: CommentsDefaultSort,
     val collapseByDefault: Boolean,
-    val hideBlacklistedContent: Boolean,
     val hidePlus18Content: Boolean,
     val openSpoilersInDialog: Boolean,
     val showMinifiedImages: Boolean,
