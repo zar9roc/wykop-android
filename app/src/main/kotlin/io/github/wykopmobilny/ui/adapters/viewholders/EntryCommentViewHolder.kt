@@ -1,5 +1,6 @@
 package io.github.wykopmobilny.ui.adapters.viewholders
 
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.util.TypedValue
 import android.view.View
@@ -415,6 +416,7 @@ class EntryCommentViewHolder(
         }
 
         val mBehavior = BottomSheetBehavior.from(bottomSheetView.root.parent as View)
+        (bottomSheetView.root.parent as View).backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
         dialog.setOnShowListener {
             mBehavior.peekHeight = bottomSheetView.root.height
         }
