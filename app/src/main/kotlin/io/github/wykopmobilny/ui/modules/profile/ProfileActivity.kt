@@ -252,6 +252,7 @@ class ProfileActivity :
     private fun showActivitySummary(profile: UserFullResponseV3) {
         val summary = profile.summary ?: return
         pagerAdapter.counts = listOf(summary.actions ?: 0, summary.links ?: 0, summary.entries ?: 0)
+        pagerAdapter.labelTextSizePx = obtainStyledAttributes(intArrayOf(R.attr.textSizeNormal)).use { it.getDimensionPixelSize(0, 0) }
         pagerAdapter.notifyDataSetChanged()
     }
 

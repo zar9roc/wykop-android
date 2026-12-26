@@ -1,6 +1,9 @@
 package io.github.wykopmobilny.ui.modules.profile
 
 import android.content.res.Resources
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.AbsoluteSizeSpan
 import android.util.SparseArray
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
@@ -16,6 +19,7 @@ class ProfilePagerAdapter(
 ) : androidx.fragment.app.FragmentPagerAdapter(fragmentManager) {
     val registeredFragments = SparseArray<Fragment>()
     var counts: List<Int> = emptyList()
+    var labelTextSizePx: Int = 0
 
     override fun getItem(position: Int): Fragment =
         when (position) {
@@ -52,6 +56,11 @@ class ProfilePagerAdapter(
                 1 -> resources.getString(R.string.links)
                 else -> resources.getString(SettingsR.string.mikroblog)
             }
-        return counts.getOrNull(position)?.let { "$it\n$title" } ?: title
+        val count = counts.getOrNull(position) ?: return title
+        return SpannableString("$count\n$title").apply {
+            if (labelTextSizePx > 0) {
+                setSpan(AbsoluteSizeSpan(labelTextSizePx), length - title.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
     }
 }
