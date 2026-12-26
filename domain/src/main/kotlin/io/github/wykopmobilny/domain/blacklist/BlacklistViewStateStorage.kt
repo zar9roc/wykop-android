@@ -42,7 +42,6 @@ data class BlacklistViewState(
         val items: List<String> = emptyList(),
         val profiles: Map<String, BlacklistedElementUi.ProfileUi> = emptyMap(),
         val itemStates: Map<String, ItemState> = emptyMap(),
-        val addInProgress: Boolean = false,
         val addStates: Map<String, BlacklistedDetailsUi.AddStateUi> = emptyMap(),
     )
 }

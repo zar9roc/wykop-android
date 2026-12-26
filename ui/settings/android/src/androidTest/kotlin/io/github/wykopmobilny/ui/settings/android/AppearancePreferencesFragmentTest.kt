@@ -1,5 +1,7 @@
 package io.github.wykopmobilny.ui.settings.android
 
+import io.github.wykopmobilny.kotlin.BlacklistMode
+import io.github.wykopmobilny.kotlin.ContentFilterMode
 import io.github.wykopmobilny.screenshots.BaseScreenshotTest
 import io.github.wykopmobilny.screenshots.unboundedHeight
 import io.github.wykopmobilny.ui.settings.FilteringUi
@@ -25,14 +27,16 @@ internal class AppearancePreferencesFragmentTest : BaseScreenshotTest() {
                         FilteringUi(
                             showPlus18Content = stubSetting(value = true),
                             hideNsfwContent = stubSetting(value = true),
-                            hideNewUserContent = stubSetting(value = true),
-                            hideContentWithNoTags = stubSetting(value = true),
-                            hideBlacklistedContent = stubSetting(value = true),
+                            blacklistMode = stubListSetting(value = BlacklistMode.Hide),
+                            newUserContentMode = stubListSetting(value = ContentFilterMode.Hide),
+                            noTagsContentMode = stubListSetting(value = ContentFilterMode.Hide),
                             manageBlackList = null,
+                            ownTags = emptyList(),
                             useEmbeddedBrowser = stubSetting(value = true),
                             clearSearchHistory = { },
                         ),
                     advanced = stubAdvanced(),
+                    isLoggedIn = true,
                 )
             },
         )
@@ -54,14 +58,16 @@ internal class AppearancePreferencesFragmentTest : BaseScreenshotTest() {
                         FilteringUi(
                             showPlus18Content = stubSetting(value = false),
                             hideNsfwContent = stubSetting(value = false),
-                            hideNewUserContent = stubSetting(value = false),
-                            hideContentWithNoTags = stubSetting(value = false),
-                            hideBlacklistedContent = stubSetting(value = false),
+                            blacklistMode = stubListSetting(value = BlacklistMode.Mark),
+                            newUserContentMode = stubListSetting(value = ContentFilterMode.Show),
+                            noTagsContentMode = stubListSetting(value = ContentFilterMode.Show),
                             manageBlackList = { },
+                            ownTags = emptyList(),
                             useEmbeddedBrowser = stubSetting(value = false),
                             clearSearchHistory = { },
                         ),
                     advanced = stubAdvanced(),
+                    isLoggedIn = true,
                 )
             },
         )

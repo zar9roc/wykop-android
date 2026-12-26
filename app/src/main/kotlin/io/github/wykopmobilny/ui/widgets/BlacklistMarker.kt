@@ -41,7 +41,7 @@ private fun TextView.applyNickMarkers(
         }
     val marker =
         if (blacklistReason != null) {
-            ContextCompat.getDrawable(context, R.drawable.ic_blacklist_marker)?.mutate()?.apply {
+            ContextCompat.getDrawable(context, R.drawable.ic_navi_blacklist_off)?.mutate()?.apply {
                 setTintList(context.readColorAttr(R.attr.textColorGrey))
             }
         } else {

@@ -124,8 +124,3 @@ fun decideThread(
         else -> ThreadDecision(root = ContentVisibility.Collapse, repliesVisible = false)
     }
 }
-
-fun countVisibleReplies(
-    replies: List<ContentVisibility>,
-    isDetails: Boolean,
-): Int = if (isDetails) replies.size else replies.count { it != ContentVisibility.Hide }

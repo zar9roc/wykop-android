@@ -112,7 +112,6 @@ internal class GetBlacklistDetailsQuery
                     },
             add =
                 BlacklistedDetailsUi.AddUi(
-                    inProgress = pageState.addInProgress,
                     suggestions = suggestions,
                     submit = submit,
                     states = pageState.addStates,
@@ -254,19 +253,18 @@ internal class GetBlacklistDetailsQuery
             }
 
         private fun BlacklistViewState.PageState.addStarted(key: String) =
-            copy(addInProgress = true, addStates = addStates + (key to BlacklistedDetailsUi.AddStateUi.InProgress))
+            copy(addStates = addStates + (key to BlacklistedDetailsUi.AddStateUi.InProgress))
 
         private fun BlacklistViewState.PageState.addDone(
             key: String,
             name: String,
         ) = copy(
-            addInProgress = false,
             addStates = addStates + (key to BlacklistedDetailsUi.AddStateUi.Done),
             items = if (items.any { blacklistNameKey(it) == key }) items else items + name,
         )
 
         private fun BlacklistViewState.PageState.addFailed(key: String) =
-            copy(addInProgress = false, addStates = addStates + (key to BlacklistedDetailsUi.AddStateUi.Failed))
+            copy(addStates = addStates + (key to BlacklistedDetailsUi.AddStateUi.Failed))
 
         private fun BlacklistViewState.PageState.removed(name: String) =
             copy(items = items - name, itemStates = itemStates - name, addStates = addStates - blacklistNameKey(name))

@@ -84,12 +84,4 @@ class ThreadDecisionTest {
             decide(ContentVisibility.Collapse, manual = false),
         )
     }
-
-    @Test
-    fun `reply counter skips removed replies on lists only`() {
-        val replies = listOf(ContentVisibility.Show, ContentVisibility.Collapse, ContentVisibility.Hide)
-        assertEquals(2, countVisibleReplies(replies, isDetails = false))
-        assertEquals(3, countVisibleReplies(replies, isDetails = true))
-        assertEquals(0, countVisibleReplies(emptyList(), isDetails = false))
-    }
 }

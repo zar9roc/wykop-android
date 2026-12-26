@@ -55,7 +55,6 @@ internal class BlacklistMainFragmentTest : BaseScreenshotTest() {
         elements = elements,
         add =
             BlacklistedDetailsUi.AddUi(
-                inProgress = false,
                 suggestions = null,
                 submit = {},
             ),

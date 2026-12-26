@@ -253,7 +253,6 @@
     <string name="tag_sort_newest">Najnowsze</string>
     <string name="tag_sort_best">Najlepsze</string>
     <string name="tag_archive">Archiwum</string>
-    <string name="tag_archive_reset">Resetuj</string>
     <string name="tag_filter">Sortowanie i filtry</string>
     <string name="tag_filter_multimedia">Tylko multimedia</string>
     <string name="tag_filter_multimedia_short">multimedia</string>

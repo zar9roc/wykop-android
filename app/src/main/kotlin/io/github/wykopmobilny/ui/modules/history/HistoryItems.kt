@@ -24,7 +24,6 @@ internal data class HistoryLabels(
     val thisWeek: String,
 )
 
-internal const val HISTORY_TYPE_ENTRY = "entry"
 internal const val HISTORY_TYPE_LINK = "link"
 
 internal fun buildHistoryItems(

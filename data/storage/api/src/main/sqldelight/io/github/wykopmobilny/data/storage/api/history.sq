@@ -21,11 +21,6 @@ selectAll:
 SELECT * FROM historyEntity
 ORDER BY visitedAt DESC;
 
-selectPaged:
-SELECT * FROM historyEntity
-ORDER BY visitedAt DESC
-LIMIT :limit OFFSET :offset;
-
 deleteOne:
 DELETE FROM historyEntity
 WHERE type = :type AND id = :id;

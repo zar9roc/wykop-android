@@ -55,7 +55,7 @@ class NotificationsListActivity : BaseActivity() {
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         val showRead = settingsApi.showReadNotifications
         menu.findItem(R.id.toggleReadNotifications)?.apply {
-            setIcon(if (showRead) R.drawable.ic_observe_off else R.drawable.ic_observe)
+            setIcon(if (showRead) R.drawable.ic_unobserve else R.drawable.ic_observe)
             setTitle(if (showRead) R.string.notifications_hide_read else R.string.notifications_show_read)
         }
         return super.onPrepareOptionsMenu(menu)
