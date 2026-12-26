@@ -16,6 +16,7 @@ import io.github.wykopmobilny.ui.blacklist.BlacklistedElementUi
 import io.github.wykopmobilny.ui.blacklist.GetBlacklistDetails
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 
 @BlacklistScope
@@ -28,6 +29,10 @@ internal class GetBlacklistDetailsQuery
         private val profilesRepository: ProfilesRepository,
         private val appScopes: AppScopes,
     ) : GetBlacklistDetails {
+        private val usersLoad = AtomicInteger()
+        private val tagsLoad = AtomicInteger()
+        private val domainsLoad = AtomicInteger()
+
         override fun invoke() =
             viewState.state
                 .map { state ->
@@ -125,29 +130,56 @@ internal class GetBlacklistDetailsQuery
             loadTags()
         }
 
-        private fun loadUsers() =
+        private fun loadUsers() {
+            val generation = usersLoad.incrementAndGet()
             appScopes.safe<BlacklistScope> {
                 viewState.update { it.copy(users = it.users.copy(loading = true)) }
                 runCatching { blacklistRepository.getUsers() }
-                    .onSuccess { list -> viewState.update { it.copy(users = it.users.copy(loading = false, items = list)) } }
-                    .onFailure { error -> onLoadFailure(error) { viewState.update { it.copy(users = it.users.copy(loading = false)) } } }
+                    .onSuccess { list ->
+                        if (generation == usersLoad.get()) {
+                            viewState.update { it.copy(users = it.users.copy(loading = false, items = list)) }
+                        }
+                    }.onFailure { error ->
+                        if (generation == usersLoad.get()) {
+                            onLoadFailure(error) { viewState.update { it.copy(users = it.users.copy(loading = false)) } }
+                        }
+                    }
             }
+        }
 
-        private fun loadTags() =
+        private fun loadTags() {
+            val generation = tagsLoad.incrementAndGet()
             appScopes.safe<BlacklistScope> {
                 viewState.update { it.copy(tags = it.tags.copy(loading = true)) }
                 runCatching { blacklistRepository.getTags() }
-                    .onSuccess { list -> viewState.update { it.copy(tags = it.tags.copy(loading = false, items = list)) } }
-                    .onFailure { error -> onLoadFailure(error) { viewState.update { it.copy(tags = it.tags.copy(loading = false)) } } }
+                    .onSuccess { list ->
+                        if (generation == tagsLoad.get()) {
+                            viewState.update { it.copy(tags = it.tags.copy(loading = false, items = list)) }
+                        }
+                    }.onFailure { error ->
+                        if (generation == tagsLoad.get()) {
+                            onLoadFailure(error) { viewState.update { it.copy(tags = it.tags.copy(loading = false)) } }
+                        }
+                    }
             }
+        }
 
-        private fun loadDomains() =
+        private fun loadDomains() {
+            val generation = domainsLoad.incrementAndGet()
             appScopes.safe<BlacklistScope> {
                 viewState.update { it.copy(domains = it.domains.copy(loading = true)) }
                 runCatching { blacklistRepository.getDomains() }
-                    .onSuccess { list -> viewState.update { it.copy(domains = it.domains.copy(loading = false, items = list)) } }
-                    .onFailure { error -> onLoadFailure(error) { viewState.update { it.copy(domains = it.domains.copy(loading = false)) } } }
+                    .onSuccess { list ->
+                        if (generation == domainsLoad.get()) {
+                            viewState.update { it.copy(domains = it.domains.copy(loading = false, items = list)) }
+                        }
+                    }.onFailure { error ->
+                        if (generation == domainsLoad.get()) {
+                            onLoadFailure(error) { viewState.update { it.copy(domains = it.domains.copy(loading = false)) } }
+                        }
+                    }
             }
+        }
 
         private fun onLoadFailure(
             error: Throwable,
@@ -234,6 +266,7 @@ internal class GetBlacklistDetailsQuery
                         viewState.update {
                             it.copy(users = it.users.removed(user))
                         }
+                        loadUsers()
                     }.onFailure { error ->
                         viewState.update { it.copy(users = it.users.copy(itemStates = it.users.itemStates + (user to ItemState.Error(error)))) }
                     }
@@ -247,6 +280,7 @@ internal class GetBlacklistDetailsQuery
                         viewState.update {
                             it.copy(tags = it.tags.removed(tag))
                         }
+                        loadTags()
                     }.onFailure { error ->
                         viewState.update { it.copy(tags = it.tags.copy(itemStates = it.tags.itemStates + (tag to ItemState.Error(error)))) }
                     }
@@ -260,6 +294,7 @@ internal class GetBlacklistDetailsQuery
                         viewState.update {
                             it.copy(domains = it.domains.removed(domain))
                         }
+                        loadDomains()
                     }.onFailure { error ->
                         viewState.update {
                             it.copy(domains = it.domains.copy(itemStates = it.domains.itemStates + (domain to ItemState.Error(error))))
