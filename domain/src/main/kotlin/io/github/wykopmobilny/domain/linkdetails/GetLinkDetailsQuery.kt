@@ -936,7 +936,7 @@ internal class GetLinkDetailsQuery
                                                                             commentId = id,
                                                                             body = body,
                                                                             photoUrl = embed?.takeIf { it.type != EmbedType.Video }?.id,
-                                                                            embedUrl = embed?.takeIf { it.type == EmbedType.Video }?.id,
+                                                                            embedUrl = externalEmbedUrl,
                                                                             adult = embed?.hasAdultContent == true,
                                                                         ),
                                                                     )

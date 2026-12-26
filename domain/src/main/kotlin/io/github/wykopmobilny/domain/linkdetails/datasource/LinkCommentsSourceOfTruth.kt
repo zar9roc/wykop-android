@@ -128,6 +128,7 @@ internal suspend fun persistLinkComments(
                     isFavorite = false,
                     linkId = linkId,
                     embedId = embedId,
+                    externalEmbedUrl = comment.media?.embed?.url,
                     app = comment.device,
                     violationUrl = null,
                     deletedReason = comment.deleted,
@@ -164,6 +165,7 @@ private fun SelectByLinkId.toContent() =
         userAction = userVote,
         app = app,
         userFavorite = isFavorite,
+        externalEmbedUrl = externalEmbedUrl,
         embed =
             embedId?.let {
                 Embed(

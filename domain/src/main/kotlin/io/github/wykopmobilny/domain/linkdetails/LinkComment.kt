@@ -18,6 +18,7 @@ internal data class LinkComment(
     val minusCount: Int,
     val userAction: UserVote?,
     val embed: Embed?,
+    val externalEmbedUrl: String?,
     val userFavorite: Boolean,
     // np. "moderator" - komentarz usuniety, API zwraca pusta tresc
     val deletedReason: String?,

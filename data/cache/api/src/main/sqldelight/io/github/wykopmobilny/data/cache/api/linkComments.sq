@@ -18,6 +18,7 @@ CREATE TABLE linkCommentsEntity (
     isFavorite INTEGER AS Boolean NOT NULL,
     linkId INTEGER NOT NULL,
     embedId TEXT,
+    externalEmbedUrl TEXT,
     app TEXT,
     violationUrl TEXT,
     deletedReason TEXT,
