@@ -12,131 +12,69 @@ internal class BlacklistMainFragmentTest : BaseScreenshotTest() {
 
     @Test
     fun progress() {
-        registerBlacklist(
-            blacklist = {
-                BlacklistedDetailsUi(
-                    errorDialog = null,
-                    content =
-                        BlacklistedDetailsUi.Content.Empty(
-                            isLoading = true,
-                            loadAction = {},
-                        ),
-                )
-            },
-        )
+        registerBlacklist(blacklist = { details(users = page(isLoading = true)) })
         record()
     }
 
     @Test
     fun empty() {
-        registerBlacklist(
-            blacklist = {
-                BlacklistedDetailsUi(
-                    errorDialog = null,
-                    content =
-                        BlacklistedDetailsUi.Content.Empty(
-                            isLoading = false,
-                            loadAction = {},
-                        ),
-                )
-            },
-        )
+        registerBlacklist(blacklist = { details() })
         record()
     }
 
     @Test
     fun tagsTab() {
-        registerBlacklist(
-            blacklist = {
-                BlacklistedDetailsUi(
-                    errorDialog = null,
-                    content =
-                        BlacklistedDetailsUi.Content.WithData(
-                            tags =
-                                BlacklistedDetailsUi.Content.WithData.ElementPage(
-                                    isRefreshing = false,
-                                    refreshAction = {},
-                                    elements =
-                                        listOf(
-                                            BlacklistedElementUi(
-                                                name = "fixture-tag-1",
-                                                state =
-                                                    BlacklistedElementUi.StateUi.Default(
-                                                        unblock = {},
-                                                    ),
-                                            ),
-                                            BlacklistedElementUi(
-                                                name = "fixture-tag-2",
-                                                state = BlacklistedElementUi.StateUi.InProgress,
-                                            ),
-                                            BlacklistedElementUi(
-                                                name = loremIpsum(20),
-                                                state =
-                                                    BlacklistedElementUi.StateUi.Error(
-                                                        showError = {},
-                                                    ),
-                                            ),
-                                        ),
-                                ),
-                            users =
-                                BlacklistedDetailsUi.Content.WithData.ElementPage(
-                                    isRefreshing = false,
-                                    refreshAction = {},
-                                    elements = emptyList(),
-                                ),
-                        ),
-                )
-            },
+        registerBlacklist(blacklist = { details(tags = page(elements = elements("fixture-tag"))) })
+        record(
+            beforeScreenshot = { findViewById<ViewPager2>(R.id.viewPager).setCurrentItem(2, false) },
         )
-        record()
     }
 
     @Test
     fun usersTab() {
-        registerBlacklist(
-            blacklist = {
-                BlacklistedDetailsUi(
-                    errorDialog = null,
-                    content =
-                        BlacklistedDetailsUi.Content.WithData(
-                            tags =
-                                BlacklistedDetailsUi.Content.WithData.ElementPage(
-                                    isRefreshing = false,
-                                    refreshAction = {},
-                                    elements = emptyList(),
-                                ),
-                            users =
-                                BlacklistedDetailsUi.Content.WithData.ElementPage(
-                                    isRefreshing = false,
-                                    refreshAction = {},
-                                    elements =
-                                        listOf(
-                                            BlacklistedElementUi(
-                                                name = "fixture-user-1",
-                                                state =
-                                                    BlacklistedElementUi.StateUi.Default(
-                                                        unblock = {},
-                                                    ),
-                                            ),
-                                            BlacklistedElementUi(
-                                                name = "fixture-user-2",
-                                                state = BlacklistedElementUi.StateUi.InProgress,
-                                            ),
-                                            BlacklistedElementUi(
-                                                name = loremIpsum(20),
-                                                state =
-                                                    BlacklistedElementUi.StateUi.Error(
-                                                        showError = {},
-                                                    ),
-                                            ),
-                                        ),
-                                ),
-                        ),
-                )
-            },
-        )
-        record(
-            beforeScreenshot = { findViewById<ViewPager2>(R.id.viewPager).setCurrentItem(1, false) },
-        )
+        registerBlacklist(blacklist = { details(users = page(elements = elements("fixture-user"))) })
+        record()
     }
+
+    private fun details(
+        users: BlacklistedDetailsUi.ElementPage = page(),
+        domains: BlacklistedDetailsUi.ElementPage = page(),
+        tags: BlacklistedDetailsUi.ElementPage = page(),
+    ) = BlacklistedDetailsUi(
+        errorDialog = null,
+        users = users,
+        domains = domains,
+        tags = tags,
+    )
+
+    private fun page(
+        isLoading: Boolean = false,
+        elements: List<BlacklistedElementUi> = emptyList(),
+    ) = BlacklistedDetailsUi.ElementPage(
+        isLoading = isLoading,
+        elements = elements,
+        add =
+            BlacklistedDetailsUi.AddUi(
+                inProgress = false,
+                suggestions = null,
+                submit = {},
+            ),
+        refreshAction = {},
+    )
+
+    private fun elements(prefix: String) =
+        listOf(
+            BlacklistedElementUi(
+                name = "$prefix-1",
+                state = BlacklistedElementUi.StateUi.Default(unblock = {}),
+            ),
+            BlacklistedElementUi(
+                name = "$prefix-2",
+                state = BlacklistedElementUi.StateUi.InProgress,
+            ),
+            BlacklistedElementUi(
+                name = loremIpsum(20),
+                state = BlacklistedElementUi.StateUi.Error(showError = {}),
+            ),
+        )
 }

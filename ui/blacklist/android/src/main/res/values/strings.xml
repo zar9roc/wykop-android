@@ -4,12 +4,27 @@
     <string name="blacklist_tab_title_tags">Tagi</string>
     <string name="blacklist_tab_title_users">Użytkownicy</string>
     <string name="blacklist_tab_title_domains">Strony</string>
-    <string name="blacklist_add_user_hint">Dodaj użytkownika</string>
-    <string name="blacklist_add_tag_hint">Dodaj tag</string>
-    <string name="blacklist_add_domain_hint">Dodaj stronę (np. example.com)</string>
-    <string name="blacklist_add">Dodaj</string>
+    <string name="blacklist_add_user">Zablokuj użytkownika</string>
+    <string name="blacklist_add_tag">Zablokuj tag</string>
+    <string name="blacklist_add_domain">Zablokuj stronę</string>
+    <string name="blacklist_search_user_hint">Nazwa użytkownika</string>
+    <string name="blacklist_search_tag_hint">Nazwa tagu</string>
+    <string name="blacklist_search_domain_hint" translatable="false">example.com</string>
+    <string name="blacklist_search_min_chars">Wpisz min. 2 znaki</string>
+    <string name="blacklist_search_domain_prompt">Wpisz adres strony, np. example.com</string>
+    <string name="blacklist_search_domain_invalid">Podaj poprawny adres strony, np. example.com</string>
+    <string name="blacklist_search_no_results">Brak wyników</string>
+    <string name="blacklist_search_error">Nie udało się pobrać podpowiedzi</string>
+    <string name="blacklist_search_add_typed">Dodaj „%1$s”</string>
+    <string name="blacklist_search_block_typed">Zablokuj „%1$s”</string>
+    <string name="blacklist_search_action_block">Zablokuj %1$s</string>
+    <string name="blacklist_search_blocked">Zablokowano</string>
+    <string name="blacklist_search_blocked_name">Zablokowano %1$s</string>
+    <string name="blacklist_search_already_on_list">Już na liście</string>
+    <string name="blacklist_search_failed">Nie udało się zablokować</string>
+    <string name="blacklist_search_undo">Cofnij</string>
+    <string name="blacklist_search_close">Zamknij</string>
     <string name="blacklist_empty">Lista jest pusta.</string>
     <string name="retry">Spróbuj ponownie</string>
     <string name="cancel">OK</string>
 </resources>
-

@@ -6,6 +6,7 @@ import io.github.wykopmobilny.domain.repositories.ProfilesRepository
 import io.github.wykopmobilny.domain.repositories.TagsRepository
 import io.github.wykopmobilny.domain.utils.safe
 import io.github.wykopmobilny.kotlin.AppScopes
+import io.github.wykopmobilny.kotlin.blacklistNameKey
 import io.github.wykopmobilny.ui.base.FailedAction
 import io.github.wykopmobilny.ui.base.ItemState
 import io.github.wykopmobilny.ui.base.Resource
@@ -98,6 +99,11 @@ internal class GetBlacklistDetailsQuery
                     inProgress = pageState.addInProgress,
                     suggestions = suggestions,
                     submit = submit,
+                    states = pageState.addStates,
+                    undo = { name ->
+                        val key = blacklistNameKey(name)
+                        unblock(pageState.items.firstOrNull { blacklistNameKey(it) == key } ?: name)
+                    },
                 ),
             refreshAction = ::refresh,
         )
@@ -157,37 +163,58 @@ internal class GetBlacklistDetailsQuery
             appScopes.safe<BlacklistScope> {
                 val clean = name.trim().removePrefix("@")
                 if (clean.isBlank()) return@safe
-                viewState.update { it.copy(users = it.users.copy(addInProgress = true)) }
+                val key = blacklistNameKey(clean)
+                viewState.update { it.copy(users = it.users.addStarted(key)) }
                 runCatching { profilesRepository.blockUser(clean) }
                     .onSuccess {
-                        viewState.update { it.copy(users = it.users.copy(addInProgress = false)) }
+                        viewState.update { it.copy(users = it.users.addDone(key, clean)) }
                         loadUsers()
-                    }.onFailure { error -> onAddFailure(error) { viewState.update { it.copy(users = it.users.copy(addInProgress = false)) } } }
+                    }.onFailure { error -> onAddFailure(error) { viewState.update { it.copy(users = it.users.addFailed(key)) } } }
             }
 
         private fun addTag(name: String) =
             appScopes.safe<BlacklistScope> {
                 val clean = name.trim().removePrefix("#")
                 if (clean.isBlank()) return@safe
-                viewState.update { it.copy(tags = it.tags.copy(addInProgress = true)) }
+                val key = blacklistNameKey(clean)
+                viewState.update { it.copy(tags = it.tags.addStarted(key)) }
                 runCatching { tagsRepository.blockTag(clean) }
                     .onSuccess {
-                        viewState.update { it.copy(tags = it.tags.copy(addInProgress = false)) }
+                        viewState.update { it.copy(tags = it.tags.addDone(key, clean)) }
                         loadTags()
-                    }.onFailure { error -> onAddFailure(error) { viewState.update { it.copy(tags = it.tags.copy(addInProgress = false)) } } }
+                    }.onFailure { error -> onAddFailure(error) { viewState.update { it.copy(tags = it.tags.addFailed(key)) } } }
             }
 
         private fun addDomain(name: String) =
             appScopes.safe<BlacklistScope> {
                 val clean = name.trim()
                 if (clean.isBlank()) return@safe
-                viewState.update { it.copy(domains = it.domains.copy(addInProgress = true)) }
+                val key = blacklistNameKey(clean)
+                viewState.update { it.copy(domains = it.domains.addStarted(key)) }
                 runCatching { blacklistRepository.blockDomain(clean) }
                     .onSuccess {
-                        viewState.update { it.copy(domains = it.domains.copy(addInProgress = false)) }
+                        viewState.update { it.copy(domains = it.domains.addDone(key, clean)) }
                         loadDomains()
-                    }.onFailure { error -> onAddFailure(error) { viewState.update { it.copy(domains = it.domains.copy(addInProgress = false)) } } }
+                    }.onFailure { error -> onAddFailure(error) { viewState.update { it.copy(domains = it.domains.addFailed(key)) } } }
             }
+
+        private fun BlacklistViewState.PageState.addStarted(key: String) =
+            copy(addInProgress = true, addStates = addStates + (key to BlacklistedDetailsUi.AddStateUi.InProgress))
+
+        private fun BlacklistViewState.PageState.addDone(
+            key: String,
+            name: String,
+        ) = copy(
+            addInProgress = false,
+            addStates = addStates + (key to BlacklistedDetailsUi.AddStateUi.Done),
+            items = if (items.any { blacklistNameKey(it) == key }) items else items + name,
+        )
+
+        private fun BlacklistViewState.PageState.addFailed(key: String) =
+            copy(addInProgress = false, addStates = addStates + (key to BlacklistedDetailsUi.AddStateUi.Failed))
+
+        private fun BlacklistViewState.PageState.removed(name: String) =
+            copy(items = items - name, itemStates = itemStates - name, addStates = addStates - blacklistNameKey(name))
 
         private fun onAddFailure(
             error: Throwable,
@@ -205,7 +232,7 @@ internal class GetBlacklistDetailsQuery
                 runCatching { profilesRepository.unblockUser(user) }
                     .onSuccess {
                         viewState.update {
-                            it.copy(users = it.users.copy(items = it.users.items - user, itemStates = it.users.itemStates - user))
+                            it.copy(users = it.users.removed(user))
                         }
                     }.onFailure { error ->
                         viewState.update { it.copy(users = it.users.copy(itemStates = it.users.itemStates + (user to ItemState.Error(error)))) }
@@ -218,7 +245,7 @@ internal class GetBlacklistDetailsQuery
                 runCatching { tagsRepository.unblockTag(tag) }
                     .onSuccess {
                         viewState.update {
-                            it.copy(tags = it.tags.copy(items = it.tags.items - tag, itemStates = it.tags.itemStates - tag))
+                            it.copy(tags = it.tags.removed(tag))
                         }
                     }.onFailure { error ->
                         viewState.update { it.copy(tags = it.tags.copy(itemStates = it.tags.itemStates + (tag to ItemState.Error(error)))) }
@@ -231,7 +258,7 @@ internal class GetBlacklistDetailsQuery
                 runCatching { blacklistRepository.unblockDomain(domain) }
                     .onSuccess {
                         viewState.update {
-                            it.copy(domains = it.domains.copy(items = it.domains.items - domain, itemStates = it.domains.itemStates - domain))
+                            it.copy(domains = it.domains.removed(domain))
                         }
                     }.onFailure { error ->
                         viewState.update {

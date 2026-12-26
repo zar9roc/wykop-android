@@ -23,7 +23,11 @@ class BlacklistedDetailsUi(
         // null => brak autopodpowiedzi (domeny wpisywane recznie w polu tekstowym)
         val suggestions: (suspend (String) -> List<String>)?,
         val submit: (String) -> Unit,
+        val states: Map<String, AddStateUi> = emptyMap(),
+        val undo: (String) -> Unit = {},
     )
+
+    enum class AddStateUi { InProgress, Done, Failed }
 }
 
 class BlacklistedElementUi(

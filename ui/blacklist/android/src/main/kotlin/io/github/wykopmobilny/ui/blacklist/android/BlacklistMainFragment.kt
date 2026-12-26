@@ -7,10 +7,12 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayoutMediator
 import io.github.wykopmobilny.ui.blacklist.BlacklistDependencies
 import io.github.wykopmobilny.ui.blacklist.GetBlacklistDetails
 import io.github.wykopmobilny.ui.blacklist.android.databinding.FragmentBlacklistMainBinding
+import io.github.wykopmobilny.ui.blacklist.android.search.BlacklistSearchDialogFragment
 import io.github.wykopmobilny.utils.bindings.bindBackButton
 import io.github.wykopmobilny.utils.bindings.collectErrorDialog
 import io.github.wykopmobilny.utils.destroyDependency
@@ -42,6 +44,22 @@ internal class BlacklistMainFragment : Fragment(R.layout.fragment_blacklist_main
             tab.setText(blacklistAdapter.getTitle(position))
         }.attach()
 
+        val addLabels = listOf(R.string.blacklist_add_user, R.string.blacklist_add_domain, R.string.blacklist_add_tag)
+        binding.viewPager.registerOnPageChangeCallback(
+            object : ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) {
+                    binding.fabAdd.contentDescription = getString(addLabels[position])
+                }
+            },
+        )
+        binding.fabAdd.setOnClickListener {
+            if (childFragmentManager.findFragmentByTag(SEARCH_DIALOG_TAG) == null) {
+                BlacklistSearchDialogFragment
+                    .newInstance(blacklistAdapter.getType(binding.viewPager.currentItem))
+                    .show(childFragmentManager, SEARCH_DIALOG_TAG)
+            }
+        }
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val shared = getBlacklistDetails()
@@ -53,5 +71,9 @@ internal class BlacklistMainFragment : Fragment(R.layout.fragment_blacklist_main
     override fun onDestroy() {
         super.onDestroy()
         requireContext().destroyDependency<BlacklistDependencies>()
+    }
+
+    private companion object {
+        const val SEARCH_DIALOG_TAG = "blacklistSearch"
     }
 }

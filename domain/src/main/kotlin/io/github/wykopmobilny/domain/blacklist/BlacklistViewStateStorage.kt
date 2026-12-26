@@ -3,6 +3,7 @@ package io.github.wykopmobilny.domain.blacklist
 import io.github.wykopmobilny.domain.blacklist.di.BlacklistScope
 import io.github.wykopmobilny.ui.base.ItemState
 import io.github.wykopmobilny.ui.base.Resource
+import io.github.wykopmobilny.ui.blacklist.BlacklistedDetailsUi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
@@ -40,5 +41,6 @@ data class BlacklistViewState(
         val items: List<String> = emptyList(),
         val itemStates: Map<String, ItemState> = emptyMap(),
         val addInProgress: Boolean = false,
+        val addStates: Map<String, BlacklistedDetailsUi.AddStateUi> = emptyMap(),
     )
 }

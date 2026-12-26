@@ -18,11 +18,13 @@ internal class BlacklistAdapter(
             else -> error("unsupported")
         }
 
-    override fun createFragment(position: Int) =
+    fun getType(position: Int) =
         when (position) {
-            0 -> BlacklistPageFragment.newInstance(BlacklistPageType.USERS)
-            1 -> BlacklistPageFragment.newInstance(BlacklistPageType.DOMAINS)
-            2 -> BlacklistPageFragment.newInstance(BlacklistPageType.TAGS)
+            0 -> BlacklistPageType.USERS
+            1 -> BlacklistPageType.DOMAINS
+            2 -> BlacklistPageType.TAGS
             else -> error("unsupported")
         }
+
+    override fun createFragment(position: Int) = BlacklistPageFragment.newInstance(getType(position))
 }
