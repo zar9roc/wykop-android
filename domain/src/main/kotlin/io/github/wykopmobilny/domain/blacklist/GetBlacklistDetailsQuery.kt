@@ -1,6 +1,8 @@
 package io.github.wykopmobilny.domain.blacklist
 
 import io.github.wykopmobilny.domain.blacklist.di.BlacklistScope
+import io.github.wykopmobilny.domain.navigation.InteropRequest
+import io.github.wykopmobilny.domain.navigation.InteropRequestsProvider
 import io.github.wykopmobilny.domain.repositories.BlacklistRepository
 import io.github.wykopmobilny.domain.repositories.ProfilesRepository
 import io.github.wykopmobilny.domain.repositories.TagsRepository
@@ -28,6 +30,7 @@ internal class GetBlacklistDetailsQuery
         private val tagsRepository: TagsRepository,
         private val profilesRepository: ProfilesRepository,
         private val appScopes: AppScopes,
+        private val interopRequests: InteropRequestsProvider,
     ) : GetBlacklistDetails {
         private val usersLoad = AtomicInteger()
         private val tagsLoad = AtomicInteger()
@@ -55,6 +58,7 @@ internal class GetBlacklistDetailsQuery
                                 unblock = ::unblockUser,
                                 submit = ::addUser,
                                 suggestions = blacklistRepository::suggestUsers,
+                                open = { name -> InteropRequest.Profile(name.removePrefix("@")) },
                             ),
                         domains =
                             page(
@@ -69,6 +73,7 @@ internal class GetBlacklistDetailsQuery
                                 unblock = ::unblockTag,
                                 submit = ::addTag,
                                 suggestions = blacklistRepository::suggestTags,
+                                open = { name -> InteropRequest.Tag(name.removePrefix("#")) },
                             ),
                     )
                 }.onStart { if (viewState.markLoadStartedIfNeeded()) loadAll() }
@@ -78,6 +83,7 @@ internal class GetBlacklistDetailsQuery
             unblock: (String) -> Unit,
             submit: (String) -> Unit,
             suggestions: (suspend (String) -> List<String>)?,
+            open: ((String) -> InteropRequest)? = null,
         ) = BlacklistedDetailsUi.ElementPage(
             isLoading = pageState.loading,
             elements =
@@ -96,6 +102,10 @@ internal class GetBlacklistDetailsQuery
                                     ItemState.InProgress -> BlacklistedElementUi.StateUi.InProgress
 
                                     null -> BlacklistedElementUi.StateUi.Default(unblock = { unblock(name) })
+                                },
+                            onClick =
+                                open?.let { request ->
+                                    { appScopes.safe<BlacklistScope> { interopRequests.request(request(name)) } }
                                 },
                         )
                     },

@@ -33,6 +33,7 @@ class BlacklistedDetailsUi(
 class BlacklistedElementUi(
     val name: String,
     val state: StateUi,
+    val onClick: (() -> Unit)? = null,
 ) {
     sealed class StateUi {
         data class Default(

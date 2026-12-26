@@ -35,6 +35,8 @@ internal class BlacklistPageAdapter :
     ) {
         val item = getItem(position)
         holder.binding.name.text = item.name
+        holder.binding.root.setOnClickListener(item.onClick?.let { onClick -> { onClick() } })
+        holder.binding.root.isClickable = item.onClick != null
         when (val state = item.state) {
             is BlacklistedElementUi.StateUi.Default -> {
                 holder.binding.progress.isVisible = false
