@@ -52,6 +52,6 @@ class ProfilePagerAdapter(
                 1 -> resources.getString(R.string.links)
                 else -> resources.getString(SettingsR.string.mikroblog)
             }
-        return counts.getOrNull(position)?.let { "$title $it" } ?: title
+        return counts.getOrNull(position)?.let { "$it\n$title" } ?: title
     }
 }
