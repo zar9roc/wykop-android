@@ -3,6 +3,9 @@ package io.github.wykopmobilny.api.filters
 import io.github.wykopmobilny.api.patrons.PatronsApi
 import io.github.wykopmobilny.api.patrons.getBadgeFor
 import io.github.wykopmobilny.data.storage.api.AppStorage
+import io.github.wykopmobilny.kotlin.findBlacklistMatch
+import io.github.wykopmobilny.kotlin.findTagsInBody
+import io.github.wykopmobilny.models.dataclass.Author
 import io.github.wykopmobilny.models.dataclass.Entry
 import io.github.wykopmobilny.models.dataclass.EntryComment
 import io.github.wykopmobilny.models.dataclass.Link
@@ -25,8 +28,7 @@ class OWMContentFilter
                 author.badge = patronsApi.getBadgeFor(author)
                 isBlocked =
                     isBlocked ||
-                    body.bodyContainsBlockedTags() ||
-                    author.nick.isUserBlocked() ||
+                    author.markBlacklisted(body) ||
                     (settingsPreferencesApi.hideLowRangeAuthors && author.group == 0) ||
                     (settingsPreferencesApi.hideContentWithoutTags && !body.bodyContainsTags())
             }
@@ -36,8 +38,7 @@ class OWMContentFilter
                 author.badge = patronsApi.getBadgeFor(author)
                 isBlocked =
                     isBlocked ||
-                    body.bodyContainsBlockedTags() ||
-                    author.nick.isUserBlocked() ||
+                    author.markBlacklisted(body) ||
                     (settingsPreferencesApi.hideLowRangeAuthors && author.group == 0)
             }
 
@@ -46,8 +47,7 @@ class OWMContentFilter
                 author.badge = patronsApi.getBadgeFor(author)
                 isBlocked =
                     isBlocked ||
-                    body?.bodyContainsBlockedTags() ?: false ||
-                    author.nick.isUserBlocked() ||
+                    author.markBlacklisted(body) ||
                     (settingsPreferencesApi.hideLowRangeAuthors && author.group == 0)
             }
 
@@ -56,39 +56,38 @@ class OWMContentFilter
                 gotSelected = appStorage.linksQueries.contains(linkId = id).executeAsOne() > 0
                 isBlocked =
                     isBlocked ||
-                    tags.bodyContainsBlockedTags() ||
-                    author?.nick?.isUserBlocked() ?: false ||
+                    matchesBlacklist(tags, author) ||
                     (settingsPreferencesApi.hideLowRangeAuthors && author?.group == 0)
             }
 
-        // [a-z] lapal tylko male litery - tagi z wielka litera (#Wordziel) albo polskimi
-        // znakami byly niewykrywane. \p{L} + IGNORE_CASE obejmuje wszystkie litery.
-        private val tagsRegex = "(^|\\s)(#[\\p{L}\\d_-]+)".toRegex(RegexOption.IGNORE_CASE)
+        private fun String.bodyContainsTags() = findTagsInBody(this.removeHtml()).isNotEmpty()
 
-        private fun String.bodyContainsTags() = tagsRegex.containsMatchIn(this.removeHtml())
-
-        private fun String.bodyContainsBlockedTags(): Boolean {
-            if (!blacklistFiltering.enabled.value) return false
+        private fun Author.markBlacklisted(body: String?): Boolean {
             val blockedTags = appStorage.blacklistQueries.allTags().executeAsList()
-            if (blockedTags.isEmpty()) return false
-            val blockedLower = blockedTags.map { it.lowercase() }
-            // matchEntire wymagalo, by CALA tresc byla jednym tagiem - dla realnych
-            // wpisow (tekst + tagi) zwracalo null i blokada nigdy nie dzialala.
-            // findAll wyciaga WSZYSTKIE tagi z tresci; grupa 2 = "#tag".
-            val tagsInBody =
-                tagsRegex
-                    .findAll(this.removeHtml())
-                    .map { it.groupValues[2].removePrefix("#").lowercase() }
-                    .toSet()
-            return tagsInBody.any { it in blockedLower }
+            val blockedUsers = appStorage.blacklistQueries.allProfiles().executeAsList()
+            val match =
+                findBlacklistMatch(
+                    body = body?.takeIf { blockedTags.isNotEmpty() }?.removeHtml(),
+                    authorNick = nick,
+                    blockedTags = blockedTags,
+                    blockedUsers = blockedUsers,
+                )
+            blacklistReason = match?.reason
+            return match != null && blacklistFiltering.enabled.value
         }
 
-        private fun String.isUserBlocked(): Boolean {
-            if (!blacklistFiltering.enabled.value) return false
-            val nick = this.removePrefix("@").lowercase()
-            return appStorage.blacklistQueries
-                .allProfiles()
-                .executeAsList()
-                .any { it.lowercase() == nick }
-        }
+        private fun matchesBlacklist(
+            body: String?,
+            author: Author?,
+        ): Boolean =
+            author?.markBlacklisted(body)
+                ?: (
+                    blacklistFiltering.enabled.value &&
+                        findBlacklistMatch(
+                            body = body?.removeHtml(),
+                            authorNick = null,
+                            blockedTags = appStorage.blacklistQueries.allTags().executeAsList(),
+                            blockedUsers = emptyList(),
+                        ) != null
+                )
     }

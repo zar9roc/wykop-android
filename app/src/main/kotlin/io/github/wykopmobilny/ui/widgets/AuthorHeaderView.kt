@@ -31,6 +31,7 @@ class AuthorHeaderView(
                 setOnClickListener { openProfile(author.nick) }
                 setTextColor(context.getGroupColor(group))
                 setNoteCard(hasNote)
+                setBlacklistMarker(blacklistReason)
             }
             binding.authorAvatarView.setAuthor(this)
             binding.authorAvatarView.setOnClickListener { openProfile(author.nick) }

@@ -24,6 +24,7 @@ import io.github.wykopmobilny.ui.modules.NewNavigator
 import io.github.wykopmobilny.ui.modules.report.ReportType
 import io.github.wykopmobilny.ui.widgets.WykopEmbedView
 import io.github.wykopmobilny.ui.widgets.bindNoteMenuItem
+import io.github.wykopmobilny.ui.widgets.setBlacklistMarker
 import io.github.wykopmobilny.ui.widgets.setNoteCard
 import io.github.wykopmobilny.utils.api.getGroupColor
 import io.github.wykopmobilny.utils.copyText
@@ -131,6 +132,7 @@ class EntryCommentViewHolder(
                 setTextColor(context.getGroupColor(group))
                 setOnClickListener { navigator.openProfileActivity(nick) }
                 setNoteCard(hasNote)
+                setBlacklistMarker(blacklistReason)
             }
             binding.patronBadgeTextView.isVisible = badge != null
             badge?.let {

@@ -14,6 +14,7 @@ import io.github.wykopmobilny.ui.fragments.linkcomments.LinkCommentActionListene
 import io.github.wykopmobilny.ui.fragments.linkcomments.LinkCommentViewListener
 import io.github.wykopmobilny.ui.modules.NewNavigator
 import io.github.wykopmobilny.ui.widgets.WykopEmbedView
+import io.github.wykopmobilny.ui.widgets.setBlacklistMarker
 import io.github.wykopmobilny.ui.widgets.buttons.MinusVoteButton
 import io.github.wykopmobilny.ui.widgets.buttons.PlusVoteButton
 import io.github.wykopmobilny.utils.api.getGroupColor
@@ -114,6 +115,7 @@ class LinkCommentViewHolder(
                 text = nick
                 setTextColor(context.getGroupColor(group))
                 setOnClickListener { }
+                setBlacklistMarker(blacklistReason)
             }
             binding.dateTextView.text = linkComment.date.replace(" temu", "")
             linkComment.app?.takeIf { it.isNotEmpty() }?.let {

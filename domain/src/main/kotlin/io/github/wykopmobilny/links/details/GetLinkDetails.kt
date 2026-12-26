@@ -58,6 +58,7 @@ sealed class LinkDetailsHeaderUi {
         val moreAction: () -> Unit,
         val addCommentAction: () -> Unit,
         val relatedCountAction: (() -> Unit)? = null,
+        val blacklistReason: String? = null,
     ) : LinkDetailsHeaderUi()
 }
 
@@ -126,5 +127,6 @@ sealed class LinkCommentUi {
         val clickAction: () -> Unit,
         val profileAction: () -> Unit = author.avatar.onClicked ?: {},
         val shareAction: () -> Unit,
+        val blacklistReason: String? = null,
     ) : LinkCommentUi()
 }

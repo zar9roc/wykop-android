@@ -22,6 +22,8 @@ class Author(
     // wylacznie na backendzie - lokalne nadpisanie jest swiadomym obejsciem tego buga.
     var hasNote: Boolean = false,
 ) : Parcelable {
+    var blacklistReason: String? = null
+
     constructor(parcel: Parcel) : this(
         parcel.readString()!!,
         parcel.readString()!!,

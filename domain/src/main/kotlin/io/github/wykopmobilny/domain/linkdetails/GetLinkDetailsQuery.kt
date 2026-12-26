@@ -48,6 +48,7 @@ import io.github.wykopmobilny.storage.api.UserInfoStorage
 import io.github.wykopmobilny.kotlin.AppDispatchers
 import io.github.wykopmobilny.kotlin.AppScopes
 import io.github.wykopmobilny.kotlin.decodeHtmlEntities
+import io.github.wykopmobilny.kotlin.findBlacklistMatch
 import io.github.wykopmobilny.kotlin.findTagsInBody
 import io.github.wykopmobilny.ui.base.FailedAction
 import io.github.wykopmobilny.ui.base.Resource
@@ -115,7 +116,7 @@ internal class GetLinkDetailsQuery
                 relatedLinksFlow(),
                 userInfoStorage.loggedUser,
                 getLinksPreferences(),
-            ) { link, viewState, (comments, toggleCommentsAction), relatedLinks, loggedUser, linkpreferences ->
+            ) { link, viewState, (comments, toggleCommentsAction, linkBlacklistReason), relatedLinks, loggedUser, linkpreferences ->
                 val header =
                     if (link == null) {
                         LinkDetailsHeaderUi.Loading
@@ -218,6 +219,7 @@ internal class GetLinkDetailsQuery
                                         onClick = safeCallback { interopRequests.request(InteropRequest.Tag(tag)) },
                                     )
                                 },
+                            blacklistReason = linkBlacklistReason,
                             viewLinkAction = safeCallback { interopRequests.request(InteropRequest.WebBrowser(link.sourceUrl)) },
                             favoriteButton =
                                 ToggleButtonUi(
@@ -580,7 +582,10 @@ internal class GetLinkDetailsQuery
                     .map { it.dataOrNull() }
                     .filterNotNull()
                     .combine(blacklistFiltering.enabled) { blacklist, enabled ->
-                        if (enabled) blacklist else Blacklist(tags = emptySet(), users = emptySet())
+                        BlacklistState(
+                            all = blacklist,
+                            hiding = if (enabled) blacklist else Blacklist(tags = emptySet(), users = emptySet()),
+                        )
                     }.distinctUntilChanged(),
                 viewStateStorage.state,
             ) { comments, commentPreferences, loggedUser, link, blacklist, viewState ->
@@ -590,7 +595,7 @@ internal class GetLinkDetailsQuery
                         CommentsDefaultSort.New -> compareByDescending { it.postedAt }
                         CommentsDefaultSort.Old -> compareBy { it.postedAt }
                     }
-                link ?: return@combine emptyMap<ParentCommentUi, List<LinkCommentUi>>() to null
+                link ?: return@combine Triple(emptyMap<ParentCommentUi, List<LinkCommentUi>>(), null, null)
 
                 // `key` w ponizszej lambdzie to komentarz glowny - id docelowego bierzemy wczesniej.
                 val initialCommentId = key.initialCommentId
@@ -644,7 +649,14 @@ internal class GetLinkDetailsQuery
                     } else {
                         safeCallback { viewStateStorage.update { it.copy(collapsedIds = emptySet()) } }
                     }
-                commentsUi to commentsAction
+                val linkBlacklistReason =
+                    findBlacklistMatch(
+                        body = link.tags.joinToString(" ") { "#$it" },
+                        authorNick = link.author.profileId,
+                        blockedTags = blacklist.all.tags,
+                        blockedUsers = blacklist.all.users,
+                    )?.reason
+                Triple(commentsUi, commentsAction, linkBlacklistReason)
             }
 
         private fun getCommentPreferences(): Flow<CommentPreferences> =
@@ -691,7 +703,7 @@ internal class GetLinkDetailsQuery
             loggedUser: LoggedUserInfo?,
             link: LinkInfo,
             commentPreferences: CommentPreferences,
-            blacklist: Blacklist,
+            blacklist: BlacklistState,
             viewState: LinkDetailsViewState,
         ): LinkCommentUi {
             val color =
@@ -701,7 +713,7 @@ internal class GetLinkDetailsQuery
                     author.profileId == link.author.profileId -> ColorConst.CommentOriginalPoster
                     else -> null
                 }
-            val isBlocked = isBlocked(commentPreferences.hideNewUserContent, blacklist)
+            val isBlocked = isBlocked(commentPreferences.hideNewUserContent, blacklist.hiding)
 
             return if (isBlocked && !viewState.forciblyShownBlockedComments.contains(id)) {
                 LinkCommentUi.Hidden(
@@ -874,6 +886,7 @@ internal class GetLinkDetailsQuery
                                 },
                         ),
                     shareAction = safeCallback { interopRequests.request(InteropRequest.Share(url = wykopUrl(linkId = link.id))) },
+                    blacklistReason = blacklistMatch(blacklist.all)?.reason,
                     clickAction =
                         safeCallback {
                             viewStateStorage.update {
@@ -1085,12 +1098,23 @@ private suspend fun LinkComment.isBlocked(
     blacklist: Blacklist,
 ): Boolean =
     withContext(AppDispatchers.Default) {
-        val blockedTagsUsed = usedTags.intersect(blacklist.tags)
-        val linkAuthorOnBlackList = blacklist.users.contains(author.profileId)
         val isTooLowRank = hideNewUserContent && author.color == UserInfo.Color.Green
 
-        blockedTagsUsed.isNotEmpty() || linkAuthorOnBlackList || isTooLowRank
+        blacklistMatch(blacklist) != null || isTooLowRank
     }
+
+private fun LinkComment.blacklistMatch(blacklist: Blacklist) =
+    findBlacklistMatch(
+        body = body,
+        authorNick = author.profileId,
+        blockedTags = blacklist.tags,
+        blockedUsers = blacklist.users,
+    )
+
+private data class BlacklistState(
+    val all: Blacklist,
+    val hiding: Blacklist,
+)
 
 private data class CommentPreferences(
     val hideNewUserContent: Boolean,

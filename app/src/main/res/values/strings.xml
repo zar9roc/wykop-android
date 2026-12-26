@@ -295,6 +295,7 @@
     <string name="tag_settings_load_error">Nie udało się wczytać</string>
 
     <string name="hidden_comment_reveal">Pokaż ukryty komentarz</string>
+    <string name="blacklist_marker_description">%1$s. Treść z czarnej listy. %2$s</string>
     <string name="collapsed_replies">%1$s ukrytych komentarzy</string>
 
     <string name="private_message">Wiadomość prywatna</string>

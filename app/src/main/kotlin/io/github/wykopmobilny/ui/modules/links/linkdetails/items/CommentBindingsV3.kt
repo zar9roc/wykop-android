@@ -17,6 +17,7 @@ import io.github.wykopmobilny.models.dataclass.Embed
 import io.github.wykopmobilny.ui.components.widgets.ColorConst
 import io.github.wykopmobilny.ui.components.widgets.EmbedMediaUi
 import io.github.wykopmobilny.ui.widgets.WykopEmbedView
+import io.github.wykopmobilny.ui.widgets.setBlacklistMarker
 import io.github.wykopmobilny.ui.widgets.setNoteCard
 import io.github.wykopmobilny.utils.bindings.setOnClick
 import io.github.wykopmobilny.utils.bindings.setOnLongClick
@@ -131,6 +132,7 @@ internal fun TopLinkCommentLayoutBinding.bindParentCommentV3(
         nameView.setOnClick(data.profileAction)
         // Zolta kartka notatki tuz za nickiem (jak na mikroblogu).
         nameView.setNoteCard(data.author.hasNote)
+        nameView.setBlacklistMarker(data.blacklistReason)
     }
     val dateView = authorHeaderView.findViewById<TextView>(R.id.entryDateTextView)
     if (dateView != null) {
@@ -219,6 +221,7 @@ internal fun LinkCommentLayoutBinding.bindReplyCommentV3(
     authorTextView.setTextColor(authorColor)
     // Zolta kartka notatki tuz za nickiem (jak na mikroblogu).
     authorTextView.setNoteCard(comment.author.hasNote)
+    authorTextView.setBlacklistMarker(comment.blacklistReason)
 
     // Date
     dateTextView.text = comment.app?.let { "${comment.postedAgo} via $it" } ?: comment.postedAgo
@@ -286,6 +289,7 @@ internal fun LinkCommentLayoutBinding.bindHiddenCommentV3(
         data.author.color?.toColorInt(authorTextView.context)
             ?: authorTextView.context.readColorAttr(AppcompatR.attr.colorControlNormal)
     authorTextView.setTextColor(authorColor)
+    authorTextView.setBlacklistMarker(null)
 
     // Collapse count
     collapseButtonImageView.isVisible = parent.collapsedCount != null
@@ -324,6 +328,7 @@ internal fun LinkCommentLayoutBinding.bindHiddenReplyV3(comment: LinkCommentUi.H
         comment.author.color?.toColorInt(authorTextView.context)
             ?: authorTextView.context.readColorAttr(AppcompatR.attr.colorControlNormal)
     authorTextView.setTextColor(authorColor)
+    authorTextView.setBlacklistMarker(null)
 
     // Badge
     val badgeColor =

@@ -16,6 +16,7 @@ import io.github.wykopmobilny.databinding.LinkDetailsHeaderLayoutBinding
 import io.github.wykopmobilny.links.details.LinkDetailsHeaderUi
 import io.github.wykopmobilny.ui.components.widgets.AvatarUi
 import io.github.wykopmobilny.ui.components.widgets.ColorConst
+import io.github.wykopmobilny.ui.widgets.setBlacklistMarker
 import io.github.wykopmobilny.utils.bindings.setOnClick
 import io.github.wykopmobilny.utils.textview.BetterLinkMovementMethod
 import androidx.appcompat.R as AppcompatR
@@ -58,6 +59,7 @@ internal fun LinkDetailsHeaderLayoutBinding.bindHeaderV3(
             header.author.color?.toColorInt(userTextView.context)
                 ?: userTextView.context.readColorAttr(AppcompatR.attr.colorControlNormal)
         userTextView.setTextColor(authorColor)
+        userTextView.setBlacklistMarker(header.blacklistReason)
 
         // Date & domain
         dateTextView.text = header.postedAgo
