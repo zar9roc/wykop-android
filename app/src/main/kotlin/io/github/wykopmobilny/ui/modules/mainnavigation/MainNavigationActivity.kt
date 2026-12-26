@@ -32,8 +32,11 @@ import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.os.postDelayed
 import androidx.core.view.GravityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.core.widget.ImageViewCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
@@ -69,7 +72,6 @@ import io.github.wykopmobilny.ui.modules.history.HistoryFragment
 import io.github.wykopmobilny.ui.modules.search.SearchFragment
 import io.github.wykopmobilny.ui.widgets.BadgeDrawerDrawable
 import io.github.wykopmobilny.ui.widgets.drawerheaderview.DrawerHeaderWidget
-import io.github.wykopmobilny.utils.applyStatusBarInsets
 import io.github.wykopmobilny.utils.linkhandler.WykopLinkHandler
 import io.github.wykopmobilny.utils.openBrowser
 import io.github.wykopmobilny.utils.shortcuts.ShortcutsDispatcher
@@ -143,6 +145,7 @@ class MainNavigationActivity :
     var tapDoubleClickedMillis = 0L
     private var backCallback: OnBackPressedCallback? = null
 
+    private var drawerTopInset = 0
     private val navHeader by lazy { binding.navigationView.getHeaderView(0) as DrawerHeaderWidget }
     private val navHeaderBinding by lazy { DrawerHeaderViewLayoutBinding.bind(navHeader) }
     private val actionBarToggle by lazy {
@@ -318,19 +321,23 @@ class MainNavigationActivity :
         }
 
         (binding.navigationView.getChildAt(0) as NavigationMenuView).isVerticalScrollBarEnabled = false
-        // NavigationView przekazuje gorny inset tylko do headera, ktory przy wylogowaniu
-        // jest GONE - padding na calym NavigationView dziala niezaleznie od stanu headera.
-        binding.navigationView.applyStatusBarInsets()
+        ViewCompat.setOnApplyWindowInsetsListener(binding.navigationView) { _, windowInsets ->
+            drawerTopInset = windowInsets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()).top
+            applyDrawerTopInset()
+            windowInsets
+        }
 
         actionBarToggle.drawerArrowDrawable = badgeDrawable
         binding.toolbar.toolbar.tag = binding.toolbar.toolbar.overflowIcon // We want to save original overflow icon drawable into memory.
         navHeader.showDrawerHeader(userManagerApi.isUserAuthorized(), userManagerApi.getUserCredentials())
+        applyDrawerTopInset()
         showUsersMenu(userManagerApi.isUserAuthorized())
         // Awatar/tlo zmienione na stronie po zalogowaniu: naglowek szuflady sledzi zapisane dane,
         // a raz na proces sprawdzamy /v3/profile (zapis tylko przy roznicy).
         lifecycleScope.launch {
             userManagerApi.credentialsChanges.drop(1).collect { credentials ->
                 navHeader.showDrawerHeader(credentials != null, credentials)
+                applyDrawerTopInset()
             }
         }
         userManagerApi.refreshOwnProfileOnce()
@@ -510,6 +517,7 @@ class MainNavigationActivity :
         renderBlacklistToggle()
 
         navHeader.isVisible = value
+        applyDrawerTopInset()
         navHeader.apply {
             navHeaderBinding.navNotificationsTag.setOnClickListener {
                 deselectItems()
@@ -521,6 +529,11 @@ class MainNavigationActivity :
                 navigator.openNotificationsListActivity(NotificationsListActivity.PRESELECT_NOTIFICATIONS)
             }
         }
+    }
+
+    private fun applyDrawerTopInset() {
+        navHeader.setStatusBarInset(drawerTopInset)
+        binding.navigationView.updatePadding(top = if (navHeader.isVisible) 0 else drawerTopInset)
     }
 
     private fun openMainFragment() {

@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.AttributeSet
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import io.github.wykopmobilny.R
 import io.github.wykopmobilny.databinding.DrawerHeaderViewLayoutBinding
 import io.github.wykopmobilny.ui.modules.profile.ProfileActivity
 import io.github.wykopmobilny.utils.getActivityContext
@@ -39,6 +41,15 @@ class DrawerHeaderWidget(
         set(value) {
             binding.navNotifications.text = value.toString()
         }
+
+    fun setStatusBarInset(top: Int) {
+        binding.backgroundImage.updateLayoutParams {
+            height = resources.getDimensionPixelSize(R.dimen.drawer_header_background_image_height) + top
+        }
+        binding.navProfileImageCard.updateLayoutParams<MarginLayoutParams> {
+            topMargin = resources.getDimensionPixelSize(R.dimen.drawer_header_avatar_margin_top) + top
+        }
+    }
 
     fun showDrawerHeader(
         isUserAuthorized: Boolean,
