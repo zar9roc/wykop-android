@@ -9,6 +9,7 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.Toolbar
 import androidx.core.os.BundleCompat
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import dagger.android.support.AndroidSupportInjection
@@ -264,6 +265,7 @@ internal class LinkDetailsFragment : Fragment(R.layout.activity_link_details) {
                         binding.loadingView.isVisible = ui.isInitialLoading
                         val loadError = ui.loadError
                         binding.loadErrorView.isVisible = loadError != null
+                        binding.recyclerView.isInvisible = ui.isInitialLoading || loadError != null
                         if (loadError != null) {
                             binding.loadErrorMessage.text = loadError.message
                             binding.loadErrorRetryButton.setOnClickListener { loadError.retryAction() }

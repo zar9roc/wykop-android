@@ -81,6 +81,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.periodUntil
+import java.io.IOException
 import java.net.URL
 import javax.inject.Inject
 import kotlin.math.roundToInt
@@ -479,7 +480,12 @@ internal class GetLinkDetailsQuery
                     loadError =
                         viewState.generalResource.failedAction?.takeIf { link == null }?.let { error ->
                             LinkLoadErrorUi(
-                                message = error.cause.message ?: error.cause.toString(),
+                                message =
+                                    if (error.cause is IOException) {
+                                        "Brak połączenia z internetem. Sprawdź sieć i spróbuj ponownie."
+                                    } else {
+                                        error.cause.message ?: error.cause.toString()
+                                    },
                                 retryAction = error.retryAction ?: swipeRefresh.refreshAction,
                             )
                         },
