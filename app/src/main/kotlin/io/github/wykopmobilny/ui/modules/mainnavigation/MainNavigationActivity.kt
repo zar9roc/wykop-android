@@ -58,6 +58,7 @@ import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 import io.github.wykopmobilny.kotlin.AppDispatchers
 import io.github.wykopmobilny.ui.dialogs.confirmationDialog
 import io.github.wykopmobilny.ui.modules.NewNavigator
+import io.github.wykopmobilny.ui.modules.blacklist.BlacklistActivity
 import io.github.wykopmobilny.ui.modules.favorite.FavoriteFragment
 import io.github.wykopmobilny.ui.modules.links.hits.HitsFragment
 import io.github.wykopmobilny.ui.modules.links.promoted.PromotedFragment
@@ -106,7 +107,6 @@ class MainNavigationActivity :
         const val TARGET_NOTIFICATIONS = "TARGET_NOTIFICATIONS"
         private const val EXTRA_DEBUG_TARGET_TAB = "debug_target_tab"
         private const val TAG = "MainNavigationActivity"
-        private const val BLACKLIST_OFF_ALPHA = 0.5f
 
         private val TAB_TO_MENU_ID =
             mapOf(
@@ -459,11 +459,16 @@ class MainNavigationActivity :
             },
         )
         binding.navigationView.setNavigationItemSelectedListener(this)
-        binding.blacklistToggle.setOnClickListener { toggleBlacklistFiltering() }
+        binding.blacklistOpen.setOnClickListener {
+            startActivity(BlacklistActivity.createIntent(this))
+            closeDrawer()
+        }
+        binding.blacklistSwitch.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked != blacklistFiltering.enabled.value) setBlacklistFiltering(isChecked)
+        }
     }
 
-    private fun toggleBlacklistFiltering() {
-        val enabled = !blacklistFiltering.enabled.value
+    private fun setBlacklistFiltering(enabled: Boolean) {
         blacklistFiltering.setEnabled(enabled)
         renderBlacklistToggle()
         val message = if (enabled) R.string.blacklist_filtering_on else R.string.blacklist_filtering_off
@@ -497,9 +502,7 @@ class MainNavigationActivity :
         icon.setImageResource(if (enabled) R.drawable.ic_navi_blacklist else R.drawable.ic_navi_blacklist_off)
         val tint = MaterialColors.getColor(icon, if (enabled) androidx.appcompat.R.attr.colorAccent else R.attr.textColorGrey)
         ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(tint))
-        val alpha = if (enabled) 1f else BLACKLIST_OFF_ALPHA
-        icon.alpha = alpha
-        binding.blacklistToggleLabel.alpha = alpha
+        binding.blacklistSwitch.isChecked = enabled
     }
 
     override fun showUsersMenu(value: Boolean) {

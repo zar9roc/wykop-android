@@ -70,30 +70,53 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/drawer_footer_height"
             android:layout_gravity="bottom"
-            android:background="?attr/selectableItemBackground"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
             android:visibility="gone"
             >
 
-            <ImageView
-                android:id="@+id/blacklistToggleIcon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_navi_blacklist"
-                />
+            <LinearLayout
+                android:id="@+id/blacklistOpen"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                >
 
-            <TextView
-                android:id="@+id/blacklistToggleLabel"
+                <ImageView
+                    android:id="@+id/blacklistToggleIcon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_navi_blacklist"
+                    />
+
+                <TextView
+                    android:id="@+id/blacklistToggleLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="32dp"
+                    android:text="@string/blacklist_toggle"
+                    android:textAppearance="@style/NavigationDrawerStyle"
+                    android:textColor="?android:textColor"
+                    />
+
+            </LinearLayout>
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/blacklistSwitch"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="32dp"
-                android:text="@string/blacklist_toggle"
-                android:textAppearance="@style/NavigationDrawerStyle"
-                android:textColor="?android:textColor"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/blacklist_filtering_switch"
+                android:minWidth="48dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
                 />
 
         </LinearLayout>
