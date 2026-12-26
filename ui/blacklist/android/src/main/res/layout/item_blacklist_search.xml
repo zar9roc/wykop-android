@@ -76,7 +76,7 @@
             android:background="?selectableItemBackgroundBorderless"
             android:padding="12dp"
             app:tint="?android:attr/textColorPrimary"
-            tools:src="@drawable/ic_lock_open"
+            tools:src="@drawable/ic_blacklist_lock_open"
             />
     </FrameLayout>
 </LinearLayout>

@@ -66,10 +66,16 @@ internal class BlacklistSearchAdapter(
             when (row.status) {
                 BlacklistSearchRow.Status.Done, BlacklistSearchRow.Status.OnList -> R.drawable.ic_blacklist_lock
                 BlacklistSearchRow.Status.Failed -> BaseR.drawable.ic_exclamation_round
-                BlacklistSearchRow.Status.Available, BlacklistSearchRow.Status.InProgress -> BaseR.drawable.ic_lock_open
+                BlacklistSearchRow.Status.Available, BlacklistSearchRow.Status.InProgress -> R.drawable.ic_blacklist_lock_open
             },
         )
-        ImageViewCompat.setImageTintList(binding.action, ColorStateList.valueOf(if (greyed) secondary else primary))
+        val actionTint =
+            when (row.status) {
+                BlacklistSearchRow.Status.Done -> MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorAccent)
+                BlacklistSearchRow.Status.OnList -> secondary
+                else -> primary
+            }
+        ImageViewCompat.setImageTintList(binding.action, ColorStateList.valueOf(actionTint))
         binding.action.contentDescription =
             when (row.status) {
                 BlacklistSearchRow.Status.Done -> context.getString(R.string.blacklist_search_blocked_name, row.label)
