@@ -95,9 +95,11 @@ class TagRepository
                         tag = details.name,
                         isObserved = details.follow ?: false,
                         isBlocked = details.blacklist ?: false,
-                        isOwn = details.personal ?: false,
+                        isPersonal = details.personal ?: false,
                         description = details.description,
                         background = details.media?.photo?.url,
+                        canEdit = details.editable ?: false,
+                        author = details.author,
                     )
                 }
 

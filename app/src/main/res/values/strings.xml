@@ -256,6 +256,9 @@
     <string name="tag_filter_reset">Resetuj filtry</string>
     <string name="tag_tab_all">Wszystko</string>
     <string name="tag_tab_author">Autor</string>
+    <string name="tag_personal">Tag autorski</string>
+    <string name="tag_personal_with_author">Tag autorski ·</string>
+    <string name="tag_description_toggle">Rozwiń lub zwiń opis</string>
     <string name="tag_archive_strip">Archiwum: %1$s</string>
     <string name="tag_empty">Brak treści w tym tagu</string>
     <string name="tag_empty_filtered">Brak treści dla filtrów: %1$s</string>

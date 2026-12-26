@@ -4,11 +4,19 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ImageSpan
 import android.view.MenuItem
+import android.view.View
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.viewpager.widget.ViewPager
+import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.color.MaterialColors
 import io.github.aakira.napier.Napier
 import io.github.wykopmobilny.R
 import io.github.wykopmobilny.api.responses.ObserveStateResponse
@@ -19,8 +27,11 @@ import io.github.wykopmobilny.data.storage.api.PreferenceEntity
 import io.github.wykopmobilny.databinding.ActivityTagBinding
 import io.github.wykopmobilny.databinding.SearchEmptyViewBinding
 import io.github.wykopmobilny.databinding.TagFilterBottomsheetBinding
+import io.github.wykopmobilny.models.mapper.apiv3.AuthorMapperV3
 import io.github.wykopmobilny.ui.dialogs.MonthYearPickerDialog
 import io.github.wykopmobilny.ui.modules.NavigatorApi
+import io.github.wykopmobilny.ui.modules.profile.ProfileActivity
+import io.github.wykopmobilny.utils.api.getGroupColor
 import io.github.wykopmobilny.utils.loadImage
 import io.github.wykopmobilny.utils.usermanager.UserManagerApi
 import io.github.wykopmobilny.utils.usermanager.isUserAuthorized
@@ -48,6 +59,8 @@ class TagActivity :
         private const val PREF_SORT = "tag.filter.sort"
         private const val PREF_MULTIMEDIA = "tag.filter.multimedia"
         private const val PREF_ARCHIVE_PREFIX = "tag.archive."
+        private const val DESCRIPTION_COLLAPSED_LINES = 3
+        private const val LOCK_ICON_SIZE_DP = 16
 
         private val MONTH_NAMES =
             listOf(
@@ -410,9 +423,74 @@ class TagActivity :
             binding.backgroundImg.loadImage(background)
             binding.toolbar.toolbar.setBackgroundResource(BaseR.drawable.gradient_toolbar_up)
         }
-        pagerAdapter.showAuthorTab = tagMeta.isOwn
+        pagerAdapter.showAuthorTab = tagMeta.isPersonal
+        bindHeader(tagMeta)
         if (!tabChangedByUser) selectSavedTab()
         invalidateOptionsMenu()
+    }
+
+    private fun bindHeader(tagMeta: TagMetaResponse) {
+        if (tagMeta.isPersonal) {
+            val lock = AppCompatResources.getDrawable(this, R.drawable.ic_lock)?.mutate()
+            if (lock != null) {
+                val size = (LOCK_ICON_SIZE_DP * resources.displayMetrics.density).toInt()
+                lock.setBounds(0, 0, size, size)
+                lock.setTint(MaterialColors.getColor(binding.toolbar.toolbar, android.R.attr.textColorPrimary))
+                val title = SpannableString("\n  #$tagName")
+                title.setSpan(ImageSpan(lock, ImageSpan.ALIGN_BASELINE), 1, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                supportActionBar?.title = title
+            }
+        }
+        val description = tagMeta.description?.trim().orEmpty()
+        val showHeader = tagMeta.isPersonal || description.isNotEmpty()
+        binding.tagHeader.isVisible = showHeader
+        if (!showHeader) return
+
+        val toolbarContainer = binding.toolbar.toolbar.parent as View
+        val toolbarParams = toolbarContainer.layoutParams as AppBarLayout.LayoutParams
+        val headerParams = binding.tagHeader.layoutParams as AppBarLayout.LayoutParams
+        if (toolbarParams.scrollFlags and AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL != 0) {
+            toolbarParams.scrollFlags = AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
+            toolbarContainer.layoutParams = toolbarParams
+            headerParams.scrollFlags = AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
+        } else {
+            headerParams.scrollFlags = 0
+        }
+        binding.tagHeader.layoutParams = headerParams
+
+        binding.tagHeaderAuthor.isVisible = tagMeta.isPersonal
+        val author = tagMeta.author?.let(AuthorMapperV3::map)
+        binding.tagHeaderAvatar.isVisible = author != null
+        binding.tagHeaderNick.isVisible = author != null
+        binding.tagHeaderAuthorLabel.setText(
+            if (author != null) R.string.tag_personal_with_author else R.string.tag_personal,
+        )
+        if (author != null) {
+            binding.tagHeaderAvatar.loadImage(author.avatarUrl, placeholder = BaseR.drawable.avatar)
+            binding.tagHeaderNick.text = "@${author.nick}"
+            binding.tagHeaderNick.setTextColor(getGroupColor(author.group))
+            binding.tagHeaderAuthor.setOnClickListener {
+                startActivity(ProfileActivity.createIntent(this, author.nick))
+            }
+        }
+
+        binding.tagHeaderDescriptionRow.isVisible = description.isNotEmpty()
+        binding.tagHeaderDescription.text = description
+        val toggleDescription =
+            View.OnClickListener {
+                val expand = binding.tagHeaderDescription.maxLines == DESCRIPTION_COLLAPSED_LINES
+                binding.tagHeaderDescription.maxLines = if (expand) Int.MAX_VALUE else DESCRIPTION_COLLAPSED_LINES
+                binding.tagHeaderExpand.rotation = if (expand) 180f else 0f
+            }
+        binding.tagHeaderDescription.doOnNextLayout {
+            val layout = binding.tagHeaderDescription.layout ?: return@doOnNextLayout
+            val truncated = layout.lineCount > 0 && layout.getEllipsisCount(layout.lineCount - 1) > 0
+            binding.tagHeaderExpand.isVisible = truncated
+            if (truncated) {
+                binding.tagHeaderExpand.setOnClickListener(toggleDescription)
+                binding.tagHeaderDescription.setOnClickListener(toggleDescription)
+            }
+        }
     }
 
     override fun setObserveState(tagState: ObserveStateResponse) {

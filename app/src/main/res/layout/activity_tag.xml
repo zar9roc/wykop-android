@@ -38,6 +38,95 @@
 
         </FrameLayout>
 
+        <LinearLayout
+            android:id="@+id/tagHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/padding_dp_huge"
+            android:paddingTop="@dimen/padding_dp_small"
+            android:paddingEnd="@dimen/padding_dp_small"
+            android:paddingBottom="@dimen/padding_dp_mini"
+            android:visibility="gone"
+            app:layout_scrollFlags="scroll"
+            >
+
+            <LinearLayout
+                android:id="@+id/tagHeaderAuthor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="32dp"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                >
+
+                <TextView
+                    android:id="@+id/tagHeaderAuthorLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textSize="?attr/textSizeNormal"
+                    />
+
+                <ImageView
+                    android:id="@+id/tagHeaderAvatar"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="@dimen/padding_dp_tiny"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerCrop"
+                    />
+
+                <TextView
+                    android:id="@+id/tagHeaderNick"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/padding_dp_tiny"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textSize="?attr/textSizeNormal"
+                    android:textStyle="bold"
+                    />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/tagHeaderDescriptionRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                >
+
+                <TextView
+                    android:id="@+id/tagHeaderDescription"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="3"
+                    android:paddingTop="@dimen/padding_dp_mini"
+                    android:paddingBottom="@dimen/padding_dp_mini"
+                    android:textSize="?attr/textSizeNormal"
+                    />
+
+                <ImageView
+                    android:id="@+id/tagHeaderExpand"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/tag_description_toggle"
+                    android:padding="4dp"
+                    android:src="?attr/expandDrawable"
+                    android:visibility="gone"
+                    />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tabLayout"
             style="@style/TabLayout"
