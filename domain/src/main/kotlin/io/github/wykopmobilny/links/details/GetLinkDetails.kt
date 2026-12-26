@@ -101,6 +101,9 @@ data class ParentCommentUi(
     val collapsedCount: String?,
     val toggleExpansionStateAction: (() -> Unit)?,
     val data: LinkCommentUi,
+    val isCollapsed: Boolean = false,
+    val awaitsReplies: Boolean = false,
+    val isLoadingReplies: Boolean = false,
 )
 
 sealed class LinkCommentUi {

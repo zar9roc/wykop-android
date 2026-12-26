@@ -109,13 +109,21 @@ class LinkCommentsPager
         fun loadReplies(
             linkId: Long,
             commentId: Long,
+            showProgress: Boolean = false,
         ) {
             val currentGeneration = generation.get()
             if (!requestedReplyThreads.add(commentId)) return
+            if (showProgress) viewStateStorage.update { it.copy(loadingReplyThreads = it.loadingReplyThreads + commentId) }
             appScopes.safeKeyed<LinkDetailsScope>(key) {
-                val ok = loadRepliesInternal(linkId, commentId) { generation.get() == currentGeneration }
-                // Błąd sieci → pozwól spróbować ponownie przy kolejnym wejściu w viewport.
-                if (!ok) requestedReplyThreads.remove(commentId)
+                try {
+                    val ok = loadRepliesInternal(linkId, commentId) { generation.get() == currentGeneration }
+                    // Błąd sieci → pozwól spróbować ponownie przy kolejnym wejściu w viewport.
+                    if (!ok) requestedReplyThreads.remove(commentId)
+                } finally {
+                    if (showProgress) {
+                        viewStateStorage.update { it.copy(loadingReplyThreads = it.loadingReplyThreads - commentId) }
+                    }
+                }
             }
         }
 

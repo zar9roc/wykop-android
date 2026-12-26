@@ -190,6 +190,10 @@ internal fun TopLinkCommentLayoutBinding.bindParentCommentV3(
         messageTextView.text =
             root.context.getString(R.string.collapsed_replies, collapsedCount.removePrefix("+"))
         messageTextView.setOnClick(parent.toggleExpansionStateAction)
+    } else if (parent.isLoadingReplies) {
+        messageTextView.isVisible = true
+        messageTextView.setText(R.string.loading_replies)
+        messageTextView.setOnClick(null)
     } else {
         messageTextView.isVisible = false
     }

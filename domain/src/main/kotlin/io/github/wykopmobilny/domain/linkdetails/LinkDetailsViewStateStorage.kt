@@ -30,6 +30,7 @@ data class LinkDetailsViewState(
     val deletedContentDialog: String? = null,
     val expandedComments: Set<Long> = emptySet(),
     val collapsedIds: Set<Long> = emptySet(),
+    val loadingReplyThreads: Set<Long> = emptySet(),
     val optionsVisibleIds: Set<Long> = emptySet(),
     val picker: OptionPickerUi? = null,
     val snackbar: String? = null,

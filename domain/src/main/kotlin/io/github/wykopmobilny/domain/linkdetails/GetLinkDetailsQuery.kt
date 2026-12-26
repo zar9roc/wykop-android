@@ -625,11 +625,17 @@ internal class GetLinkDetailsQuery
                                     .sortedBy { it.postedAt }
                                     .map { reply -> reply.toUi(loggedUser, link, commentPreferences, blacklist, viewState) }
                                     .filterNot { it is LinkCommentUi.Hidden && commentPreferences.hideBlacklistedContent }
+                            val awaitsReplies = value.isEmpty() && key.repliesCount > 0
+                            val visibleRepliesCount = if (awaitsReplies) key.repliesCount else replies.size
                             val parent =
                                 ParentCommentUi(
-                                    collapsedCount = if (isCollapsed && replies.isNotEmpty()) "+${replies.size}" else null,
+                                    collapsedCount = if (isCollapsed && visibleRepliesCount > 0) "+$visibleRepliesCount" else null,
+                                    isCollapsed = isCollapsed,
+                                    awaitsReplies = awaitsReplies,
+                                    isLoadingReplies =
+                                        !isCollapsed && awaitsReplies && viewState.loadingReplyThreads.contains(key.id),
                                     toggleExpansionStateAction =
-                                        if (replies.isNotEmpty()) {
+                                        if (visibleRepliesCount > 0) {
                                             safeCallback {
                                                 viewStateStorage.update {
                                                     val updated = if (isToggled) it.collapsedIds - key.id else it.collapsedIds + key.id

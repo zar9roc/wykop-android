@@ -508,8 +508,8 @@ internal class LinkDetailsFragment : Fragment(R.layout.activity_link_details) {
             val item = adapter.currentList.getOrNull(position)
             // Takze watki z odpowiedziami w cache - po odswiezeniu moga byc nieaktualne.
             // Pager pobiera kazdy watek raz na odswiezenie.
-            if (item is LinkDetailsListItem.ParentComment) {
-                pager.loadReplies(linkId, item.id)
+            if (item is LinkDetailsListItem.ParentComment && !item.comment.isCollapsed) {
+                pager.loadReplies(linkId, item.id, showProgress = item.comment.awaitsReplies)
             }
         }
     }

@@ -28,6 +28,7 @@ internal data class LinkComment(
     // Uprawnienia zalogowanego z API v3 (null = API nie podalo).
     val editable: Boolean?,
     val deletable: Boolean?,
+    val repliesCount: Int,
 ) {
     /** Tresc usunietego komentarza do podgladu/kopiowania; null gdy komentarz nie jest usuniety albo brak sluga. */
     val deletedContent: String?
