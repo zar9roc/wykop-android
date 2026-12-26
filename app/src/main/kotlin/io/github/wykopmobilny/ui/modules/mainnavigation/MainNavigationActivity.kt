@@ -265,7 +265,9 @@ class MainNavigationActivity :
             }
         }
 
-        item.isChecked = true
+        if (item.itemId !in setOf(R.id.login, R.id.your_profile, R.id.logout, R.id.nav_settings, R.id.about)) {
+            item.isChecked = true
+        }
         binding.drawerLayout.closeDrawers()
         return true
     }
