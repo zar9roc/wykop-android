@@ -9,11 +9,14 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import io.github.wykopmobilny.R
 import io.github.wykopmobilny.base.BaseActivity
 import io.github.wykopmobilny.base.BaseFragment
+import io.github.wykopmobilny.base.BlacklistFilteringAware
 import io.github.wykopmobilny.databinding.ActivityMywykopBinding
 import io.github.wykopmobilny.utils.viewBinding
 import io.github.wykopmobilny.ui.settings.android.R as SettingsR
 
-class MyWykopFragment : BaseFragment(R.layout.activity_mywykop) {
+class MyWykopFragment :
+    BaseFragment(R.layout.activity_mywykop),
+    BlacklistFilteringAware {
     companion object {
         fun newInstance() = MyWykopFragment()
     }
@@ -38,6 +41,10 @@ class MyWykopFragment : BaseFragment(R.layout.activity_mywykop) {
         binding.tabLayout.setupWithViewPager(binding.pager)
 
         (activity as BaseActivity).supportActionBar?.setTitle(SettingsR.string.mywykop)
+    }
+
+    override fun onBlacklistFilteringChanged() {
+        if (view != null) onRefresh()
     }
 
     fun onRefresh() {

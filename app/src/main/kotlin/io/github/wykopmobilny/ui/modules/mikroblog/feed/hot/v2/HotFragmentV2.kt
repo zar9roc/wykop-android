@@ -25,6 +25,7 @@ import io.github.wykopmobilny.api.filters.OWMContentFilter
 import io.github.wykopmobilny.databinding.DialogVotersBinding
 import io.github.wykopmobilny.databinding.FragmentHotV2Binding
 import io.github.wykopmobilny.base.BaseNavigationView
+import io.github.wykopmobilny.base.BlacklistFilteringAware
 import io.github.wykopmobilny.base.Schedulers
 import io.github.wykopmobilny.domain.microblog.feed.di.MicroblogFeedComponent
 import io.github.wykopmobilny.domain.microblog.feed.di.MicroblogFeedKey
@@ -66,6 +67,7 @@ import javax.inject.Inject
 class HotFragmentV2 :
     Fragment(R.layout.fragment_hot_v2),
     BaseNavigationView,
+    BlacklistFilteringAware,
     EntryActionListener,
     EntryEditedListener {
     @Inject
@@ -193,6 +195,10 @@ class HotFragmentV2 :
     override fun onEntryEdited(entry: Entry) {
         mappedEntries[entry.id]?.let { (response, _) -> mappedEntries[entry.id] = response to entry }
         adapter?.updateEntry(entry)
+    }
+
+    override fun onBlacklistFilteringChanged() {
+        currentUi?.swipeRefresh?.refreshAction?.invoke()
     }
 
     private fun render(ui: MicroblogFeedUi) {

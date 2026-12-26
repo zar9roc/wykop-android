@@ -13,6 +13,7 @@ import io.github.wykopmobilny.R
 import io.github.wykopmobilny.api.suggest.SuggestApi
 import io.github.wykopmobilny.base.BaseActivity
 import io.github.wykopmobilny.base.BaseFragment
+import io.github.wykopmobilny.base.BlacklistFilteringAware
 import io.github.wykopmobilny.databinding.ActivitySearchBinding
 import io.github.wykopmobilny.models.dataclass.Author
 import io.github.wykopmobilny.models.dataclass.TagSuggestion
@@ -36,7 +37,9 @@ import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 import androidx.appcompat.R as AppcompatR
 
-class SearchFragment : BaseFragment(R.layout.activity_search) {
+class SearchFragment :
+    BaseFragment(R.layout.activity_search),
+    BlacklistFilteringAware {
     companion object {
         private const val SUGGEST_DEBOUNCE_MS = 300L
         private const val HISTORY_LIMIT = 3
@@ -51,6 +54,8 @@ class SearchFragment : BaseFragment(R.layout.activity_search) {
     lateinit var suggestApi: SuggestApi
 
     val querySubject by lazy { PublishSubject.create<String>() }
+
+    private var lastQuery: String? = null
 
     private lateinit var getSearchDetails: GetSearchDetails
     private lateinit var suggestionsAdapter: SearchSuggestionsListAdapter
@@ -83,6 +88,10 @@ class SearchFragment : BaseFragment(R.layout.activity_search) {
         }.attach()
 
         (activity as BaseActivity).supportActionBar?.setTitle(R.string.search)
+    }
+
+    override fun onBlacklistFilteringChanged() {
+        lastQuery?.let(querySubject::onNext)
     }
 
     override fun onCreateOptionsMenu(
@@ -124,6 +133,7 @@ class SearchFragment : BaseFragment(R.layout.activity_search) {
 
                     callback()
                     searchView.clearFocus()
+                    lastQuery = query
                     querySubject.onNext(query)
                     activity?.hideKeyboard()
 

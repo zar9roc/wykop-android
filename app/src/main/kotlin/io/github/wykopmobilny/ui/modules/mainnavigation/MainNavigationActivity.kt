@@ -53,6 +53,7 @@ import io.github.wykopmobilny.data.storage.api.AppStorage
 import io.github.wykopmobilny.databinding.ActivityNavigationBinding
 import io.github.wykopmobilny.databinding.AppAboutBottomsheetBinding
 import io.github.wykopmobilny.databinding.DrawerHeaderViewLayoutBinding
+import io.github.wykopmobilny.base.BlacklistFilteringAware
 import io.github.wykopmobilny.storage.api.BlacklistFilteringStorage
 import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 import io.github.wykopmobilny.kotlin.AppDispatchers
@@ -488,6 +489,10 @@ class MainNavigationActivity :
     private fun reloadCurrentFragment() {
         if (supportFragmentManager.isStateSaved) return
         val current = supportFragmentManager.findFragmentById(R.id.contentView) ?: return
+        if (current is BlacklistFilteringAware) {
+            current.onBlacklistFilteringChanged()
+            return
+        }
         val fresh = supportFragmentManager.fragmentFactory.instantiate(classLoader, current.javaClass.name)
         fresh.arguments = current.arguments
         supportFragmentManager

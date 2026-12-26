@@ -21,6 +21,7 @@ import javax.inject.Inject
 open class BaseLinksFragment :
     BaseFragment(R.layout.entries_fragment),
     LinksFragmentView,
+    BlacklistFilteringAware,
     SwipeRefreshLayout.OnRefreshListener {
     @Inject
     lateinit var linksApi: LinksApi
@@ -165,4 +166,10 @@ open class BaseLinksFragment :
     override fun updateLink(link: Link) = linksAdapter.updateLink(link)
 
     override fun onRefresh() = loadDataListener(true)
+
+    override fun onBlacklistFilteringChanged() {
+        if (view == null) return
+        binding.swipeRefresh.isRefreshing = true
+        onRefresh()
+    }
 }
