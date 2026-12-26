@@ -55,6 +55,7 @@ internal class GeneralPreferencesFragment : PreferenceFragmentCompat() {
                     bindCheckbox("hideContentWithoutTags", it.filtering.hideContentWithNoTags)
                     bindCheckbox("hideBlacklistedViews", it.filtering.hideBlacklistedContent)
                     bindPreference("blacklist", it.filtering.manageBlackList)
+                    bindPreference("ownTags", if (it.filtering.ownTags.isEmpty()) null else ::openOwnTags)
                     bindCheckbox("useBuiltInBrowser", it.filtering.useEmbeddedBrowser)
                     bindPreference("clearhistory", it.filtering.clearSearchHistory)
                     bindList(
@@ -288,6 +289,19 @@ internal class GeneralPreferencesFragment : PreferenceFragmentCompat() {
                 }
             startActivity(Intent.createChooser(intent, getString(R.string.pref_export_logs)))
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        setSettingsTitle(R.string.settings)
+    }
+
+    private fun openOwnTags() {
+        parentFragmentManager
+            .beginTransaction()
+            .replace(R.id.container, OwnTagsFragment())
+            .addToBackStack(null)
+            .commit()
     }
 
     private fun openAppearanceSettings() {

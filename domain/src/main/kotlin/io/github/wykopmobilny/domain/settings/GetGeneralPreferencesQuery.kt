@@ -2,6 +2,7 @@ package io.github.wykopmobilny.domain.settings
 
 import io.github.aakira.napier.Napier
 import io.github.wykopmobilny.api.endpoints.v3.AuthV3RetrofitApi
+import io.github.wykopmobilny.api.endpoints.v3.ProfileV3RetrofitApi
 import io.github.wykopmobilny.api.requests.v3.auth.AuthRequestV3
 import io.github.wykopmobilny.api.requests.v3.common.WykopApiRequestV3
 import io.github.wykopmobilny.data.storage.api.AppStorage
@@ -21,9 +22,12 @@ import io.github.wykopmobilny.ui.settings.GeneralPreferencesUi
 import io.github.wykopmobilny.ui.settings.GeneralPreferencesUi.NotificationsUi.RefreshPeriodUi
 import io.github.wykopmobilny.ui.settings.GetGeneralPreferences
 import io.github.wykopmobilny.ui.settings.ListSetting
+import io.github.wykopmobilny.ui.settings.OwnTagUi
 import io.github.wykopmobilny.ui.settings.Setting
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 import java.io.IOException
@@ -40,6 +44,7 @@ class GetGeneralPreferencesQuery
         private val appStorage: AppStorage,
         private val authenticateApp: AuthenticateApp,
         private val authV3Api: AuthV3RetrofitApi,
+        private val profileV3Api: ProfileV3RetrofitApi,
     ) : GetGeneralPreferences {
         override fun invoke() =
             combine(
@@ -130,7 +135,8 @@ class GetGeneralPreferencesQuery
             combine(
                 getFilteringPreferences(),
                 userInfoStorage.loggedUser,
-            ) { filtering, loggedUser ->
+                ownTagsFlow(),
+            ) { filtering, loggedUser, ownTags ->
                 val manageBlackList: (() -> Unit)? =
                     if (loggedUser == null) {
                         null
@@ -164,6 +170,7 @@ class GetGeneralPreferencesQuery
                             onClicked = { updateUserSetting(UserSettings.hideBlacklistedContent, !filtering.hideBlacklistedContent) },
                         ),
                     manageBlackList = manageBlackList,
+                    ownTags = ownTags,
                     useEmbeddedBrowser =
                         Setting(
                             currentValue = filtering.useEmbeddedBrowser,
@@ -171,6 +178,35 @@ class GetGeneralPreferencesQuery
                         ),
                     clearSearchHistory = { clearSuggestions() },
                 )
+            }
+
+        private fun ownTagsFlow() =
+            userInfoStorage.loggedUser
+                .map { it?.id }
+                .distinctUntilChanged()
+                .transform { username ->
+                    emit(emptyList())
+                    if (username != null) emit(fetchOwnTags(username))
+                }
+
+        private suspend fun fetchOwnTags(username: String): List<OwnTagUi> =
+            try {
+                profileV3Api
+                    .getUserTags(username)
+                    .data
+                    .orEmpty()
+                    .map { tag ->
+                        OwnTagUi(
+                            name = tag.name,
+                            onClicked = { appScopes.safe<SettingsScope> { interopRequests.request(InteropRequest.Tag(tag.name)) } },
+                        )
+                    }
+            } catch (e: HttpException) {
+                Napier.i("Own tags fetch failed with HTTP ${e.code()}")
+                emptyList()
+            } catch (e: IOException) {
+                Napier.i("Own tags fetch failed due to network error", e)
+                emptyList()
             }
 
         private fun <T> updateUserSetting(

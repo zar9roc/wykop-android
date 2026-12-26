@@ -3,6 +3,7 @@ package io.github.wykopmobilny.ui.settings.android
 import android.os.Bundle
 import android.view.View
 import androidx.activity.addCallback
+import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
 import io.github.wykopmobilny.ui.settings.SettingsDependencies
 import io.github.wykopmobilny.ui.settings.android.databinding.FragmentSettingsBinding
@@ -11,6 +12,12 @@ import io.github.wykopmobilny.utils.destroyDependency
 import io.github.wykopmobilny.utils.viewBinding
 
 fun preferencesMainFragment(): Fragment = PreferencesMainFragment()
+
+internal fun Fragment.setSettingsTitle(
+    @StringRes title: Int,
+) {
+    (parentFragment as? PreferencesMainFragment)?.binding?.toolbar?.setTitle(title)
+}
 
 internal class PreferencesMainFragment : Fragment(R.layout.fragment_settings) {
     val binding by viewBinding(FragmentSettingsBinding::bind)

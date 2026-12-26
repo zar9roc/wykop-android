@@ -118,6 +118,11 @@ interface ProfileV3RetrofitApi {
         @Query("page") page: Int,
     ): WykopApiResponseV3<List<ShortTagResponseV3>>
 
+    @GET("v3/profile/users/{username}/tags")
+    suspend fun getUserTags(
+        @Path("username") username: String,
+    ): WykopApiResponseV3<List<ShortTagResponseV3>>
+
     @GET("v3/profile/users/{username}/observed/users/followers")
     suspend fun getFollowers(
         @Path("username") username: String,

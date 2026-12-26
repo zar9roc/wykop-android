@@ -54,6 +54,12 @@ class FilteringUi(
     val hideContentWithNoTags: Setting,
     val hideBlacklistedContent: Setting,
     val manageBlackList: (() -> Unit)?,
+    val ownTags: List<OwnTagUi>,
     val useEmbeddedBrowser: Setting,
     val clearSearchHistory: () -> Unit,
+)
+
+class OwnTagUi(
+    val name: String,
+    val onClicked: () -> Unit,
 )
