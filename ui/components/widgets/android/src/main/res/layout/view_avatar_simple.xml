@@ -23,15 +23,10 @@
     <ImageView
         android:id="@+id/imgGenderStrip"
         android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="@id/imgAvatar"
+        android:layout_height="3dp"
         app:layout_constraintEnd_toEndOf="@id/imgAvatar"
-        app:layout_constraintHeight_percent="0.3"
-        app:layout_constraintHorizontal_bias="0.98"
         app:layout_constraintStart_toStartOf="@id/imgAvatar"
-        app:layout_constraintTop_toTopOf="@id/imgAvatar"
-        app:layout_constraintVertical_bias="0.98"
-        app:layout_constraintWidth_percent="0.3"
+        app:layout_constraintTop_toBottomOf="@id/imgAvatar"
         tools:background="#ff00ff"
         />
 </merge>
