@@ -2,7 +2,7 @@
 <resources>
 
     <style name="Base.WykopAppTheme"
-        parent="Theme.AppCompat.Light.NoActionBar">
+        parent="Theme.MaterialComponents.Light.NoActionBar.Bridge">
         <!-- Atrybuty nowego stacku UI (EmbedMediaView i drawables z ui/base) -
              ich brak = spam "Invalid dimension resource" w logach i zerowe obramowania. -->
         <item name="cornerRadius">16dp</item>
