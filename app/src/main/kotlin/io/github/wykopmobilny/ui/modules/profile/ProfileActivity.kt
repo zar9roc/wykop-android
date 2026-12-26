@@ -152,7 +152,7 @@ class ProfileActivity :
             binding.description.text = profileResponse.about
         }
         profileResponse.follow?.let {
-            observeStateResponse = ObserveStateResponse(it, false)
+            observeStateResponse = ObserveStateResponse(it, profileResponse.blacklist == true)
             invalidateOptionsMenu()
         }
         val followers = profileResponse.summary?.followers ?: 0

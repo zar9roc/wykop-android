@@ -16,6 +16,7 @@ data class UserFullResponseV3(
     @field:Json(name = "color") val color: String?,
     @field:Json(name = "verified") val verified: Boolean?,
     @field:Json(name = "follow") val follow: Boolean?,
+    @field:Json(name = "blacklist") val blacklist: Boolean? = null,
     @field:Json(name = "rank") val rank: UserRankResponseV3?,
     // Additional fields from UserFull
     @field:Json(name = "name") val name: String?,
