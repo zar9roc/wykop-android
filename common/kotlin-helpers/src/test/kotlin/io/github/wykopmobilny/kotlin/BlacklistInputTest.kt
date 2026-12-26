@@ -30,6 +30,19 @@ class BlacklistInputTest {
     }
 
     @Test
+    fun `typed name is not offered when a suggestion matches it`() {
+        assertFalse(shouldOfferTypedBlacklistName("kroguc", listOf("Kroguc", "kroguc2")))
+        assertFalse(shouldOfferTypedBlacklistName("@Kroguc", listOf("kroguc")))
+        assertFalse(shouldOfferTypedBlacklistName("HeHeSzki", listOf("#heheszki")))
+    }
+
+    @Test
+    fun `typed name is offered when no suggestion matches it`() {
+        assertTrue(shouldOfferTypedBlacklistName("krog", listOf("kroguc", "krogulec")))
+        assertTrue(shouldOfferTypedBlacklistName("kroguc", emptyList()))
+    }
+
+    @Test
     fun `domain strips scheme, www and path`() {
         assertEquals("example.com", normalizeBlacklistDomain("https://www.example.com/a/b?c=d#e"))
         assertEquals("example.com", normalizeBlacklistDomain("  HTTP://Example.COM  "))

@@ -25,6 +25,7 @@ import com.google.android.material.snackbar.Snackbar
 import io.github.wykopmobilny.kotlin.blacklistNameKey
 import io.github.wykopmobilny.kotlin.isOnBlacklist
 import io.github.wykopmobilny.kotlin.normalizeBlacklistDomain
+import io.github.wykopmobilny.kotlin.shouldOfferTypedBlacklistName
 import io.github.wykopmobilny.ui.blacklist.BlacklistDependencies
 import io.github.wykopmobilny.ui.blacklist.BlacklistedDetailsUi
 import io.github.wykopmobilny.ui.blacklist.BlacklistedElementUi
@@ -279,7 +280,7 @@ internal class BlacklistSearchDialogFragment : AppCompatDialogFragment(R.layout.
                     status = statusOf(query, page),
                 )
             rows =
-                listOf(typed) +
+                listOfNotNull(typed.takeIf { shouldOfferTypedBlacklistName(query, suggestions) }) +
                 suggestions.distinct().map { name ->
                     BlacklistSearchRow(
                         id = SUGGESTION_ROW_ID_PREFIX + name,

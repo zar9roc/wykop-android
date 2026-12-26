@@ -19,6 +19,11 @@ fun isOnBlacklist(
     return key.isNotEmpty() && blocked.any { blacklistNameKey(it) == key }
 }
 
+fun shouldOfferTypedBlacklistName(
+    typed: String,
+    suggestions: Collection<String>,
+): Boolean = !isOnBlacklist(typed, suggestions)
+
 fun normalizeBlacklistDomain(raw: String): String? {
     val host =
         raw
