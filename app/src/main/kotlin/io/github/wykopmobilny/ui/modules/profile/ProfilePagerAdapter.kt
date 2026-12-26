@@ -15,6 +15,7 @@ class ProfilePagerAdapter(
     fragmentManager: androidx.fragment.app.FragmentManager,
 ) : androidx.fragment.app.FragmentPagerAdapter(fragmentManager) {
     val registeredFragments = SparseArray<Fragment>()
+    var counts: List<Int> = emptyList()
 
     override fun getItem(position: Int): Fragment =
         when (position) {
@@ -45,10 +46,12 @@ class ProfilePagerAdapter(
 
     override fun getPageTitle(position: Int): CharSequence {
         super.getPageTitle(position)
-        return when (position) {
-            0 -> resources.getString(R.string.actions)
-            1 -> resources.getString(R.string.links)
-            else -> resources.getString(SettingsR.string.mikroblog)
-        }
+        val title =
+            when (position) {
+                0 -> resources.getString(R.string.actions)
+                1 -> resources.getString(R.string.links)
+                else -> resources.getString(SettingsR.string.mikroblog)
+            }
+        return counts.getOrNull(position)?.let { "$title $it" } ?: title
     }
 }

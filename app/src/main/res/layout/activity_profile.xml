@@ -299,122 +299,6 @@
                 app:layout_constraintTop_toBottomOf="@id/moreInfoContainer"
                 />
 
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/userActivityBar"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingTop="10dp"
-                android:paddingBottom="10dp"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/lineTop"
-                >
-
-                <LinearLayout
-                    android:id="@+id/userActivityActions"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    app:layout_constraintEnd_toStartOf="@id/userActivityLinks"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    >
-
-                    <TextView
-                        android:id="@+id/userActivityActionsCount"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        tools:text="1328"
-                        android:textSize="18sp"
-                        />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/actions"
-                        android:textSize="14sp"
-                        />
-
-                </LinearLayout>
-
-                <View
-                    android:id="@+id/line1"
-                    android:layout_width="@dimen/separator_line_height"
-                    android:layout_height="match_parent"
-                    android:background="?attr/lineColor"
-                    app:layout_constraintStart_toEndOf="@id/userActivityActions"
-                    app:layout_constraintTop_toTopOf="parent"
-                    />
-
-                <LinearLayout
-                    android:id="@+id/userActivityLinks"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    app:layout_constraintEnd_toStartOf="@id/userActivityEntries"
-                    app:layout_constraintStart_toEndOf="@id/userActivityActions"
-                    app:layout_constraintTop_toTopOf="parent"
-                    >
-
-                    <TextView
-                        android:id="@+id/userActivityLinksCount"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        tools:text="416"
-                        android:textSize="18sp"
-                        />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/links"
-                        android:textSize="14.5sp"
-                        />
-
-                </LinearLayout>
-
-                <View
-                    android:id="@+id/line2"
-                    android:layout_width="@dimen/separator_line_height"
-                    android:layout_height="match_parent"
-                    android:background="?attr/lineColor"
-                    app:layout_constraintStart_toEndOf="@id/userActivityLinks"
-                    app:layout_constraintTop_toTopOf="parent"
-                    />
-
-                <LinearLayout
-                    android:id="@+id/userActivityEntries"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/userActivityLinks"
-                    app:layout_constraintTop_toTopOf="parent"
-                    >
-
-                    <TextView
-                        android:id="@+id/userActivityEntriesCount"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        tools:text="912"
-                        android:textSize="18sp"
-                        />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/entries"
-                        android:textSize="14.5sp"
-                        />
-
-                </LinearLayout>
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/tabLayout"
                 style="@style/TabLayoutProfile"
@@ -422,7 +306,7 @@
                 android:layout_height="wrap_content"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/userActivityBar"
+                app:layout_constraintTop_toBottomOf="@id/lineTop"
                 app:tabGravity="fill"
                 app:tabMode="fixed"
                 app:tabTextAppearance="@style/TabTextAppearanceProfile"

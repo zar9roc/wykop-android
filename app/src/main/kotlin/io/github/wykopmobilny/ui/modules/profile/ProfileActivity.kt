@@ -251,10 +251,8 @@ class ProfileActivity :
 
     private fun showActivitySummary(profile: UserFullResponseV3) {
         val summary = profile.summary ?: return
-        binding.userActivityActionsCount.text = (summary.actions ?: 0).toString()
-        binding.userActivityLinksCount.text = (summary.links ?: 0).toString()
-        binding.userActivityEntriesCount.text = (summary.entries ?: 0).toString()
-        binding.userActivityBar.isVisible = true
+        pagerAdapter.counts = listOf(summary.actions ?: 0, summary.links ?: 0, summary.entries ?: 0)
+        pagerAdapter.notifyDataSetChanged()
     }
 
     private fun String.withScheme() = if (startsWith("http://") || startsWith("https://")) this else "https://$this"
