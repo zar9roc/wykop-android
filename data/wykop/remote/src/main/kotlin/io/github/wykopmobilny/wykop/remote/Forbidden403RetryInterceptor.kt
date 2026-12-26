@@ -50,6 +50,10 @@ internal class Forbidden403RetryInterceptor
                 return response
             }
 
+            if (request.isAnonymous) {
+                return response
+            }
+
             // Get current JWT token
             val currentToken = tokenRefreshHelper.getCurrentToken()
             if (currentToken == null) {

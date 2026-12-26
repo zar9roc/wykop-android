@@ -34,6 +34,10 @@ internal class JwtAuthInterceptor
                 return chain.proceed(request)
             }
 
+            if (request.isAnonymous) {
+                return chain.proceed(request)
+            }
+
             // Get JWT token synchronously
             val jwtToken =
                 runBlocking {

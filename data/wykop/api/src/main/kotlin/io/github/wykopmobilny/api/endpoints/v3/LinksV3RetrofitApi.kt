@@ -22,6 +22,7 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface LinksV3RetrofitApi {
+    @AnonymousWhenUnfiltered
     @GET("v3/links")
     suspend fun getLinks(
         @Query("page") page: String? = null,
@@ -56,6 +57,7 @@ interface LinksV3RetrofitApi {
     ): Response<Unit>
 
     @Deprecated("Use getLinks(page, type = \"upcoming\", sort = sortBy) instead")
+    @AnonymousWhenUnfiltered
     @GET("v3/links/upcoming")
     suspend fun getUpcoming(
         @Query("page") page: String? = null,
@@ -73,6 +75,7 @@ interface LinksV3RetrofitApi {
         @Query("page") page: String? = null,
     ): WykopApiResponseV3<List<LinkResponseV3>>
 
+    @AnonymousWhenUnfiltered
     @GET("v3/links/{id}/comments")
     suspend fun getLinkComments(
         @Path("id") linkId: Long,
@@ -81,6 +84,7 @@ interface LinksV3RetrofitApi {
         @Query("page") page: Int? = null,
     ): WykopApiResponseV3<List<LinkCommentResponseV3>>
 
+    @AnonymousWhenUnfiltered
     @GET("v3/links/{linkId}/comments/{commentId}/comments")
     suspend fun getLinkCommentReplies(
         @Path("linkId") linkId: Long,
@@ -88,12 +92,14 @@ interface LinksV3RetrofitApi {
         @Query("page") page: Int? = null,
     ): WykopApiResponseV3<List<LinkCommentResponseV3>>
 
+    @AnonymousWhenUnfiltered
     @GET("v3/links/{linkId}/comments/{commentId}")
     suspend fun getLinkComment(
         @Path("linkId") linkId: Long,
         @Path("commentId") commentId: Long,
     ): WykopApiResponseV3<LinkCommentResponseV3>
 
+    @AnonymousWhenUnfiltered
     @GET("v3/links/{id}")
     suspend fun getLink(
         @Path("id") linkId: Long,
@@ -101,16 +107,19 @@ interface LinksV3RetrofitApi {
 
     // Lista glosujacych to GET /links/{id}/upvotes/{type} (up|down) -
     // sciezki /votes/up i /votes/down/{reason} sa TYLKO do oddawania glosow (POST).
+    @AnonymousWhenUnfiltered
     @GET("v3/links/{id}/upvotes/up")
     suspend fun getUpvoters(
         @Path("id") linkId: Long,
     ): WykopApiResponseV3<List<LinkVoterResponseV3>>
 
+    @AnonymousWhenUnfiltered
     @GET("v3/links/{id}/upvotes/down")
     suspend fun getDownvoters(
         @Path("id") linkId: Long,
     ): WykopApiResponseV3<List<LinkVoterResponseV3>>
 
+    @AnonymousWhenUnfiltered
     @GET("v3/links/{id}/related")
     suspend fun getRelated(
         @Path("id") linkId: Long,

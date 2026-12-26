@@ -15,7 +15,6 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
-import java.io.File
 import java.util.concurrent.TimeUnit
 
 @Module
@@ -70,7 +69,7 @@ internal class RetrofitModule {
         forbidden403RetryInterceptor: Forbidden403RetryInterceptor,
         tokenRefreshAuthenticator: TokenRefreshAuthenticator,
         @BaseUrl apiUrl: String,
-        cacheDir: File,
+        cache: Cache,
         moshi: Moshi,
         @IsDebug isDebug: Boolean,
         @DebugNetworkInterceptor debugNetworkInterceptor: Interceptor?,
@@ -80,7 +79,7 @@ internal class RetrofitModule {
         .client(
             okHttpClient
                 .newBuilder()
-                .cache(Cache(cacheDir, maxSize = CACHE_SIZE))
+                .cache(cache)
                 .addInterceptor(pathFixing)
                 .addInterceptor(bearerAuthInterceptor)
                 .addInterceptor(jwtAuthInterceptor)
@@ -116,7 +115,6 @@ internal class RetrofitModule {
     fun errorBodyParserV3(errorBodyParser: MoshiErrorBodyParserV3): ErrorBodyParserV3 = errorBodyParser
 
     companion object {
-        private const val CACHE_SIZE = 10 * 1024 * 1024L
         private const val DEFAULT_TIMEOUT = 30L
 
         // Na polaczenie z pojedynczym adresem wystarczy mniej niz na odpowiedz -

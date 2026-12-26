@@ -10,18 +10,21 @@ import retrofit2.http.Query
 // Spec OpenAPI deklaruje parametr "q", ale serwer honoruje tylko "query" -
 // z "q" zwraca niefiltrowany strumien (wyniki bez zwiazku z zapytaniem).
 interface SearchV3RetrofitApi {
+    @AnonymousWhenUnfiltered
     @GET("v3/search/links")
     suspend fun searchLinks(
         @Query("query") query: String,
         @Query("page") page: String? = null,
     ): WykopApiResponseV3<List<LinkResponseV3>>
 
+    @AnonymousWhenUnfiltered
     @GET("v3/search/entries")
     suspend fun searchEntries(
         @Query("query") query: String,
         @Query("page") page: String? = null,
     ): WykopApiResponseV3<List<EntryResponseV3>>
 
+    @AnonymousWhenUnfiltered
     @GET("v3/search/users")
     suspend fun searchUsers(
         @Query("query") query: String,

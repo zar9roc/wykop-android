@@ -10,6 +10,7 @@ import dagger.Provides
 import io.github.wykopmobilny.data.storage.api.AppStorage
 import io.github.wykopmobilny.data.storage.api.ReadNotificationEntity
 import io.github.wykopmobilny.storage.api.BearerTokenStorage
+import io.github.wykopmobilny.storage.api.BlacklistFilteringStorage
 import io.github.wykopmobilny.storage.api.JwtTokenStorage
 import io.github.wykopmobilny.storage.api.SessionStorage
 import io.github.wykopmobilny.storage.api.Storages
@@ -64,4 +65,8 @@ internal abstract class StoragesModule {
     @Binds
     @Singleton
     abstract fun bearerTokenStorage(impl: InMemoryBearerTokenStorage): BearerTokenStorage
+
+    @Binds
+    @Singleton
+    abstract fun blacklistFilteringStorage(impl: PreferenceBlacklistFilteringStorage): BlacklistFilteringStorage
 }

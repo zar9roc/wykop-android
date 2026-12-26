@@ -34,6 +34,10 @@ internal class TokenRefreshAuthenticator
                 return null
             }
 
+            if (response.request.isAnonymous) {
+                return null
+            }
+
             Napier.d("TokenRefreshAuthenticator - Attempting to refresh JWT token", tag = "TokenRefreshAuthenticator")
 
             // Get current JWT token

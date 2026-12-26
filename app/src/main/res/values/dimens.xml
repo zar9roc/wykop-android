@@ -219,5 +219,6 @@
 
     <dimen name="avatar_comment_width">38dp</dimen>
     <dimen name="avatar_comment_width_small">44dp</dimen>
+    <dimen name="drawer_footer_height">48dp</dimen>
 
 </resources>

@@ -41,6 +41,7 @@ interface ProfileV3RetrofitApi {
         @Path("username") username: String,
     ): WykopApiResponseV3<UserShortResponseV3>
 
+    @AnonymousWhenUnfiltered
     @GET("v3/profile/users/{username}/entries/added")
     suspend fun getUserEntriesAdded(
         @Path("username") username: String,
@@ -53,18 +54,21 @@ interface ProfileV3RetrofitApi {
         @Query("page") page: Int,
     ): WykopApiResponseV3<List<EntryResponseV3>>
 
+    @AnonymousWhenUnfiltered
     @GET("v3/profile/users/{username}/entries/commented")
     suspend fun getUserEntriesCommented(
         @Path("username") username: String,
         @Query("page") page: Int,
     ): WykopApiResponseV3<List<EntryResponseV3>>
 
+    @AnonymousWhenUnfiltered
     @GET("v3/profile/users/{username}/links/added")
     suspend fun getUserLinksAdded(
         @Path("username") username: String,
         @Query("page") page: String? = null,
     ): WykopApiResponseV3<List<LinkResponseV3>>
 
+    @AnonymousWhenUnfiltered
     @GET("v3/profile/users/{username}/links/published")
     suspend fun getUserLinksPublished(
         @Path("username") username: String,
@@ -83,6 +87,7 @@ interface ProfileV3RetrofitApi {
         @Query("page") page: String? = null,
     ): WykopApiResponseV3<List<LinkResponseV3>>
 
+    @AnonymousWhenUnfiltered
     @GET("v3/profile/users/{username}/links/commented")
     // Znaleziska z komentarzami uzytkownika w comments.items (LinkWithComments).
     suspend fun getUserLinksCommented(
@@ -90,6 +95,7 @@ interface ProfileV3RetrofitApi {
         @Query("page") page: Int,
     ): WykopApiResponseV3<List<LinkResponseV3>>
 
+    @AnonymousWhenUnfiltered
     @GET("v3/profile/users/{username}/links/related")
     // Znaleziska z powiazanymi dodanymi przez uzytkownika w related.items (LinkWithRelated).
     suspend fun getUserLinksRelated(
@@ -100,6 +106,7 @@ interface ProfileV3RetrofitApi {
     // Mieszana treść: wpisy (resource="entry") + znaleziska (resource="link").
     // Spec OpenAPI kłamie deklarując tu wyłącznie Entry - stąd ObservedItemV3
     // z dyskryminatorem "resource" (ten sam wzorzec co /v3/links i observed).
+    @AnonymousWhenUnfiltered
     @GET("v3/profile/users/{username}/actions")
     suspend fun getUserActions(
         @Path("username") username: String,

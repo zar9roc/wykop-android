@@ -376,7 +376,8 @@ open class WykopApp :
                 ),
             jwtTokenStorage = storages.jwtTokenStorage(),
             bearerTokenStorage = storages.bearerTokenStorage(),
-            cacheDir = cacheDir.resolve("okhttp/wykop"),
+            blacklistFilteringStorage = storages.blacklistFilteringStorage(),
+            cache = Cache(cacheDir.resolve("okhttp/wykop"), maxSize = 10 * 1024 * 1024L),
             isDebug = BuildConfig.DEBUG,
             // Hak na interceptor debugowy (dawniej Flipper - usuniety, przestarzaly).
             debugNetworkInterceptor = null,

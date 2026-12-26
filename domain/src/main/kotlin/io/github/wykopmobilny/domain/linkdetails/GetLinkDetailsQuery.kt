@@ -42,6 +42,7 @@ import io.github.wykopmobilny.links.details.ParentCommentUi
 import io.github.wykopmobilny.links.details.RelatedLinkUi
 import io.github.wykopmobilny.links.details.RelatedLinksSectionUi
 import io.github.wykopmobilny.storage.api.Blacklist
+import io.github.wykopmobilny.storage.api.BlacklistFilteringStorage
 import io.github.wykopmobilny.storage.api.LoggedUserInfo
 import io.github.wykopmobilny.storage.api.UserInfoStorage
 import io.github.wykopmobilny.kotlin.AppDispatchers
@@ -100,6 +101,7 @@ internal class GetLinkDetailsQuery
         private val clock: Clock,
         private val interopRequests: InteropRequestsProvider,
         private val blacklistStore: Store<Unit, Blacklist>,
+        private val blacklistFiltering: BlacklistFilteringStorage,
         private val linksRepository: LinksRepository,
         private val textUtils: WykopTextUtils,
         private val clipboardService: ClipboardService,
@@ -576,7 +578,9 @@ internal class GetLinkDetailsQuery
                     .stream(StoreReadRequest.cached(key = Unit, refresh = false))
                     .map { it.dataOrNull() }
                     .filterNotNull()
-                    .distinctUntilChanged(),
+                    .combine(blacklistFiltering.enabled) { blacklist, enabled ->
+                        if (enabled) blacklist else Blacklist(tags = emptySet(), users = emptySet())
+                    }.distinctUntilChanged(),
                 viewStateStorage.state,
             ) { comments, commentPreferences, loggedUser, link, blacklist, viewState ->
                 val comparator: Comparator<LinkComment> =

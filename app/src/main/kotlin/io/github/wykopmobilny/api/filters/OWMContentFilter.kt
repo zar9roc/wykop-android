@@ -7,6 +7,7 @@ import io.github.wykopmobilny.models.dataclass.Entry
 import io.github.wykopmobilny.models.dataclass.EntryComment
 import io.github.wykopmobilny.models.dataclass.Link
 import io.github.wykopmobilny.models.dataclass.LinkCommentV3Item
+import io.github.wykopmobilny.storage.api.BlacklistFilteringStorage
 import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 import io.github.wykopmobilny.utils.textview.removeHtml
 import javax.inject.Inject
@@ -17,6 +18,7 @@ class OWMContentFilter
         private val appStorage: AppStorage,
         private val settingsPreferencesApi: SettingsPreferencesApi,
         private val patronsApi: PatronsApi,
+        private val blacklistFiltering: BlacklistFilteringStorage,
     ) {
         fun filterEntry(entry: Entry) =
             entry.apply {
@@ -66,6 +68,7 @@ class OWMContentFilter
         private fun String.bodyContainsTags() = tagsRegex.containsMatchIn(this.removeHtml())
 
         private fun String.bodyContainsBlockedTags(): Boolean {
+            if (!blacklistFiltering.enabled.value) return false
             val blockedTags = appStorage.blacklistQueries.allTags().executeAsList()
             if (blockedTags.isEmpty()) return false
             val blockedLower = blockedTags.map { it.lowercase() }
@@ -81,6 +84,7 @@ class OWMContentFilter
         }
 
         private fun String.isUserBlocked(): Boolean {
+            if (!blacklistFiltering.enabled.value) return false
             val nick = this.removePrefix("@").lowercase()
             return appStorage.blacklistQueries
                 .allProfiles()

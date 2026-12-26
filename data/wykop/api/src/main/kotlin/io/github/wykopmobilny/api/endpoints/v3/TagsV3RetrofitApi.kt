@@ -21,6 +21,7 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface TagsV3RetrofitApi {
+    @AnonymousWhenUnfiltered
     @GET("v3/tags/{tagName}/stream")
     suspend fun getTagEntries(
         @Path("tagName") tagName: String,
@@ -32,6 +33,7 @@ interface TagsV3RetrofitApi {
         @Query("type") type: String = "entry",
     ): WykopApiResponseV3<List<EntryResponseV3>>
 
+    @AnonymousWhenUnfiltered
     @GET("v3/tags/{tagName}/stream")
     suspend fun getTagLinks(
         @Path("tagName") tagName: String,

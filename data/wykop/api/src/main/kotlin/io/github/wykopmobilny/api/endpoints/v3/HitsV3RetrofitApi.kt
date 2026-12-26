@@ -6,6 +6,7 @@ import retrofit2.http.GET
 import retrofit2.http.Query
 
 interface HitsV3RetrofitApi {
+    @AnonymousWhenUnfiltered
     @GET("v3/hits/links")
     suspend fun getHits(
         @Query("page") page: String? = null,

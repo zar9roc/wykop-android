@@ -2,6 +2,7 @@ package io.github.wykopmobilny.wykop.remote
 
 import io.github.aakira.napier.Napier
 import io.github.wykopmobilny.storage.api.BearerTokenStorage
+import io.github.wykopmobilny.storage.api.BlacklistFilteringStorage
 import io.github.wykopmobilny.storage.api.JwtTokenStorage
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -21,6 +22,7 @@ internal class BearerAuthInterceptor
     constructor(
         private val bearerTokenStorage: BearerTokenStorage,
         private val jwtTokenStorage: JwtTokenStorage,
+        private val blacklistFiltering: BlacklistFilteringStorage,
     ) : Interceptor {
         companion object {
             // Ile maksymalnie czekamy na starcie na pobranie bearer tokenu (POST /v3/auth
@@ -55,10 +57,11 @@ internal class BearerAuthInterceptor
             // pierwsze zapytania moga go zastac jako null (wyscig -> 403 "Authentication
             // required"). Czekamy krotko na pierwszy niepusty token. Dla zalogowanego
             // uzytkownika nie czekamy - JwtAuthInterceptor i tak nadpisze naglowek JWT.
+            val goAnonymous = request.shouldGoAnonymous(blacklistFiltering)
             val bearerToken =
                 runBlocking {
                     bearerTokenStorage.bearerToken.first()
-                        ?: if (jwtTokenStorage.jwtToken.first() != null) {
+                        ?: if (jwtTokenStorage.jwtToken.first() != null && !goAnonymous) {
                             null
                         } else {
                             awaitBearerToken()
@@ -78,6 +81,7 @@ internal class BearerAuthInterceptor
                 request
                     .newBuilder()
                     .header("Authorization", "Bearer $bearerToken")
+                    .apply { if (goAnonymous) tag(AnonymousRequest::class.java, AnonymousRequest) }
                     .build()
 
             return chain.proceed(newRequest)

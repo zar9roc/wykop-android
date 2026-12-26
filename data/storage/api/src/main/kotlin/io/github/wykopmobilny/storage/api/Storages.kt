@@ -11,5 +11,7 @@ interface Storages {
 
     fun bearerTokenStorage(): BearerTokenStorage
 
+    fun blacklistFilteringStorage(): BlacklistFilteringStorage
+
     fun storage(): AppStorage
 }

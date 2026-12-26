@@ -70,3 +70,5 @@
 # allowobfuscation/allowshrinking: tylko blokada optymalizacji, nazwy i usuwanie ok.
 -keep,allowobfuscation,allowshrinking class * implements dagger.android.AndroidInjector$Factory
 -keep,allowobfuscation,allowshrinking class * implements dagger.android.AndroidInjector
+
+-keep @interface io.github.wykopmobilny.api.endpoints.v3.AnonymousWhenUnfiltered

@@ -13,6 +13,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
@@ -20,6 +21,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
@@ -31,11 +33,14 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.os.postDelayed
 import androidx.core.view.GravityCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.widget.ImageViewCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.internal.NavigationMenuView
 import com.google.android.material.navigation.NavigationView
 import io.github.wykopmobilny.R
@@ -45,6 +50,7 @@ import io.github.wykopmobilny.data.storage.api.AppStorage
 import io.github.wykopmobilny.databinding.ActivityNavigationBinding
 import io.github.wykopmobilny.databinding.AppAboutBottomsheetBinding
 import io.github.wykopmobilny.databinding.DrawerHeaderViewLayoutBinding
+import io.github.wykopmobilny.storage.api.BlacklistFilteringStorage
 import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 import io.github.wykopmobilny.kotlin.AppDispatchers
 import io.github.wykopmobilny.ui.dialogs.confirmationDialog
@@ -74,6 +80,8 @@ import io.github.aakira.napier.Napier
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.Cache
+import java.io.IOException
 import javax.inject.Inject
 
 interface MainNavigationInterface {
@@ -96,6 +104,7 @@ class MainNavigationActivity :
         const val TARGET_NOTIFICATIONS = "TARGET_NOTIFICATIONS"
         private const val EXTRA_DEBUG_TARGET_TAB = "debug_target_tab"
         private const val TAG = "MainNavigationActivity"
+        private const val BLACKLIST_OFF_ALPHA = 0.5f
 
         private val TAB_TO_MENU_ID =
             mapOf(
@@ -170,6 +179,12 @@ class MainNavigationActivity :
 
     @Inject
     lateinit var entriesApi: EntriesApi
+
+    @Inject
+    lateinit var blacklistFiltering: BlacklistFilteringStorage
+
+    @Inject
+    lateinit var httpCache: Cache
 
     private val editDisposables = CompositeDisposable()
 
@@ -437,6 +452,47 @@ class MainNavigationActivity :
             },
         )
         binding.navigationView.setNavigationItemSelectedListener(this)
+        binding.blacklistToggle.setOnClickListener { toggleBlacklistFiltering() }
+    }
+
+    private fun toggleBlacklistFiltering() {
+        val enabled = !blacklistFiltering.enabled.value
+        blacklistFiltering.setEnabled(enabled)
+        renderBlacklistToggle()
+        val message = if (enabled) R.string.blacklist_filtering_on else R.string.blacklist_filtering_off
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            withContext(AppDispatchers.IO) {
+                try {
+                    httpCache.evictAll()
+                } catch (failure: IOException) {
+                    Napier.w("Failed to clear http cache", failure, tag = TAG)
+                }
+            }
+            reloadCurrentFragment()
+        }
+    }
+
+    private fun reloadCurrentFragment() {
+        if (supportFragmentManager.isStateSaved) return
+        val current = supportFragmentManager.findFragmentById(R.id.contentView) ?: return
+        val fresh = supportFragmentManager.fragmentFactory.instantiate(classLoader, current.javaClass.name)
+        fresh.arguments = current.arguments
+        supportFragmentManager
+            .beginTransaction()
+            .replace(R.id.contentView, fresh)
+            .commit()
+    }
+
+    private fun renderBlacklistToggle() {
+        val enabled = blacklistFiltering.enabled.value
+        val icon = binding.blacklistToggleIcon
+        icon.setImageResource(if (enabled) R.drawable.ic_navi_blacklist else R.drawable.ic_navi_blacklist_off)
+        val tint = MaterialColors.getColor(icon, if (enabled) androidx.appcompat.R.attr.colorAccent else R.attr.textColorGrey)
+        ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(tint))
+        val alpha = if (enabled) 1f else BLACKLIST_OFF_ALPHA
+        icon.alpha = alpha
+        binding.blacklistToggleLabel.alpha = alpha
     }
 
     override fun showUsersMenu(value: Boolean) {
@@ -446,6 +502,12 @@ class MainNavigationActivity :
             findItem(R.id.login).isVisible = !value
             findItem(R.id.logout).isVisible = value
         }
+
+        binding.blacklistToggle.isVisible = value
+        binding.navigationView.getChildAt(0).updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            bottomMargin = if (value) resources.getDimensionPixelSize(R.dimen.drawer_footer_height) else 0
+        }
+        renderBlacklistToggle()
 
         navHeader.isVisible = value
         navHeader.apply {

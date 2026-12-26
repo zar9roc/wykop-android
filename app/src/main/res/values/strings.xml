@@ -41,6 +41,9 @@
 
     <string name="search">Wyszukiwarka</string>
     <string name="history">Ostatnio odwiedzone</string>
+    <string name="blacklist_toggle">Czarna lista</string>
+    <string name="blacklist_filtering_on">Filtrowanie czarnej listy włączone</string>
+    <string name="blacklist_filtering_off">Filtrowanie czarnej listy wyłączone</string>
     <string name="history_empty">Brak odwiedzonych wpisów i znalezisk</string>
     <string name="history_clear">Wyczyść historię</string>
     <string name="history_clear_question">Wyczyścić historię?</string>
