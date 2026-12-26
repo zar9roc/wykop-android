@@ -10,8 +10,10 @@ import android.text.Spanned
 import android.text.style.ImageSpan
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -29,13 +31,16 @@ import io.github.wykopmobilny.data.storage.api.PreferenceEntity
 import io.github.wykopmobilny.databinding.ActivityTagBinding
 import io.github.wykopmobilny.databinding.SearchEmptyViewBinding
 import io.github.wykopmobilny.databinding.TagFilterBottomsheetBinding
+import io.github.wykopmobilny.kotlin.convertWykopContentToHtml
 import io.github.wykopmobilny.models.mapper.apiv3.AuthorMapperV3
 import io.github.wykopmobilny.ui.dialogs.MonthYearPickerDialog
 import io.github.wykopmobilny.ui.modules.NavigatorApi
 import io.github.wykopmobilny.ui.modules.profile.ProfileActivity
 import io.github.wykopmobilny.ui.modules.tag.settings.TagSettingsActivity
 import io.github.wykopmobilny.utils.api.getGroupColor
+import io.github.wykopmobilny.utils.linkhandler.WykopLinkHandler
 import io.github.wykopmobilny.utils.loadImage
+import io.github.wykopmobilny.utils.textview.prepareBody
 import io.github.wykopmobilny.utils.usermanager.UserManagerApi
 import io.github.wykopmobilny.utils.usermanager.isUserAuthorized
 import io.github.wykopmobilny.utils.viewBinding
@@ -102,6 +107,9 @@ class TagActivity :
 
     @Inject
     lateinit var appStorage: AppStorage
+
+    @Inject
+    lateinit var linkHandler: WykopLinkHandler
 
     private val binding by viewBinding(ActivityTagBinding::inflate)
 
@@ -175,8 +183,30 @@ class TagActivity :
             },
         )
         binding.archiveStripReset.setOnClickListener { resetArchive() }
+        val appBarBehavior = AppBarLayout.Behavior()
+        appBarBehavior.setDragCallback(
+            object : AppBarLayout.Behavior.DragCallback() {
+                override fun canDrag(appBarLayout: AppBarLayout) = true
+            },
+        )
+        (binding.appBarLayout.layoutParams as CoordinatorLayout.LayoutParams).behavior = appBarBehavior
         updateFilterState()
         presenter.loadTagDetails()
+    }
+
+    override fun onContentChanged() {
+        if (!themeSettingsPreferences.fullscreenMode) {
+            val toolbarContainer = findViewById<View>(R.id.toolbarContainer)
+            val pinnedToolbar = findViewById<ViewGroup>(R.id.pinnedToolbar)
+            if (toolbarContainer != null && pinnedToolbar != null && toolbarContainer.parent !== pinnedToolbar) {
+                (toolbarContainer.parent as ViewGroup).removeView(toolbarContainer)
+                pinnedToolbar.addView(
+                    toolbarContainer,
+                    ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+                )
+            }
+        }
+        super.onContentChanged()
     }
 
     private fun readPref(key: String): String? = appStorage.preferencesQueries.getPreference(key).executeAsOneOrNull()
@@ -458,18 +488,6 @@ class TagActivity :
         binding.tagHeader.isVisible = showHeader
         if (!showHeader) return
 
-        val toolbarContainer = binding.toolbar.toolbar.parent as View
-        val toolbarParams = toolbarContainer.layoutParams as AppBarLayout.LayoutParams
-        val headerParams = binding.tagHeader.layoutParams as AppBarLayout.LayoutParams
-        if (toolbarParams.scrollFlags and AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL != 0) {
-            toolbarParams.scrollFlags = AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
-            toolbarContainer.layoutParams = toolbarParams
-            headerParams.scrollFlags = AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
-        } else {
-            headerParams.scrollFlags = 0
-        }
-        binding.tagHeader.layoutParams = headerParams
-
         binding.tagHeaderAuthor.isVisible = tagMeta.isPersonal
         val author = tagMeta.author?.let(AuthorMapperV3::map)
         binding.tagHeaderAvatar.isVisible = author != null
@@ -487,20 +505,26 @@ class TagActivity :
         }
 
         binding.tagHeaderDescriptionRow.isVisible = description.isNotEmpty()
-        binding.tagHeaderDescription.text = description
         val toggleDescription =
             View.OnClickListener {
                 val expand = binding.tagHeaderDescription.maxLines == DESCRIPTION_COLLAPSED_LINES
                 binding.tagHeaderDescription.maxLines = if (expand) Int.MAX_VALUE else DESCRIPTION_COLLAPSED_LINES
                 binding.tagHeaderExpand.rotation = if (expand) 180f else 0f
             }
+        binding.tagHeaderDescription.prepareBody(
+            description.convertWykopContentToHtml(),
+            { linkHandler.handleUrl(it) },
+            { if (binding.tagHeaderExpand.isVisible) toggleDescription.onClick(binding.tagHeaderDescription) },
+            false,
+        )
         binding.tagHeaderDescription.doOnNextLayout {
             val layout = binding.tagHeaderDescription.layout ?: return@doOnNextLayout
-            val truncated = layout.lineCount > 0 && layout.getEllipsisCount(layout.lineCount - 1) > 0
+            val truncated =
+                layout.lineCount > DESCRIPTION_COLLAPSED_LINES ||
+                    layout.lineCount > 0 && layout.getEllipsisCount(layout.lineCount - 1) > 0
             binding.tagHeaderExpand.isVisible = truncated
             if (truncated) {
                 binding.tagHeaderExpand.setOnClickListener(toggleDescription)
-                binding.tagHeaderDescription.setOnClickListener(toggleDescription)
             }
         }
     }
