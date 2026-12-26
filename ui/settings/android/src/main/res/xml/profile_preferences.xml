@@ -36,9 +36,11 @@
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.ListPreference
+        <androidx.preference.Preference
             android:key="gender"
+            android:enabled="false"
             android:persistent="false"
+            android:summary="@string/profile_not_set"
             android:title="@string/profile_gender"
             app:iconSpaceReserved="false"
             />

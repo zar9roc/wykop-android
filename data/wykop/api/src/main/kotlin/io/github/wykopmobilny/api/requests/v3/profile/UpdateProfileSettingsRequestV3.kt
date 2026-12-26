@@ -6,7 +6,6 @@ import com.squareup.moshi.JsonClass
 @JsonClass(generateAdapter = true)
 data class UpdateProfileSettingsRequestV3(
     @field:Json(name = "name") val name: String,
-    @field:Json(name = "gender") val gender: String?,
     @field:Json(name = "city") val city: String,
     @field:Json(name = "website") val website: String,
     @field:Json(name = "public_email") val publicEmail: String,

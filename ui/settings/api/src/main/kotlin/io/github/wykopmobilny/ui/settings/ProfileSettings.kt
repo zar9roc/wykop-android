@@ -21,7 +21,6 @@ interface ProfileSettings {
 data class ProfileSettingsUi(
     val name: String,
     val gender: String,
-    val canChangeGender: Boolean,
     val city: String,
     val website: String,
     val publicEmail: String,

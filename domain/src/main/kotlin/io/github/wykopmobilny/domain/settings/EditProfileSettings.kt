@@ -32,7 +32,6 @@ class EditProfileSettings
                     ProfileSettingsUi(
                         name = profile.name.orEmpty(),
                         gender = profile.gender.orEmpty(),
-                        canChangeGender = profile.canChangeGender != false,
                         city = profile.city.orEmpty(),
                         website = profile.website.orEmpty(),
                         publicEmail = profile.publicEmail.orEmpty(),
@@ -57,7 +56,6 @@ class EditProfileSettings
                         data =
                             UpdateProfileSettingsRequestV3(
                                 name = profile.name,
-                                gender = profile.gender.takeIf { it.isNotEmpty() },
                                 city = profile.city,
                                 website = profile.website,
                                 publicEmail = profile.publicEmail,

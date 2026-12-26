@@ -35,7 +35,6 @@
     <string name="profile_gender">Płeć</string>
     <string name="profile_gender_male">Mężczyzna</string>
     <string name="profile_gender_female">Kobieta</string>
-    <string name="profile_gender_none">Brak</string>
     <string name="profile_not_set">Nie ustawiono</string>
     <string name="profile_city">Miasto</string>
     <string name="profile_website">Strona WWW</string>

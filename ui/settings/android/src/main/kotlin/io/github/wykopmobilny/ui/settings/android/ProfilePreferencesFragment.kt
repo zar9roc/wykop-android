@@ -12,7 +12,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.EditTextPreference
-import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import io.github.wykopmobilny.ui.settings.ProfileSettings
@@ -76,23 +75,6 @@ internal class ProfilePreferencesFragment : PreferenceFragmentCompat() {
         bindText("facebook") { copy(facebook = it) }
         bindText("twitter") { copy(twitter = it) }
         bindText("instagram") { copy(instagram = it) }
-        findPreference<ListPreference>("gender")?.apply {
-            entries =
-                arrayOf(
-                    getString(R.string.profile_gender_male),
-                    getString(R.string.profile_gender_female),
-                    getString(R.string.profile_gender_none),
-                )
-            entryValues = arrayOf("m", "f", "")
-            summaryProvider =
-                Preference.SummaryProvider<ListPreference> {
-                    it.entry?.takeIf(CharSequence::isNotEmpty) ?: getString(R.string.profile_not_set)
-                }
-            setOnPreferenceChangeListener { _, newValue ->
-                save { it.copy(gender = newValue.toString()) }
-                false
-            }
-        }
 
         lifecycleScope.launch {
             val loaded = profileSettings.load()
@@ -144,10 +126,13 @@ internal class ProfilePreferencesFragment : PreferenceFragmentCompat() {
         setText("facebook", loaded.facebook)
         setText("twitter", loaded.twitter)
         setText("instagram", loaded.instagram)
-        findPreference<ListPreference>("gender")?.apply {
-            value = loaded.gender
-            isEnabled = loaded.canChangeGender
-        }
+        findPreference<Preference>("gender")?.setSummary(
+            when (loaded.gender) {
+                "m" -> R.string.profile_gender_male
+                "f" -> R.string.profile_gender_female
+                else -> R.string.profile_not_set
+            },
+        )
     }
 
     private fun setText(
