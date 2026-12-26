@@ -23,14 +23,14 @@
         app:iconSpaceReserved="false"
         >
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="showNotifications"
             android:persistent="false"
             android:title="@string/pref_notifications_enable"
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="piggyBackPushNotifications"
             android:persistent="false"
             android:summary="@string/pref_notifications_piggyback_summary"
@@ -46,7 +46,7 @@
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="disableExitConfirmation"
             android:persistent="false"
             android:title="@string/pref_disable_exit_confirmation"
@@ -59,35 +59,35 @@
         app:iconSpaceReserved="false"
         >
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="showAdultContent"
             android:persistent="false"
             android:title="@string/pref_content_plus18"
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="hideNsfw"
             android:persistent="false"
             android:title="@string/pref_content_filter_nsfw"
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="hideLowRangeAuthors"
             android:persistent="false"
             android:title="@string/pref_content_filter_low_range_authors"
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="hideContentWithoutTags"
             android:persistent="false"
             android:title="@string/pref_content_filter_without_tags"
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="hideBlacklistedViews"
             android:persistent="false"
             android:title="@string/pref_content_hide_blacklisted"
@@ -112,7 +112,7 @@
         app:iconSpaceReserved="false"
         />
 
-    <androidx.preference.CheckBoxPreference
+    <androidx.preference.SwitchPreferenceCompat
         android:key="useBuiltInBrowser"
         android:persistent="false"
         android:title="@string/pref_use_built_in_browser"

@@ -1,10 +1,10 @@
 package io.github.wykopmobilny.ui.settings.android
 
-import androidx.preference.CheckBoxPreference
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SeekBarPreference
+import androidx.preference.TwoStatePreference
 import io.github.aakira.napier.Napier
 import io.github.wykopmobilny.ui.settings.ListSetting
 import io.github.wykopmobilny.ui.settings.Setting
@@ -26,7 +26,7 @@ internal fun PreferenceFragmentCompat.bindCheckbox(
     key: String,
     setting: Setting,
 ) {
-    val pref = findPreference<CheckBoxPreference>(key) ?: return Napier.w("missing preference with key=$key")
+    val pref = findPreference<TwoStatePreference>(key) ?: return Napier.w("missing preference with key=$key")
     pref.isChecked = setting.currentValue
     pref.isEnabled = setting.isEnabled
     pref.setOnPreferenceClickListener {

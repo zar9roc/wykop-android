@@ -15,7 +15,7 @@
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="useAmoledTheme"
             android:persistent="false"
             android:title="@string/useAmoledTheme"
@@ -36,7 +36,7 @@
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="fullscreenMode"
             android:persistent="false"
             android:summary="@string/pref_fullscreen_mode_summary"
@@ -46,7 +46,7 @@
 
         <!-- Martwe od 6d9f12ab8 (gest swipe-back/slidr usuniety) - systemowego gestu
              "wstecz" aplikacja nie wylaczy, wiec opcja niczego nie robila. Ukryta. -->
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="disableEdgeSlide"
             android:persistent="false"
             android:title="@string/pref_disable_edge_slide"
@@ -75,14 +75,14 @@
         app:iconSpaceReserved="false"
         >
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="enableEmbedPlayer"
             android:persistent="false"
             android:title="Użyj playera dla innych mediów"
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="autoplayGifs"
             android:persistent="false"
             android:summary="Animacje GIF odtwarzają się na listach (większe zużycie danych)"
@@ -102,21 +102,21 @@
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="cutLongEntries"
             android:persistent="false"
             android:title="Przycinaj długie wpisy"
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="openSpoilersDialog"
             android:persistent="false"
             android:title="@string/open_spoilers_in_dialog"
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="showTopComments"
             android:persistent="false"
             android:summary="@string/show_top_comments_summary"
@@ -131,14 +131,14 @@
         app:iconSpaceReserved="false"
         >
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="linkSimpleList"
             android:persistent="false"
             android:title="@string/link_simple_list"
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="linkShowImage"
             android:persistent="false"
             android:title="@string/link_show_image"
@@ -152,14 +152,14 @@
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="linkShowAuthor"
             android:persistent="false"
             android:title="@string/link_show_author"
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="hideLinkCommentsByDefault"
             android:persistent="false"
             android:title="Zwijaj wszystkie komentarze"
@@ -173,14 +173,14 @@
         app:iconSpaceReserved="false"
         >
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="showMinifiedImages"
             android:persistent="false"
             android:title="@string/app_config_images_minified"
             app:iconSpaceReserved="false"
             />
 
-        <androidx.preference.CheckBoxPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:key="cutImages"
             android:persistent="false"
             android:title="@string/app_config_images_cut"
