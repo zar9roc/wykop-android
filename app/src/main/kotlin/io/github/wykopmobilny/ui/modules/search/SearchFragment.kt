@@ -113,7 +113,7 @@ class SearchFragment : BaseFragment(R.layout.activity_search) {
                             ?.onClick
                             ?.invoke()
                     }
-                    searchView.setQuery(clicked, false)
+                    searchView.setQuery(clicked, true)
                 }
         }
 
