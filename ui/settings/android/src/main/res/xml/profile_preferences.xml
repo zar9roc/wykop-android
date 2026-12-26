@@ -34,7 +34,6 @@
             android:persistent="false"
             android:title="@string/profile_name"
             app:iconSpaceReserved="false"
-            app:useSimpleSummaryProvider="true"
             />
 
         <androidx.preference.ListPreference
@@ -42,7 +41,6 @@
             android:persistent="false"
             android:title="@string/profile_gender"
             app:iconSpaceReserved="false"
-            app:useSimpleSummaryProvider="true"
             />
 
         <androidx.preference.EditTextPreference
@@ -50,7 +48,6 @@
             android:persistent="false"
             android:title="@string/profile_city"
             app:iconSpaceReserved="false"
-            app:useSimpleSummaryProvider="true"
             />
 
         <androidx.preference.EditTextPreference
@@ -58,7 +55,6 @@
             android:persistent="false"
             android:title="@string/profile_website"
             app:iconSpaceReserved="false"
-            app:useSimpleSummaryProvider="true"
             />
 
         <androidx.preference.EditTextPreference
@@ -66,7 +62,6 @@
             android:persistent="false"
             android:title="@string/profile_public_email"
             app:iconSpaceReserved="false"
-            app:useSimpleSummaryProvider="true"
             />
 
         <androidx.preference.EditTextPreference
@@ -74,7 +69,6 @@
             android:persistent="false"
             android:title="@string/profile_about"
             app:iconSpaceReserved="false"
-            app:useSimpleSummaryProvider="true"
             />
 
     </androidx.preference.PreferenceCategory>
@@ -89,7 +83,6 @@
             android:persistent="false"
             android:title="@string/profile_facebook"
             app:iconSpaceReserved="false"
-            app:useSimpleSummaryProvider="true"
             />
 
         <androidx.preference.EditTextPreference
@@ -97,7 +90,6 @@
             android:persistent="false"
             android:title="@string/profile_twitter"
             app:iconSpaceReserved="false"
-            app:useSimpleSummaryProvider="true"
             />
 
         <androidx.preference.EditTextPreference
@@ -105,7 +97,6 @@
             android:persistent="false"
             android:title="@string/profile_instagram"
             app:iconSpaceReserved="false"
-            app:useSimpleSummaryProvider="true"
             />
 
     </androidx.preference.PreferenceCategory>

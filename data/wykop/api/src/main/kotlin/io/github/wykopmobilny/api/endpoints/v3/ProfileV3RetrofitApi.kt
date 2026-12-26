@@ -174,7 +174,7 @@ interface ProfileV3RetrofitApi {
         @Path("username") username: String,
     ): Response<Unit>
 
-    @GET("v3/settings/profile")
+    @GET("v3/profile")
     suspend fun getProfileSettings(): WykopApiResponseV3<ProfileSettingsResponseV3>
 
     @PUT("v3/settings/profile")

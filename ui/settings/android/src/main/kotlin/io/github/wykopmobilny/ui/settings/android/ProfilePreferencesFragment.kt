@@ -84,6 +84,10 @@ internal class ProfilePreferencesFragment : PreferenceFragmentCompat() {
                     getString(R.string.profile_gender_none),
                 )
             entryValues = arrayOf("m", "f", "")
+            summaryProvider =
+                Preference.SummaryProvider<ListPreference> {
+                    it.entry?.takeIf(CharSequence::isNotEmpty) ?: getString(R.string.profile_not_set)
+                }
             setOnPreferenceChangeListener { _, newValue ->
                 save { it.copy(gender = newValue.toString()) }
                 false
@@ -119,6 +123,8 @@ internal class ProfilePreferencesFragment : PreferenceFragmentCompat() {
         update: ProfileSettingsUi.(String) -> ProfileSettingsUi,
     ) {
         val pref = findPreference<EditTextPreference>(key) ?: return
+        pref.summaryProvider =
+            Preference.SummaryProvider<EditTextPreference> { it.text?.takeIf(String::isNotEmpty) ?: getString(R.string.profile_not_set) }
         if (inputType != null) {
             pref.setOnBindEditTextListener { editText: EditText -> editText.inputType = inputType }
         }
