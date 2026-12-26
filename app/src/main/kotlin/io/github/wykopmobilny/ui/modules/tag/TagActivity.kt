@@ -1,5 +1,6 @@
 package io.github.wykopmobilny.ui.modules.tag
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -9,6 +10,7 @@ import android.text.Spanned
 import android.text.style.ImageSpan
 import android.view.MenuItem
 import android.view.View
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
@@ -31,6 +33,7 @@ import io.github.wykopmobilny.models.mapper.apiv3.AuthorMapperV3
 import io.github.wykopmobilny.ui.dialogs.MonthYearPickerDialog
 import io.github.wykopmobilny.ui.modules.NavigatorApi
 import io.github.wykopmobilny.ui.modules.profile.ProfileActivity
+import io.github.wykopmobilny.ui.modules.tag.settings.TagSettingsActivity
 import io.github.wykopmobilny.utils.api.getGroupColor
 import io.github.wykopmobilny.utils.loadImage
 import io.github.wykopmobilny.utils.usermanager.UserManagerApi
@@ -119,6 +122,10 @@ class TagActivity :
     private var tabChangedByUser = false
     private lateinit var tagName: String
     private lateinit var pagerAdapter: TagPagerAdapter
+    private val tagSettings =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) presenter.loadTagDetails()
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -322,6 +329,7 @@ class TagActivity :
                     } else if (isBlocked) {
                         findItem(R.id.action_unblock).isVisible = true
                     }
+                    findItem(R.id.action_tag_settings).isVisible = canEdit
                 }
             }
         }
@@ -358,6 +366,10 @@ class TagActivity :
             }
 
             R.id.tag_filter -> showFilterSheet()
+
+            R.id.action_tag_settings -> {
+                tagSettings.launch(TagSettingsActivity.createIntent(this, tagName, tagMeta?.description))
+            }
         }
         return super.onOptionsItemSelected(item)
     }

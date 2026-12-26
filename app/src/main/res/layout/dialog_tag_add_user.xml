@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="@dimen/padding_dp_huge"
+    android:paddingTop="@dimen/padding_dp_small"
+    android:paddingEnd="@dimen/padding_dp_huge"
+    >
+
+    <AutoCompleteTextView
+        android:id="@+id/userInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:completionThreshold="2"
+        android:hint="@string/tag_settings_add_user_hint"
+        android:importantForAutofill="no"
+        android:inputType="textNoSuggestions"
+        android:maxLines="1"
+        android:textSize="@dimen/dialog_edittext_text_size"
+        />
+
+</FrameLayout>

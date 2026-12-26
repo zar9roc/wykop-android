@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/padding_dp_huge"
+    android:paddingTop="@dimen/padding_dp_small"
+    android:paddingEnd="@dimen/padding_dp_huge"
+    >
+
+    <EditText
+        android:id="@+id/descriptionInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="top"
+        android:hint="@string/tag_settings_description"
+        android:importantForAutofill="no"
+        android:inputType="textMultiLine|textCapSentences"
+        android:maxLength="1000"
+        android:maxLines="10"
+        android:minLines="3"
+        android:textSize="@dimen/dialog_edittext_text_size"
+        />
+
+    <TextView
+        android:id="@+id/descriptionCounter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="?attr/textSizeSmall"
+        />
+
+</LinearLayout>

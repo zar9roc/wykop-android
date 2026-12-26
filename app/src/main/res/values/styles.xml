@@ -465,6 +465,31 @@
         <item name="android:layout_width">28dp</item>
     </style>
 
+    <style name="TagSettingsSectionHeader"
+        parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/padding_dp_huge</item>
+        <item name="android:paddingEnd">@dimen/padding_dp_huge</item>
+        <item name="android:paddingTop">@dimen/padding_dp_huge</item>
+        <item name="android:paddingBottom">@dimen/padding_dp_small</item>
+        <item name="android:textColor">?attr/colorAccent</item>
+        <item name="android:textSize">?attr/textSizeSmall</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TagSettingsEmptyText"
+        parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/padding_dp_huge</item>
+        <item name="android:paddingEnd">@dimen/padding_dp_huge</item>
+        <item name="android:paddingTop">@dimen/padding_dp_small</item>
+        <item name="android:paddingBottom">@dimen/padding_dp_small</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+        <item name="android:textSize">?attr/textSizeNormal</item>
+    </style>
+
     <style name="BottomSheetMenuItem"
         parent="">
         <item name="android:foreground">?android:attr/selectableItemBackground</item>

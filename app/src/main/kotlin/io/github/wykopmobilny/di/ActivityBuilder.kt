@@ -39,6 +39,7 @@ import io.github.wykopmobilny.ui.modules.profile.ProfileModule
 import io.github.wykopmobilny.ui.modules.tag.TagActivity
 import io.github.wykopmobilny.ui.modules.tag.TagActivityFragmentProvider
 import io.github.wykopmobilny.ui.modules.tag.TagActivityModule
+import io.github.wykopmobilny.ui.modules.tag.settings.TagSettingsActivity
 
 @Module
 internal abstract class ActivityBuilder {
@@ -65,6 +66,9 @@ internal abstract class ActivityBuilder {
 
     @ContributesAndroidInjector(modules = [TagActivityFragmentProvider::class, TagActivityModule::class])
     abstract fun bindTagActivity(): TagActivity
+
+    @ContributesAndroidInjector
+    abstract fun bindTagSettingsActivity(): TagSettingsActivity
 
     @ContributesAndroidInjector(modules = [UpvotersModule::class])
     abstract fun bindUpvotersActivity(): UpvotersActivity

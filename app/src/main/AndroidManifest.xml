@@ -62,6 +62,10 @@
             android:configChanges="keyboardHidden|orientation|screenSize"
             />
         <activity
+            android:name="io.github.wykopmobilny.ui.modules.tag.settings.TagSettingsActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            />
+        <activity
             android:name="io.github.wykopmobilny.ui.modules.input.entry.add.AddEntryActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="true"

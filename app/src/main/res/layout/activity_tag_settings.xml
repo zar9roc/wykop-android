@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/backgroundColor"
+    android:orientation="vertical"
+    >
+
+    <include
+        android:id="@+id/toolbar"
+        layout="@layout/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        >
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/padding_dp_huge"
+            >
+
+            <include
+                android:id="@+id/rowDescription"
+                layout="@layout/tag_settings_row"
+                />
+
+            <include
+                android:id="@+id/rowPhoto"
+                layout="@layout/tag_settings_row"
+                />
+
+            <include
+                android:id="@+id/rowNotifications"
+                layout="@layout/tag_settings_row"
+                />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/separator_normal"
+                android:background="?attr/lineColor"
+                />
+
+            <TextView
+                style="@style/TagSettingsSectionHeader"
+                android:text="@string/tag_settings_users"
+                />
+
+            <ProgressBar
+                android:id="@+id/usersProgress"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_margin="@dimen/padding_dp_small"
+                />
+
+            <TextView
+                android:id="@+id/usersEmpty"
+                style="@style/TagSettingsEmptyText"
+                android:text="@string/tag_settings_users_empty"
+                android:visibility="gone"
+                />
+
+            <LinearLayout
+                android:id="@+id/usersContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                />
+
+            <LinearLayout
+                android:id="@+id/rowAddUser"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/padding_dp_huge"
+                android:paddingEnd="@dimen/padding_dp_huge"
+                >
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_add"
+                    app:tint="?android:attr/textColorPrimary"
+                    />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/padding_dp_huge"
+                    android:text="@string/tag_settings_add_user"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textSize="?attr/textSizeNormal"
+                    />
+
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/separator_normal"
+                android:background="?attr/lineColor"
+                />
+
+            <TextView
+                style="@style/TagSettingsSectionHeader"
+                android:text="@string/tag_settings_pinned"
+                />
+
+            <ProgressBar
+                android:id="@+id/pinnedProgress"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_margin="@dimen/padding_dp_small"
+                />
+
+            <TextView
+                android:id="@+id/pinnedEmpty"
+                style="@style/TagSettingsEmptyText"
+                android:text="@string/tag_settings_pinned_empty"
+                android:visibility="gone"
+                />
+
+            <LinearLayout
+                android:id="@+id/pinnedContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                />
+
+        </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
+
+</LinearLayout>

@@ -52,4 +52,11 @@
         app:showAsAction="never"
         />
 
+    <item
+        android:id="@+id/action_tag_settings"
+        android:visible="false"
+        android:title="@string/tag_settings"
+        app:showAsAction="never"
+        />
+
 </menu>
