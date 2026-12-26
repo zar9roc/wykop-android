@@ -133,7 +133,9 @@ fun Toolbar.syncStatusBarWithScrollingToolbar(fullscreenMode: Boolean) {
     if (scrollFlags and AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL == 0) return
     if (appBar.getTag(R.id.status_bar_scroll_sync) != null) return
     if (!fullscreenMode) {
-        if (scrollingChild === this) {
+        val pinToolbar =
+            scrollingChild === this || scrollFlags and AppBarLayout.LayoutParams.SCROLL_FLAG_ENTER_ALWAYS != 0
+        if (pinToolbar) {
             scrollingParams.scrollFlags = 0
             scrollingChild.layoutParams = scrollingParams
             appBar.setExpanded(true, false)
@@ -148,7 +150,7 @@ fun Toolbar.syncStatusBarWithScrollingToolbar(fullscreenMode: Boolean) {
         }
         DiagnosticCheckpoint.log(
             "StatusBarScroll",
-            "fullscreen off: ${if (scrollingChild === this) "toolbar pinned" else "header scrim"}",
+            "fullscreen off: ${if (pinToolbar) "toolbar pinned" else "header scrim"}",
         )
         return
     }
