@@ -75,6 +75,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.Clock
@@ -697,6 +698,7 @@ internal class GetLinkDetailsQuery
             linkStore
                 .stream(StoreReadRequest.cached(key = key.linkId, refresh = false))
                 .map { it.dataOrNull() }
+                .onStart { emit(null) }
                 .distinctUntilChanged()
 
         private suspend fun LinkComment.toUi(

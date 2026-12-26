@@ -25,6 +25,8 @@ import io.github.wykopmobilny.ui.profile.ProfileHeaderUi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
@@ -55,11 +57,14 @@ internal class GetProfileDetailsQuery
     ) : GetProfileDetails {
         override fun invoke() =
             combine(
-                profileStore.stream(StoreReadRequest.cached(Unit, refresh = false)),
+                profileStore
+                    .stream(StoreReadRequest.cached(Unit, refresh = false))
+                    .map<StoreReadResponse<ProfileDetailsView>, StoreReadResponse<ProfileDetailsView>?> { it }
+                    .onStart { emit(null) },
                 userInfoStorage.loggedUser,
                 viewStateStorage.state,
             ) { storeResponse, loggedUser, viewState ->
-                val profile = storeResponse.dataOrNull()
+                val profile = storeResponse?.dataOrNull()
                 val header =
                     ProfileHeaderUi(
                         isLoading = viewState.isLoading || storeResponse is StoreReadResponse.Loading,
