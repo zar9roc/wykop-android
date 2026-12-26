@@ -6,6 +6,7 @@ import io.github.wykopmobilny.ui.settings.GeneralPreferencesUi
 import io.github.wykopmobilny.ui.settings.GetAppearancePreferences
 import io.github.wykopmobilny.ui.settings.GetGeneralPreferences
 import io.github.wykopmobilny.ui.settings.ListSetting
+import io.github.wykopmobilny.ui.settings.ProfileSettings
 import io.github.wykopmobilny.ui.settings.Setting
 import io.github.wykopmobilny.ui.settings.SettingsDependencies
 import io.github.wykopmobilny.ui.settings.SliderSetting
@@ -25,6 +26,8 @@ internal fun BaseScreenshotTest.registerSettings(
             object : GetAppearancePreferences {
                 override fun invoke() = flowOf(appearance())
             }
+
+        override fun profile(): ProfileSettings = error("unsupported")
     },
 )
 

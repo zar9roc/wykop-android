@@ -51,11 +51,13 @@ class GetGeneralPreferencesQuery
                 notificationsFlow(),
                 filteringFlow(),
                 advancedFlow(),
-            ) { notifications, filtering, advanced ->
+                userInfoStorage.loggedUser.map { it != null },
+            ) { notifications, filtering, advanced, isLoggedIn ->
                 GeneralPreferencesUi(
                     notifications = notifications,
                     filtering = filtering,
                     advanced = advanced,
+                    isLoggedIn = isLoggedIn,
                 )
             }
 

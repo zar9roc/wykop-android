@@ -4,4 +4,6 @@ interface SettingsDependencies {
     fun general(): GetGeneralPreferences
 
     fun appearance(): GetAppearancePreferences
+
+    fun profile(): ProfileSettings
 }

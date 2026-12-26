@@ -62,6 +62,13 @@
         />
 
     <item
+        android:visible="false"
+        android:id="@+id/edit_profile"
+        android:title="@string/edit_profile"
+        app:showAsAction="never"
+        />
+
+    <item
         android:visible="true"
         android:id="@+id/badges"
         android:title="@string/badges"

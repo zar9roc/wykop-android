@@ -6,15 +6,21 @@ import io.github.wykopmobilny.api.responses.v3.links.LinkResponseV3
 import io.github.wykopmobilny.api.responses.v3.observed.ObservedItemV3
 import io.github.wykopmobilny.api.responses.v3.profile.BadgeResponseV3
 import io.github.wykopmobilny.api.responses.v3.tags.ShortTagResponseV3
+import io.github.wykopmobilny.api.responses.v3.user.ProfileSettingsResponseV3
 import io.github.wykopmobilny.api.responses.v3.user.UserFullResponseV3
 import io.github.wykopmobilny.api.responses.v3.user.UserShortResponseV3
 import io.github.wykopmobilny.api.requests.v3.common.WykopApiRequestV3
 import io.github.wykopmobilny.api.requests.v3.blacklist.BlacklistUserRequestV3
+import io.github.wykopmobilny.api.requests.v3.profile.UpdateProfileSettingsRequestV3
+import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -159,5 +165,25 @@ interface ProfileV3RetrofitApi {
     @DELETE("v3/settings/blacklists/users/{username}")
     suspend fun unblockUser(
         @Path("username") username: String,
+    ): Response<Unit>
+
+    @GET("v3/settings/profile")
+    suspend fun getProfileSettings(): WykopApiResponseV3<ProfileSettingsResponseV3>
+
+    @PUT("v3/settings/profile")
+    suspend fun updateProfileSettings(
+        @Body request: WykopApiRequestV3<UpdateProfileSettingsRequestV3>,
+    ): Response<Unit>
+
+    @Multipart
+    @POST("v3/settings/profile/avatar")
+    suspend fun uploadAvatar(
+        @Part file: MultipartBody.Part,
+    ): Response<Unit>
+
+    @Multipart
+    @POST("v3/settings/profile/background")
+    suspend fun uploadBackground(
+        @Part file: MultipartBody.Part,
     ): Response<Unit>
 }

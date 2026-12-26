@@ -8,6 +8,7 @@ data class GeneralPreferencesUi(
     val notifications: NotificationsUi,
     val filtering: FilteringUi,
     val advanced: AdvancedUi,
+    val isLoggedIn: Boolean,
 ) {
     // Ustawienia zaawansowane: wlasny klucz API v3 (puste pola = klucz wbudowany).
     class AdvancedUi(

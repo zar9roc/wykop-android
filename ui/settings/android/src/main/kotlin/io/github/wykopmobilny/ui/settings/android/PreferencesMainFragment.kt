@@ -11,7 +11,12 @@ import io.github.wykopmobilny.utils.bindings.bindBackButton
 import io.github.wykopmobilny.utils.destroyDependency
 import io.github.wykopmobilny.utils.viewBinding
 
-fun preferencesMainFragment(): Fragment = PreferencesMainFragment()
+fun preferencesMainFragment(editProfile: Boolean = false): Fragment =
+    PreferencesMainFragment().apply {
+        arguments = Bundle().apply { putBoolean(ARG_EDIT_PROFILE, editProfile) }
+    }
+
+private const val ARG_EDIT_PROFILE = "editProfile"
 
 internal fun Fragment.setSettingsTitle(
     @StringRes title: Int,
@@ -39,8 +44,10 @@ internal class PreferencesMainFragment : Fragment(R.layout.fragment_settings) {
         if (savedInstanceState == null) {
             childFragmentManager
                 .beginTransaction()
-                .replace(binding.container.id, GeneralPreferencesFragment())
-                .commit()
+                .replace(
+                    binding.container.id,
+                    if (arguments?.getBoolean(ARG_EDIT_PROFILE) == true) ProfilePreferencesFragment() else GeneralPreferencesFragment(),
+                ).commit()
         }
     }
 

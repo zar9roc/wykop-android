@@ -1,0 +1,112 @@
+<androidx.preference.PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    >
+
+    <androidx.preference.PreferenceCategory
+        android:title="@string/pref_appearance"
+        app:iconSpaceReserved="false"
+        >
+
+        <androidx.preference.Preference
+            android:key="avatar"
+            android:persistent="false"
+            android:title="@string/profile_avatar"
+            app:iconSpaceReserved="false"
+            />
+
+        <androidx.preference.Preference
+            android:key="background"
+            android:persistent="false"
+            android:title="@string/profile_background"
+            app:iconSpaceReserved="false"
+            />
+
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.PreferenceCategory
+        android:title="@string/profile_category_data"
+        app:iconSpaceReserved="false"
+        >
+
+        <androidx.preference.EditTextPreference
+            android:key="name"
+            android:persistent="false"
+            android:title="@string/profile_name"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true"
+            />
+
+        <androidx.preference.ListPreference
+            android:key="gender"
+            android:persistent="false"
+            android:title="@string/profile_gender"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true"
+            />
+
+        <androidx.preference.EditTextPreference
+            android:key="city"
+            android:persistent="false"
+            android:title="@string/profile_city"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true"
+            />
+
+        <androidx.preference.EditTextPreference
+            android:key="website"
+            android:persistent="false"
+            android:title="@string/profile_website"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true"
+            />
+
+        <androidx.preference.EditTextPreference
+            android:key="publicEmail"
+            android:persistent="false"
+            android:title="@string/profile_public_email"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true"
+            />
+
+        <androidx.preference.EditTextPreference
+            android:key="about"
+            android:persistent="false"
+            android:title="@string/profile_about"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true"
+            />
+
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.PreferenceCategory
+        android:title="@string/profile_category_social"
+        app:iconSpaceReserved="false"
+        >
+
+        <androidx.preference.EditTextPreference
+            android:key="facebook"
+            android:persistent="false"
+            android:title="@string/profile_facebook"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true"
+            />
+
+        <androidx.preference.EditTextPreference
+            android:key="twitter"
+            android:persistent="false"
+            android:title="@string/profile_twitter"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true"
+            />
+
+        <androidx.preference.EditTextPreference
+            android:key="instagram"
+            android:persistent="false"
+            android:title="@string/profile_instagram"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true"
+            />
+
+    </androidx.preference.PreferenceCategory>
+</androidx.preference.PreferenceScreen>

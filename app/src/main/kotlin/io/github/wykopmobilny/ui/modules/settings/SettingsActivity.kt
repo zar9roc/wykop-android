@@ -17,12 +17,19 @@ internal class SettingsActivity : ThemableActivity() {
         if (savedInstanceState == null) {
             supportFragmentManager
                 .beginTransaction()
-                .replace(binding.fragmentContainer.id, preferencesMainFragment())
-                .commit()
+                .replace(
+                    binding.fragmentContainer.id,
+                    preferencesMainFragment(editProfile = intent.getBooleanExtra(EXTRA_EDIT_PROFILE, false)),
+                ).commit()
         }
     }
 
     companion object {
-        fun createIntent(context: Context) = Intent(context, SettingsActivity::class.java)
+        private const val EXTRA_EDIT_PROFILE = "EXTRA_EDIT_PROFILE"
+
+        fun createIntent(
+            context: Context,
+            editProfile: Boolean = false,
+        ) = Intent(context, SettingsActivity::class.java).putExtra(EXTRA_EDIT_PROFILE, editProfile)
     }
 }

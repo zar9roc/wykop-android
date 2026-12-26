@@ -32,6 +32,7 @@ import io.github.wykopmobilny.models.fragments.DataFragment
 import io.github.wykopmobilny.models.fragments.getDataFragmentInstance
 import io.github.wykopmobilny.ui.dialogs.noteDialog
 import io.github.wykopmobilny.ui.modules.NewNavigator
+import io.github.wykopmobilny.ui.modules.settings.SettingsActivity
 import io.github.wykopmobilny.utils.api.colorNameToGroupId
 import io.github.wykopmobilny.utils.api.getGenderStripResource
 import io.github.wykopmobilny.utils.api.getGroupColor
@@ -265,6 +266,8 @@ class ProfileActivity :
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.profile_menu, menu)
+        menu.findItem(R.id.edit_profile).isVisible =
+            userManagerApi.getUserCredentials()?.login.equals(username, ignoreCase = true)
         if (userManagerApi.isUserAuthorized() && userManagerApi.getUserCredentials()!!.login != username) {
             menu.findItem(R.id.pw).isVisible = true
             menu.findItem(R.id.report).isVisible = true
@@ -322,6 +325,7 @@ class ProfileActivity :
             R.id.observe_profile -> presenter.markObserved()
             R.id.unobserve_profile -> presenter.markUnobserved()
             R.id.badges -> showBadgesDialog()
+            R.id.edit_profile -> startActivity(SettingsActivity.createIntent(this, editProfile = true))
             R.id.note -> showNoteDialog()
             // Zgloszenie profilu: POST /v3/reports/reports/profiles -> formularz w WebView.
             R.id.report -> navigator.openProfileReportScreen(presenter.userName)

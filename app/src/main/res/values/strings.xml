@@ -288,6 +288,7 @@
     <string name="user_observed">Obserwujesz @%1$s</string>
     <string name="user_unobserved">Nie obserwujesz już @%1$s</string>
     <string name="block_user">Zablokuj</string>
+    <string name="edit_profile">Edytuj profil</string>
     <string name="unblock_user">Odblokuj</string>
 
     <string name="link_simple_list">Prosta lista znalezisk</string>

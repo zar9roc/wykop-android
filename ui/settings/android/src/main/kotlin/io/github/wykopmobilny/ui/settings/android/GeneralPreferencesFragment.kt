@@ -47,6 +47,8 @@ internal class GeneralPreferencesFragment : PreferenceFragmentCompat() {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
                 getGeneralPreferences().collect {
                     bindPreference("appearance", ::openAppearanceSettings)
+                    bindPreference("profile", ::openProfileSettings)
+                    findPreference<Preference>("profile")?.isEnabled = it.isLoggedIn
                     bindCheckbox("showNotifications", it.notifications.notificationsEnabled)
                     bindCheckbox("disableExitConfirmation", it.notifications.exitConfirmation)
                     bindCheckbox("showAdultContent", it.filtering.showPlus18Content)
@@ -300,6 +302,14 @@ internal class GeneralPreferencesFragment : PreferenceFragmentCompat() {
         parentFragmentManager
             .beginTransaction()
             .replace(R.id.container, OwnTagsFragment())
+            .addToBackStack(null)
+            .commit()
+    }
+
+    private fun openProfileSettings() {
+        parentFragmentManager
+            .beginTransaction()
+            .replace(R.id.container, ProfilePreferencesFragment())
             .addToBackStack(null)
             .commit()
     }
