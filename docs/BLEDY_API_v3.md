@@ -58,3 +58,14 @@ oraz nałożenia w `AuthorMapperV3` i `persistLinkComments`. `hasNote` = wprost 
 - **Opis:** dla głosujących na linki specyfikacja OpenAPI nie zgadza się z realną odpowiedzią
   (patrz pamięć projektu `api_v3_rules`). Szczegóły do uzupełnienia przy najbliższej okazji.
 - **Weryfikacja:** porównaj realną odpowiedź endpointu głosujących z `docs/wykop_api_v3_openapi.yaml`.
+
+---
+
+## API-003 — spec: GET /settings/profile nie istnieje
+
+- **Status:** 🔴 aktywny (obejście istnieje)
+- **Opis:** specyfikacja OpenAPI deklaruje `GET /v3/settings/profile`, a realne API odpowiada
+  `405 Method Not Allowed (Allow: PUT)`. Zapis (`PUT /v3/settings/profile`) istnieje.
+- **Obejście:** ekran ustawień profilu czyta dane z `GET /v3/profile`
+  (`ProfileV3RetrofitApi.getProfileSettings`), który zwraca też `can_change_gender`.
+- **Weryfikacja:** `GET /v3/settings/profile` z tokenem użytkownika -> 405.
