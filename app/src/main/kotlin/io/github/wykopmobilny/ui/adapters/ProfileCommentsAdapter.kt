@@ -2,11 +2,11 @@ package io.github.wykopmobilny.ui.adapters
 
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import io.github.wykopmobilny.kotlin.ContentVisibility
 import io.github.wykopmobilny.base.adapter.EndlessProgressAdapter
 import io.github.wykopmobilny.models.dataclass.Entry
 import io.github.wykopmobilny.models.dataclass.EntryComment
 import io.github.wykopmobilny.models.dataclass.EntryListRow
+import io.github.wykopmobilny.models.dataclass.applyThreadRule
 import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 import io.github.wykopmobilny.ui.adapters.viewholders.EntryCommentViewHolder
 import io.github.wykopmobilny.ui.adapters.viewholders.EntryViewHolder
@@ -57,15 +57,8 @@ class ProfileCommentsAdapter
             items: List<EntryListRow>,
             shouldClearAdapter: Boolean,
         ) {
-            super.addData(items.filterNot(::isHiddenByBlacklist), shouldClearAdapter)
+            super.addData(items.applyThreadRule(), shouldClearAdapter)
         }
-
-        private fun isHiddenByBlacklist(row: EntryListRow) =
-            when (row) {
-                is EntryListRow.EntryRow -> row.entry.visibility == ContentVisibility.Hide
-                is EntryListRow.CommentRow -> row.comment.visibility == ContentVisibility.Hide
-                is EntryListRow.LinkRow, is EntryListRow.LinkCommentRow, is EntryListRow.RelatedRow -> false
-            }
 
         override fun constructViewHolder(
             parent: ViewGroup,
@@ -81,7 +74,7 @@ class ProfileCommentsAdapter
                 replyListener = null,
                 commentActionListener = entryCommentActionListener,
                 commentViewListener = commentViewListener,
-                onBlockedRevealed = ::notifyItemChanged,
+                onBlockedRevealed = { position -> revealBlockedRow(dataset, position) },
             )
 
         override fun bindHolder(
@@ -108,7 +101,7 @@ class ProfileCommentsAdapter
         fun updateEntry(entry: Entry) {
             val position = dataset.indexOfFirst { it is EntryListRow.EntryRow && it.entry.id == entry.id }
             if (position < 0) return
-            dataset[position] = EntryListRow.EntryRow(entry)
+            dataset[position] = (dataset[position] as EntryListRow.EntryRow).copy(entry = entry)
             notifyItemChanged(position)
         }
     }

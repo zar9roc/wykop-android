@@ -306,6 +306,11 @@ internal fun LinkCommentLayoutBinding.bindHiddenCommentV3(
     authorBadgeStripView.setBackgroundColor(badgeColor)
 
     bindCollapsedReason(data)
+    val foldedReplies = parent.collapsedCount?.removePrefix("+")?.toIntOrNull() ?: 0
+    commentContentTextView.isVisible = foldedReplies > 0
+    commentContentTextView.text = root.resources.getQuantityString(R.plurals.folded_replies, foldedReplies, foldedReplies)
+    commentContentTextView.setTextColor(dateTextView.textColors)
+    commentContentTextView.setTextSize(TypedValue.COMPLEX_UNIT_PX, dateTextView.textSize)
     shareTextView.isVisible = false
     quoteTextView.isVisible = false
     replyTextView.isVisible = false

@@ -10,6 +10,7 @@ import io.github.wykopmobilny.models.dataclass.Entry
 import io.github.wykopmobilny.models.dataclass.EntryComment
 import io.github.wykopmobilny.models.dataclass.EntryLink
 import io.github.wykopmobilny.models.dataclass.EntryListRow
+import io.github.wykopmobilny.models.dataclass.applyThreadRule
 import io.github.wykopmobilny.models.dataclass.Link
 import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 import io.github.wykopmobilny.databinding.LinkRelatedListItemBinding
@@ -96,19 +97,14 @@ class EntryLinksAdapter
                     it.entry?.visibility == ContentVisibility.Hide || it.link?.visibility == ContentVisibility.Hide
                 }.flatMap { entryLink ->
                     val entry = entryLink.entry
-                    // Wiersze dolaczone do elementu (komentarze/powiazane uzytkownika na profilu).
-                    val attachedRows =
-                        entryLink.rows.filterNot {
-                            it is EntryListRow.LinkCommentRow && it.comment.visibility == ContentVisibility.Hide
-                        }
                     if (entry != null && showTopComments) {
                         // Komentarze wpisu jako osobne wiersze zaraz pod nim.
-                        listOf(EntryListRow.LinkRow(entryLink)) +
-                            entry.comments.filterNot { it.visibility == ContentVisibility.Hide }.map(EntryListRow::CommentRow)
+                        listOf(EntryListRow.LinkRow(entryLink)) + entry.comments.map(EntryListRow::CommentRow)
                     } else {
-                        listOf(EntryListRow.LinkRow(entryLink)) + attachedRows
+                        // Wiersze dolaczone do elementu (komentarze/powiazane uzytkownika na profilu).
+                        listOf(EntryListRow.LinkRow(entryLink)) + entryLink.rows
                     }
-                },
+                }.applyThreadRule(ownNick = userManagerApi.getUserCredentials()?.login),
             shouldClearAdapter,
         )
 
@@ -199,7 +195,7 @@ class EntryLinksAdapter
                 EntryCommentViewHolder.TYPE_BLOCKED,
                 LinkCommentViewHolder.TYPE_BLOCKED, TopLinkCommentViewHolder.TYPE_TOP_BLOCKED,
                 -> {
-                    BlockedViewHolder.inflateView(parent, ::notifyItemChanged)
+                    BlockedViewHolder.inflateView(parent) { position -> revealBlockedRow(dataset, position) }
                 }
 
                 EntryCommentViewHolder.TYPE_EMBED, EntryCommentViewHolder.TYPE_NORMAL -> {
@@ -266,7 +262,7 @@ class EntryLinksAdapter
                             hideNsfw = hideNsfw,
                         )
 
-                    is BlockedViewHolder -> holder.bindView(row.comment)
+                    is BlockedViewHolder -> holder.bindView(row.comment, row.folded.size)
                 }
                 return
             }
@@ -302,7 +298,7 @@ class EntryLinksAdapter
 
                 is BlockedViewHolder -> {
                     entryLink.link?.let(holder::bindView)
-                    entryLink.entry?.let(holder::bindView)
+                    entryLink.entry?.let { holder.bindView(it, row.folded.size) }
                 }
 
                 is SimpleLinkViewHolder -> {

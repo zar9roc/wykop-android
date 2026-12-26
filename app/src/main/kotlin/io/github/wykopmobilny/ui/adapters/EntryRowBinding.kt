@@ -3,6 +3,7 @@ package io.github.wykopmobilny.ui.adapters
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import io.github.wykopmobilny.models.dataclass.EntryListRow
+import io.github.wykopmobilny.models.dataclass.unfolded
 import io.github.wykopmobilny.ui.adapters.viewholders.BlockedViewHolder
 import io.github.wykopmobilny.ui.adapters.viewholders.EntryCommentViewHolder
 import io.github.wykopmobilny.ui.adapters.viewholders.EntryListener
@@ -88,6 +89,20 @@ fun RecyclerView.ViewHolder.markSectionEnd(isSectionEnd: Boolean) {
         }
 }
 
+/** Odsloniecie zwinietego wiersza: przerysowuje go i wstawia pod nim wiersze, ktore chowal. */
+fun RecyclerView.Adapter<*>.revealBlockedRow(
+    rows: MutableList<in EntryListRow>,
+    position: Int,
+) {
+    val unfolded = (rows.getOrNull(position) as? EntryListRow)?.unfolded() ?: return
+    rows[position] = unfolded.first()
+    notifyItemChanged(position)
+    if (unfolded.size > 1) {
+        rows.addAll(position + 1, unfolded.drop(1))
+        notifyItemRangeInserted(position + 1, unfolded.size - 1)
+    }
+}
+
 fun bindEntryOrCommentHolder(
     holder: RecyclerView.ViewHolder,
     row: EntryListRow,
@@ -112,7 +127,7 @@ fun bindEntryOrCommentHolder(
                         hideNsfw = hideNsfw,
                     )
 
-                is BlockedViewHolder -> holder.bindView(row.entry)
+                is BlockedViewHolder -> holder.bindView(row.entry, row.folded.size)
             }
 
         is EntryListRow.CommentRow ->

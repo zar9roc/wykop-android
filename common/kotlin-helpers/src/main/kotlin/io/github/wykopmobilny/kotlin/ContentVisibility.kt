@@ -103,3 +103,29 @@ fun blacklistModeForSwitch(
     }
 
 fun parseBlacklistMode(value: String?): BlacklistMode? = BlacklistMode.entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
+
+data class ThreadDecision(
+    val root: ContentVisibility,
+    val repliesVisible: Boolean,
+)
+
+fun decideThread(
+    rootVisibility: ContentVisibility,
+    isRootRevealed: Boolean,
+    isManuallyCollapsed: Boolean,
+    isProtected: Boolean,
+    isDetails: Boolean,
+): ThreadDecision {
+    val isRootFiltered = rootVisibility != ContentVisibility.Show && !isRootRevealed
+    return when {
+        !isRootFiltered -> ThreadDecision(root = ContentVisibility.Show, repliesVisible = !isManuallyCollapsed)
+        isProtected -> ThreadDecision(root = ContentVisibility.Collapse, repliesVisible = !isManuallyCollapsed)
+        rootVisibility == ContentVisibility.Hide && !isDetails -> ThreadDecision(root = ContentVisibility.Hide, repliesVisible = false)
+        else -> ThreadDecision(root = ContentVisibility.Collapse, repliesVisible = false)
+    }
+}
+
+fun countVisibleReplies(
+    replies: List<ContentVisibility>,
+    isDetails: Boolean,
+): Int = if (isDetails) replies.size else replies.count { it != ContentVisibility.Hide }

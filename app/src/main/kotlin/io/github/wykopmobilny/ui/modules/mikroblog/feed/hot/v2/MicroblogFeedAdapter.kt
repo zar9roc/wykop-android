@@ -2,11 +2,11 @@ package io.github.wykopmobilny.ui.modules.mikroblog.feed.hot.v2
 
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import io.github.wykopmobilny.kotlin.ContentVisibility
 import io.github.wykopmobilny.databinding.ProgressItemBinding
 import io.github.wykopmobilny.models.dataclass.Entry
 import io.github.wykopmobilny.models.dataclass.EntryComment
 import io.github.wykopmobilny.models.dataclass.EntryListRow
+import io.github.wykopmobilny.models.dataclass.applyThreadRule
 import io.github.wykopmobilny.models.dataclass.toRows
 import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 import io.github.wykopmobilny.ui.adapters.TopCommentsActionListener
@@ -16,6 +16,7 @@ import io.github.wykopmobilny.ui.adapters.constructEntryOrCommentViewHolder
 import io.github.wykopmobilny.ui.adapters.entryQuoteListener
 import io.github.wykopmobilny.ui.adapters.entryReplyListener
 import io.github.wykopmobilny.ui.adapters.isSectionEnd
+import io.github.wykopmobilny.ui.adapters.revealBlockedRow
 import io.github.wykopmobilny.ui.adapters.markSectionEnd
 import io.github.wykopmobilny.ui.adapters.viewholders.EntryCommentViewHolder
 import io.github.wykopmobilny.ui.adapters.viewholders.EntryViewHolder
@@ -50,8 +51,6 @@ internal class MicroblogFeedAdapter(
     private val hideNsfw by lazy { settingsPreferencesApi.hideNsfw }
     private val showTopComments by lazy { settingsPreferencesApi.showTopComments }
 
-    private fun List<Entry>.visible() = filterNot { it.visibility == ContentVisibility.Hide }
-
     // Lista wierszy: wpis, a pod nim (gdy wlaczone) jego komentarze jako osobne
     // wiersze - renderowane szablonem odpowiedzi, jak na ekranie wpisu.
     private val rows = mutableListOf<EntryListRow>()
@@ -71,13 +70,13 @@ internal class MicroblogFeedAdapter(
         footerLoading: Boolean,
     ) {
         rows.clear()
-        rows.addAll(newEntries.visible().flatMap { it.toRows(includeComments = showTopComments) })
+        rows.addAll(newEntries.flatMap { it.toRows(includeComments = showTopComments) }.applyThreadRule())
         showFooterLoading = footerLoading
         notifyDataSetChanged()
     }
 
     fun append(newEntries: List<Entry>) {
-        val newRows = newEntries.visible().flatMap { it.toRows(includeComments = showTopComments) }
+        val newRows = newEntries.flatMap { it.toRows(includeComments = showTopComments) }.applyThreadRule()
         if (newRows.isEmpty()) return
         val insertAt = rows.size
         rows.addAll(newRows)
@@ -97,7 +96,7 @@ internal class MicroblogFeedAdapter(
     fun updateEntry(entry: Entry) {
         val index = rows.indexOfFirst { it is EntryListRow.EntryRow && it.entry.id == entry.id }
         if (index >= 0) {
-            rows[index] = EntryListRow.EntryRow(entry)
+            rows[index] = (rows[index] as EntryListRow.EntryRow).copy(entry = entry)
             notifyItemChanged(index)
         }
     }
@@ -143,7 +142,7 @@ internal class MicroblogFeedAdapter(
                 replyListener = null,
                 commentActionListener = commentActionListener,
                 commentViewListener = commentViewListener,
-                onBlockedRevealed = ::notifyItemChanged,
+                onBlockedRevealed = { position -> revealBlockedRow(rows, position) },
                 listReplyListener = listReplyListener,
                 listQuoteListener = listQuoteListener,
             )

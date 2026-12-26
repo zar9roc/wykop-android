@@ -32,8 +32,11 @@ class BlockedViewHolder(
         ) = BlockedViewHolder(BlockedEntryViewBinding.inflate(parent.layoutInflater, parent, false), blockListener)
     }
 
-    fun bindView(entry: Entry) {
-        showText(R.string.collapsed_type_entry, entry.author, entry.blockReason)
+    fun bindView(
+        entry: Entry,
+        foldedComments: Int = 0,
+    ) {
+        showText(R.string.collapsed_type_entry, entry.author, entry.blockReason, R.plurals.folded_comments, foldedComments)
 
         itemView.setOnClickListener {
             entry.visibility = ContentVisibility.Show
@@ -59,8 +62,11 @@ class BlockedViewHolder(
         }
     }
 
-    fun bindView(linkComment: LinkCommentV3Item) {
-        showText(R.string.collapsed_type_comment, linkComment.author, linkComment.blockReason)
+    fun bindView(
+        linkComment: LinkCommentV3Item,
+        foldedReplies: Int = 0,
+    ) {
+        showText(R.string.collapsed_type_comment, linkComment.author, linkComment.blockReason, R.plurals.folded_replies, foldedReplies)
 
         itemView.setOnClickListener {
             linkComment.visibility = ContentVisibility.Show
@@ -72,13 +78,15 @@ class BlockedViewHolder(
         type: Int,
         author: Author?,
         reason: BlockReason?,
+        foldedLabel: Int = 0,
+        foldedCount: Int = 0,
     ) {
         val context = itemView.context
         binding.avatarView.isVisible = author != null
         author?.let(binding.avatarView::setAuthor)
         val nick = "@" + author?.nick.orEmpty()
         val label = context.getString(R.string.collapsed_item_from, context.getString(type), nick)
-        val text = SpannableString(context.withBlockReason(label, reason))
+        val text = SpannableString(context.withFoldedCount(context.withBlockReason(label, reason), foldedLabel, foldedCount))
         val nickStart = label.length - nick.length
         text.setSpan(
             ForegroundColorSpan(context.getGroupColor(author?.group ?: 1)),
@@ -104,3 +112,14 @@ internal fun Context.withBlockReason(
         }
     return getString(R.string.collapsed_with_reason, label, reasonText)
 }
+
+internal fun Context.withFoldedCount(
+    label: String,
+    pluralRes: Int,
+    count: Int,
+): String =
+    if (count > 0) {
+        getString(R.string.collapsed_with_reason, label, resources.getQuantityString(pluralRes, count, count))
+    } else {
+        label
+    }

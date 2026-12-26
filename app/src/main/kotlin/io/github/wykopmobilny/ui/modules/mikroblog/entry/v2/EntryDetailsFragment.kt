@@ -32,6 +32,7 @@ import io.github.wykopmobilny.databinding.DialogVotersBinding
 import io.github.wykopmobilny.domain.entrydetails.di.EntryDetailsComponent
 import io.github.wykopmobilny.domain.entrydetails.di.EntryDetailsKey
 import io.github.wykopmobilny.entries.details.EntryDetailsUi
+import io.github.wykopmobilny.kotlin.ContentVisibility
 import io.github.wykopmobilny.models.dataclass.Author
 import io.github.wykopmobilny.models.dataclass.Entry
 import io.github.wykopmobilny.models.dataclass.EntryComment
@@ -299,7 +300,10 @@ internal class EntryDetailsFragment :
         val entryResponse = ui.entry ?: return
         val mappedEntry =
             if (lastEntryResponse != entryResponse || adapter.entry == null) {
-                entryResponse.filterEntryV3(owmContentFilter).also { it.comments.clear() }
+                entryResponse.filterEntryV3(owmContentFilter).also {
+                    it.comments.clear()
+                    it.visibility = ContentVisibility.Show
+                }
             } else {
                 null
             }
@@ -321,6 +325,7 @@ internal class EntryDetailsFragment :
                                 entryId = entryId,
                                 entryAuthorNick = entryResponse.author.username,
                             ).also { comment ->
+                                if (comment.id == commentId) comment.visibility = ContentVisibility.Show
                                 mappedComments[response.id] = response to comment
                                 if (cached != null) changedComments += comment
                             }

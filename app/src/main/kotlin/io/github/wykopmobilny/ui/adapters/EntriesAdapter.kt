@@ -2,11 +2,11 @@ package io.github.wykopmobilny.ui.adapters
 
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
-import io.github.wykopmobilny.kotlin.ContentVisibility
 import io.github.wykopmobilny.base.adapter.EndlessProgressAdapter
 import io.github.wykopmobilny.models.dataclass.Entry
 import io.github.wykopmobilny.models.dataclass.EntryComment
 import io.github.wykopmobilny.models.dataclass.EntryListRow
+import io.github.wykopmobilny.models.dataclass.applyThreadRule
 import io.github.wykopmobilny.models.dataclass.toRows
 import io.github.wykopmobilny.storage.api.SettingsPreferencesApi
 import io.github.wykopmobilny.ui.adapters.viewholders.BlockedViewHolder
@@ -72,8 +72,8 @@ class EntriesAdapter
             shouldClearAdapter: Boolean,
         ) = addData(
             items
-                .filterNot { it.visibility == ContentVisibility.Hide }
-                .flatMap { entry -> entry.toRows(includeComments = showTopComments) },
+                .flatMap { entry -> entry.toRows(includeComments = showTopComments) }
+                .applyThreadRule(),
             shouldClearAdapter,
         )
 
@@ -99,7 +99,7 @@ class EntriesAdapter
                 replyListener = replyListener,
                 commentActionListener = commentActionListener,
                 commentViewListener = commentViewListener,
-                onBlockedRevealed = ::notifyItemChanged,
+                onBlockedRevealed = { position -> revealBlockedRow(dataset, position) },
                 listReplyListener = listReplyListener,
                 listQuoteListener = listQuoteListener,
             )
@@ -121,7 +121,7 @@ class EntriesAdapter
         fun updateEntry(entry: Entry) {
             val position = dataset.indexOfFirst { it is EntryListRow.EntryRow && it.entry.id == entry.id }
             if (position < 0) return
-            dataset[position] = EntryListRow.EntryRow(entry)
+            dataset[position] = (dataset[position] as EntryListRow.EntryRow).copy(entry = entry)
             notifyItemChanged(position)
         }
 

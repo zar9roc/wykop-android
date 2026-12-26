@@ -304,6 +304,18 @@
     <string name="collapsed_reason_blacklist">%1$s z czarnej listy</string>
     <string name="collapsed_reason_new_user">nowy użytkownik</string>
     <string name="collapsed_reason_no_tags">brak tagów</string>
+    <plurals name="folded_replies">
+        <item quantity="one">+%d odpowiedź</item>
+        <item quantity="few">+%d odpowiedzi</item>
+        <item quantity="many">+%d odpowiedzi</item>
+        <item quantity="other">+%d odpowiedzi</item>
+    </plurals>
+    <plurals name="folded_comments">
+        <item quantity="one">+%d komentarz</item>
+        <item quantity="few">+%d komentarze</item>
+        <item quantity="many">+%d komentarzy</item>
+        <item quantity="other">+%d komentarzy</item>
+    </plurals>
     <string name="entry_deleted">Wpis usunięty</string>
     <string name="blacklist_marker_description">%1$s. Treść z czarnej listy. %2$s</string>
     <string name="collapsed_replies">%1$s ukrytych komentarzy</string>

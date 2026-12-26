@@ -50,7 +50,9 @@ import io.github.wykopmobilny.kotlin.AppScopes
 import io.github.wykopmobilny.kotlin.decodeHtmlEntities
 import io.github.wykopmobilny.kotlin.BlacklistMode
 import io.github.wykopmobilny.kotlin.ContentFilterMode
+import io.github.wykopmobilny.kotlin.ContentVisibility
 import io.github.wykopmobilny.kotlin.VisibilityModes
+import io.github.wykopmobilny.kotlin.decideThread
 import io.github.wykopmobilny.kotlin.decideVisibility
 import io.github.wykopmobilny.kotlin.findBlacklistMatch
 import io.github.wykopmobilny.kotlin.findTagsInBody
@@ -618,7 +620,30 @@ internal class GetLinkDetailsQuery
                                 key.id == initialCommentId || value.any { it.id == initialCommentId }
                             val collapsedByDefault = commentPreferences.collapseByDefault && !isTargetThread
                             val isToggled = viewState.collapsedIds.contains(key.id)
-                            val isCollapsed = isToggled != collapsedByDefault
+                            val isProtected =
+                                isTargetThread || value.any { it.author.profileId == loggedUser?.id }
+                            val rootData = key.toUi(loggedUser, link, commentPreferences, blacklist, viewState)
+                            val thread =
+                                decideThread(
+                                    rootVisibility =
+                                        if (rootData is LinkCommentUi.Hidden) ContentVisibility.Collapse else ContentVisibility.Show,
+                                    isRootRevealed = false,
+                                    isManuallyCollapsed = isToggled != collapsedByDefault,
+                                    isProtected = isProtected,
+                                    isDetails = true,
+                                )
+                            val isCollapsed = !thread.repliesVisible
+                            val isFoldedByFilter = rootData is LinkCommentUi.Hidden && !isProtected
+                            val revealThreadAction =
+                                safeCallback {
+                                    viewStateStorage.update {
+                                        it.copy(
+                                            forciblyShownBlockedComments = it.forciblyShownBlockedComments + key.id,
+                                            collapsedIds =
+                                                if (collapsedByDefault) it.collapsedIds + key.id else it.collapsedIds - key.id,
+                                        )
+                                    }
+                                }
 
                             val replies =
                                 value
@@ -634,17 +659,24 @@ internal class GetLinkDetailsQuery
                                     isLoadingReplies =
                                         !isCollapsed && awaitsReplies && viewState.loadingReplyThreads.contains(key.id),
                                     toggleExpansionStateAction =
-                                        if (visibleRepliesCount > 0) {
-                                            safeCallback {
-                                                viewStateStorage.update {
-                                                    val updated = if (isToggled) it.collapsedIds - key.id else it.collapsedIds + key.id
-                                                    it.copy(collapsedIds = updated)
+                                        when {
+                                            visibleRepliesCount <= 0 -> null
+                                            isFoldedByFilter -> revealThreadAction
+                                            else ->
+                                                safeCallback {
+                                                    viewStateStorage.update {
+                                                        val updated =
+                                                            if (isToggled) it.collapsedIds - key.id else it.collapsedIds + key.id
+                                                        it.copy(collapsedIds = updated)
+                                                    }
                                                 }
-                                            }
-                                        } else {
-                                            null
                                         },
-                                    data = key.toUi(loggedUser, link, commentPreferences, blacklist, viewState),
+                                    data =
+                                        if (rootData is LinkCommentUi.Hidden && isFoldedByFilter) {
+                                            rootData.copy(onClicked = revealThreadAction)
+                                        } else {
+                                            rootData
+                                        },
                                 )
 
                             parent to replies.takeUnless { isCollapsed }.orEmpty()
@@ -739,7 +771,8 @@ internal class GetLinkDetailsQuery
                         ),
                     isDeleted = deletedReason != null,
                 )
-            val blockReason = decision.reason
+            val isExempt = id == key.initialCommentId || author.profileId == loggedUser?.id
+            val blockReason = decision.reason.takeUnless { isExempt }
             return if (blockReason != null && !viewState.forciblyShownBlockedComments.contains(id)) {
                 LinkCommentUi.Hidden(
                     id = id,
