@@ -7,14 +7,15 @@ import android.os.Bundle
 import android.view.Menu
 import android.text.SpannableString
 import android.text.Spanned
+import android.text.StaticLayout
 import android.text.style.ImageSpan
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
-import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.viewpager.widget.ViewPager
@@ -471,6 +472,8 @@ class TagActivity :
         invalidateOptionsMenu()
     }
 
+    private var descriptionLayoutListener: View.OnLayoutChangeListener? = null
+
     private fun bindHeader(tagMeta: TagMetaResponse) {
         if (tagMeta.isPersonal) {
             val lock = AppCompatResources.getDrawable(this, R.drawable.ic_lock)?.mutate()
@@ -517,16 +520,26 @@ class TagActivity :
             { if (binding.tagHeaderExpand.isVisible) toggleDescription.onClick(binding.tagHeaderDescription) },
             false,
         )
-        binding.tagHeaderDescription.doOnNextLayout {
-            val layout = binding.tagHeaderDescription.layout ?: return@doOnNextLayout
-            val truncated =
-                layout.lineCount > DESCRIPTION_COLLAPSED_LINES ||
-                    layout.lineCount > 0 && layout.getEllipsisCount(layout.lineCount - 1) > 0
-            binding.tagHeaderExpand.isVisible = truncated
-            if (truncated) {
-                binding.tagHeaderExpand.setOnClickListener(toggleDescription)
+        binding.tagHeaderExpand.setOnClickListener(toggleDescription)
+        descriptionLayoutListener?.let(binding.tagHeaderDescription::removeOnLayoutChangeListener)
+        val listener = View.OnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+            val textView = view as TextView
+            val width = textView.width - textView.totalPaddingLeft - textView.totalPaddingRight
+            if (width <= 0) return@OnLayoutChangeListener
+            val text = textView.text
+            val fullLayout =
+                StaticLayout.Builder
+                    .obtain(text, 0, text.length, textView.paint, width)
+                    .setLineSpacing(textView.lineSpacingExtra, textView.lineSpacingMultiplier)
+                    .setIncludePad(textView.includeFontPadding)
+                    .build()
+            val truncated = fullLayout.lineCount > DESCRIPTION_COLLAPSED_LINES
+            if (binding.tagHeaderExpand.isVisible != truncated) {
+                binding.tagHeaderExpand.post { binding.tagHeaderExpand.isVisible = truncated }
             }
         }
+        descriptionLayoutListener = listener
+        binding.tagHeaderDescription.addOnLayoutChangeListener(listener)
     }
 
     override fun setObserveState(tagState: ObserveStateResponse) {
