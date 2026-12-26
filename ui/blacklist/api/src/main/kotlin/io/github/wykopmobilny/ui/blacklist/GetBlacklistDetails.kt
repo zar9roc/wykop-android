@@ -34,7 +34,14 @@ class BlacklistedElementUi(
     val name: String,
     val state: StateUi,
     val onClick: (() -> Unit)? = null,
+    val profile: ProfileUi? = null,
 ) {
+    data class ProfileUi(
+        val avatarUrl: String?,
+        val nickColor: String?,
+        val gender: String?,
+    )
+
     sealed class StateUi {
         data class Default(
             val unblock: () -> Unit,

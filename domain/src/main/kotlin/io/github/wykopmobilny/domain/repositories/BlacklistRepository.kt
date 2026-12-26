@@ -4,6 +4,7 @@ import io.github.wykopmobilny.api.endpoints.v3.BlacklistV3RetrofitApi
 import io.github.wykopmobilny.api.endpoints.v3.SuggestV3RetrofitApi
 import io.github.wykopmobilny.api.requests.v3.blacklist.BlacklistDomainRequestV3
 import io.github.wykopmobilny.api.requests.v3.common.WykopApiRequestV3
+import io.github.wykopmobilny.api.responses.v3.blacklist.BlacklistedUserResponseV3
 import io.github.wykopmobilny.api.responses.v3.common.WykopApiResponseV3
 import javax.inject.Inject
 
@@ -13,9 +14,7 @@ internal class BlacklistRepository
         private val blacklistApiV3: BlacklistV3RetrofitApi,
         private val suggestApiV3: SuggestV3RetrofitApi,
     ) {
-        suspend fun getUsers(): List<String> =
-            fetchAllPages { page -> blacklistApiV3.getBlacklistedUsers(page) }
-                .map { it.username }
+        suspend fun getUsers(): List<BlacklistedUserResponseV3> = fetchAllPages { page -> blacklistApiV3.getBlacklistedUsers(page) }
 
         suspend fun getTags(): List<String> =
             fetchAllPages { page -> blacklistApiV3.getBlacklistedTags(page) }

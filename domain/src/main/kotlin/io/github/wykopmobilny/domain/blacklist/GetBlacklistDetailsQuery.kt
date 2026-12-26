@@ -103,6 +103,7 @@ internal class GetBlacklistDetailsQuery
 
                                     null -> BlacklistedElementUi.StateUi.Default(unblock = { unblock(name) })
                                 },
+                            profile = pageState.profiles[name],
                             onClick =
                                 open?.let { request ->
                                     { appScopes.safe<BlacklistScope> { interopRequests.request(request(name)) } }
@@ -147,7 +148,19 @@ internal class GetBlacklistDetailsQuery
                 runCatching { blacklistRepository.getUsers() }
                     .onSuccess { list ->
                         if (generation == usersLoad.get()) {
-                            viewState.update { it.copy(users = it.users.copy(loading = false, items = list)) }
+                            viewState.update {
+                                it.copy(
+                                    users =
+                                        it.users.copy(
+                                            loading = false,
+                                            items = list.map { user -> user.username },
+                                            profiles =
+                                                list.associate { user ->
+                                                    user.username to BlacklistedElementUi.ProfileUi(user.avatar, user.color, user.gender)
+                                                },
+                                        ),
+                                )
+                            }
                         }
                     }.onFailure { error ->
                         if (generation == usersLoad.get()) {

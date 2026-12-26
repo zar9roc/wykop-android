@@ -39,7 +39,7 @@ internal class StoresModule {
                     // Zrodlo listy do filtrowania tresci - teraz z API v3 (dawniej scraper HTML).
                     Blacklist(
                         tags = blacklistRepository.getTags().map { it.removePrefix("#") }.toSet(),
-                        users = blacklistRepository.getUsers().map { it.removePrefix("@") }.toSet(),
+                        users = blacklistRepository.getUsers().map { it.username.removePrefix("@") }.toSet(),
                     )
                 },
             sourceOfTruth =

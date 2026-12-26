@@ -11,6 +11,7 @@ android {
 
 dependencies {
     implementation(projects.ui.base.android)
+    implementation(projects.ui.components.widgets.android)
     api(projects.ui.blacklist.api)
     implementation(libs.recyclerview.core)
     implementation(libs.viewpager2.core)

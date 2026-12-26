@@ -1,5 +1,6 @@
 package io.github.wykopmobilny.ui.blacklist.android.page
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
@@ -7,9 +8,13 @@ import androidx.recyclerview.widget.AsyncDifferConfig
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.github.wykopmobilny.ui.components.bind
+import io.github.wykopmobilny.ui.components.widgets.AvatarUi
+import io.github.wykopmobilny.ui.components.widgets.ColorConst
 import io.github.wykopmobilny.kotlin.AppDispatchers
 import io.github.wykopmobilny.ui.blacklist.BlacklistedElementUi
 import io.github.wykopmobilny.ui.blacklist.android.databinding.ItemBlockedElementBinding
+import io.github.wykopmobilny.utils.nickColorInt
 import kotlinx.coroutines.asExecutor
 import io.github.wykopmobilny.ui.base.android.R as BaseR
 
@@ -35,6 +40,30 @@ internal class BlacklistPageAdapter :
     ) {
         val item = getItem(position)
         holder.binding.name.text = item.name
+        val profile = item.profile
+        holder.binding.avatar.isVisible = profile != null
+        if (profile != null) {
+            holder.binding.avatar.bind(
+                AvatarUi(
+                    avatarUrl = profile.avatarUrl.orEmpty(),
+                    rank = null,
+                    genderStrip =
+                        when (profile.gender) {
+                            "m" -> ColorConst.Male
+                            "f" -> ColorConst.Female
+                            else -> ColorConst.Transparent
+                        },
+                    onClicked = null,
+                ),
+            )
+        }
+        val context = holder.binding.name.context
+        val nickColor = profile?.nickColor?.let { context.nickColorInt(it) }
+        if (nickColor != null) {
+            holder.binding.name.setTextColor(nickColor)
+        } else {
+            holder.binding.name.setTextColor(holder.defaultNameColors)
+        }
         holder.binding.root.setOnClickListener(item.onClick?.let { onClick -> { onClick() } })
         holder.binding.root.isClickable = item.onClick != null
         when (val state = item.state) {
@@ -62,7 +91,9 @@ internal class BlacklistPageAdapter :
 
     class DefaultViewHolder(
         val binding: ItemBlockedElementBinding,
-    ) : RecyclerView.ViewHolder(binding.root)
+    ) : RecyclerView.ViewHolder(binding.root) {
+        val defaultNameColors: ColorStateList = binding.name.textColors
+    }
 
     private class BlacklistElementDiff : DiffUtil.ItemCallback<BlacklistedElementUi>() {
         override fun areItemsTheSame(
@@ -73,6 +104,6 @@ internal class BlacklistPageAdapter :
         override fun areContentsTheSame(
             oldItem: BlacklistedElementUi,
             newItem: BlacklistedElementUi,
-        ) = oldItem.name == newItem.name && oldItem.state::class == newItem.state::class
+        ) = oldItem.name == newItem.name && oldItem.state::class == newItem.state::class && oldItem.profile == newItem.profile
     }
 }
