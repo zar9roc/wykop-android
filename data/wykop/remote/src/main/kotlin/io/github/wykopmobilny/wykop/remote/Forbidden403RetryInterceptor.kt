@@ -1,6 +1,7 @@
 package io.github.wykopmobilny.wykop.remote
 
 import io.github.aakira.napier.Napier
+import io.github.wykopmobilny.storage.api.BearerTokenStorage
 import io.github.wykopmobilny.storage.api.JwtTokenStorage
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -23,6 +24,8 @@ internal class Forbidden403RetryInterceptor
     constructor(
         private val tokenRefreshHelper: TokenRefreshHelper,
         private val jwtTokenStorage: JwtTokenStorage,
+        private val bearerTokenStorage: BearerTokenStorage,
+        private val guestTokenRefresher: GuestTokenRefresher,
     ) : Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
             val request = chain.request()
@@ -51,7 +54,7 @@ internal class Forbidden403RetryInterceptor
             }
 
             if (request.isAnonymous) {
-                return response
+                return retryWithFreshGuestToken(chain, response)
             }
 
             // Get current JWT token
@@ -112,5 +115,36 @@ internal class Forbidden403RetryInterceptor
                     .build()
 
             return chain.proceed(newRequest)
+        }
+
+        private fun retryWithFreshGuestToken(
+            chain: Interceptor.Chain,
+            response: Response,
+        ): Response {
+            val request = chain.request()
+            val usedToken = request.header("Authorization")?.removePrefix("Bearer ")
+            val freshToken =
+                synchronized(this) {
+                    runBlocking {
+                        val current = bearerTokenStorage.bearerToken.first()
+                        if (current != null && current != usedToken) {
+                            current
+                        } else {
+                            guestTokenRefresher.refresh()
+                            bearerTokenStorage.bearerToken.first()?.takeIf { it != usedToken }
+                        }
+                    }
+                }
+            if (freshToken == null) {
+                Napier.w("Forbidden403RetryInterceptor - Guest token refresh failed", tag = "Forbidden403RetryInterceptor")
+                return response
+            }
+            response.close()
+            return chain.proceed(
+                request
+                    .newBuilder()
+                    .header("Authorization", "Bearer $freshToken")
+                    .build(),
+            )
         }
     }

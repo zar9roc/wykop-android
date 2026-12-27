@@ -8,6 +8,7 @@ import io.github.wykopmobilny.fakes.FakeCookieProvider
 import io.github.wykopmobilny.storage.android.DaggerStoragesComponent
 import io.github.wykopmobilny.storage.android.StoragesComponent
 import io.github.wykopmobilny.kotlin.AppDispatchers
+import io.github.wykopmobilny.wykop.remote.GuestTokenRefresher
 import kotlinx.coroutines.asExecutor
 import kotlinx.datetime.Clock
 import okhttp3.Cache
@@ -40,6 +41,7 @@ internal class TestApp : WykopApp() {
             signingInterceptor = { it.proceed(it.request()) },
             jwtTokenStorage = storages.jwtTokenStorage(),
             bearerTokenStorage = storages.bearerTokenStorage(),
+            guestTokenRefresher = GuestTokenRefresher { refreshGuestSession() },
             blacklistFilteringStorage = storages.blacklistFilteringStorage(),
             cache = Cache(cacheDir.resolve("tests/okhttp-cache"), maxSize = 10 * 1024 * 1024L),
             isDebug = true,
