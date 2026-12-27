@@ -26,6 +26,7 @@ interface WykopComponent : WykopApi {
             signingInterceptor: Interceptor,
             @BindsInstance jwtTokenStorage: JwtTokenStorage,
             @BindsInstance bearerTokenStorage: BearerTokenStorage,
+            @BindsInstance guestTokenRefresher: GuestTokenRefresher,
             @BindsInstance blacklistFilteringStorage: BlacklistFilteringStorage,
             @BindsInstance cache: Cache,
             @BindsInstance @IsDebug

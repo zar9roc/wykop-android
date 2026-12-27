@@ -81,6 +81,7 @@ import io.github.wykopmobilny.utils.usermanager.UserCredentials
 import io.github.wykopmobilny.utils.usermanager.UserManagerApi
 import io.github.wykopmobilny.work.WorkDependencies
 import io.github.wykopmobilny.work.di.DaggerWorkManagerComponent
+import io.github.wykopmobilny.wykop.remote.GuestTokenRefresher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -383,6 +384,7 @@ open class WykopApp :
                 ),
             jwtTokenStorage = storages.jwtTokenStorage(),
             bearerTokenStorage = storages.bearerTokenStorage(),
+            guestTokenRefresher = GuestTokenRefresher { refreshGuestSession() },
             blacklistFilteringStorage = storages.blacklistFilteringStorage(),
             cache = Cache(cacheDir.resolve("okhttp/wykop"), maxSize = 10 * 1024 * 1024L),
             isDebug = BuildConfig.DEBUG,
